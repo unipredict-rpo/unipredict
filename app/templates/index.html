@@ -7,39 +7,67 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="../static/css/style.css">
   </head>
-  <body>
+  <body id="domov">
     <header class="topbar">
-      <a class="brand" href="#domov">
-        <img src="../static/images/logo.png" alt="UniPredict" width="150" height="50">
-      </a>
-      <span class="points">1.000 TUM</span>
+      <a href="#domov"><img class="brand" src="../static/images/logo.png" alt="UniPredict"></a>
+      <!-- Začasni podatki do povezave z API-jem -->
+      <div class="account">
+        <button type="button" aria-label="Iskanje" disabled><i data-lucide="search"></i></button>
+        <span class="points"><i data-lucide="coins"></i> 1.250 TUM</span>
+        <button type="button" aria-label="Obvestila" disabled><i data-lucide="bell"></i></button>
+        <button class="profile" type="button" disabled>
+          <img src="../static/images/avatar.jpg" alt="">
+          <span>Dragiša Savić</span>
+          <i data-lucide="chevron-down"></i>
+        </button>
+      </div>
     </header>
 
     <div class="layout">
       <nav class="sidebar" aria-label="Glavna navigacija">
-        <a href="#domov" aria-current="page"><i data-lucide="house"></i> Domov</a>
-        <span><i data-lucide="chart-no-axes-column"></i> Moje napovedi</span>
-        <span><i data-lucide="trophy"></i> Lestvica</span>
-        <span><i data-lucide="user"></i>Profil</span>
+        <button type="button" aria-label="Odpri meni" disabled><i data-lucide="panel-left-open"></i></button>
+        <a href="#domov" aria-label="Domov" aria-current="page"><i data-lucide="house"></i></a>
+        <button type="button" aria-label="Moje napovedi" disabled><i data-lucide="chart-no-axes-column"></i></button>
+        <button type="button" aria-label="Lestvica" disabled><i data-lucide="trophy"></i></button>
+        <button type="button" aria-label="Profil" disabled><i data-lucide="user"></i></button>
+        <button class="theme" type="button" aria-label="Temna tema" disabled><i data-lucide="moon"></i></button>
+        <button type="button" aria-label="Nastavitve" disabled><i data-lucide="settings"></i></button>
+        <button type="button" aria-label="Pomoč" disabled><i data-lucide="circle-help"></i></button>
       </nav>
 
-      <main id="domov">
-        <!-- Zacasni podatki do povezave z API-jem -->
+      <main>
         <section class="featured" aria-labelledby="question">
           <div class="event-photo">
             <h2>Zimsko izpitno obdobje</h2>
             <p>Januar 2027</p>
           </div>
           <div class="event-info">
-            <p><strong>Izpiti</strong> | Univerza v Mariboru</p>
+            <div class="category">
+              <strong><i data-lucide="graduation-cap"></i> Izpiti</strong>
+              <span><i data-lucide="landmark"></i> Univerza v Mariboru</span>
+            </div>
             <h1 id="question">Ali bo <strong>več kot 70 %</strong> študentov uspešno opravilo zimsko izpitno obdobje?</h1>
             <p>Napovej uspešnost študentov vseh fakultet.</p>
-            <a class="btn btn-primary" href="#napovedi">Vse napovedi</a>
+            <div class="event-meta">
+              <span><i data-lucide="users"></i> 412 udeležencev</span>
+              <time datetime="2027-02-19"><i data-lucide="calendar"></i> 19. feb. 2027</time>
+            </div>
+            <div class="event-actions">
+              <a class="btn btn-primary" href="#izpit">Poglej napoved</a>
+              <strong><i data-lucide="check"></i> Sodeluješ</strong>
+            </div>
           </div>
+          <a class="all-events" href="#napovedi">Vse napovedi <i data-lucide="chevron-down"></i></a>
         </section>
 
         <section id="napovedi">
           <h2>Vse napovedi</h2>
+          <article id="izpit" class="card card-body">
+            <strong>Izpiti</strong>
+            <h3>Ali bo več kot 70 % študentov uspešno opravilo zimsko izpitno obdobje?</h3>
+            <p>Univerza v Mariboru · 412 udeležencev</p>
+            <p>Rok za napoved: <time datetime="2027-02-19">19. februar 2027</time></p>
+          </article>
           <article class="card card-body">
             <strong>Šport</strong>
             <h3>Ali bo FERI zmagal na košarkarskem turnirju?</h3>
@@ -49,8 +77,8 @@
       </main>
     </div>
     <script src="https://unpkg.com/lucide@0.468.0"></script>
-      <script>
-       lucide.createIcons();
-      </script>
+    <script>
+      lucide.createIcons();
+    </script>
   </body>
 </html>
