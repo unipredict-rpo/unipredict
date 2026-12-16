@@ -1,0 +1,127 @@
+:root {
+  --primary: #0565ee;
+  --text: #091b3a;
+  --background: #f2f5fe;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: white;
+  border-bottom: 1px solid #dce3f0;
+}
+
+.brand img {
+  display: block;
+  width: min(150px, 42vw);
+  height: auto;
+}
+
+.points, strong {
+  color: var(--primary);
+  font-weight: bold;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem;
+  background: white;
+}
+
+.sidebar a, .sidebar span {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.sidebar span {
+  color: #647087;
+}
+
+.sidebar a:hover, .sidebar a[aria-current="page"] {
+  background: #dceaff;
+  color: var(--primary);
+}
+
+.featured {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  min-height: 75vh;
+}
+
+.event-photo {
+  padding: 2rem;
+  color: white;
+  background:
+    linear-gradient(to right, transparent 75%, var(--background)),
+    linear-gradient(to bottom, #091b3ac9, transparent 45%),
+    url("../images/feri.webp") center / cover;
+}
+
+.event-info {
+  align-self: center;
+  padding: 2rem;
+}
+
+h1 {
+  font-size: clamp(2rem, 3.3vw, 3.5rem);
+  font-weight: bold;
+  line-height: 1.1;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+#napovedi {
+  padding: 2rem;
+}
+
+.card {
+  max-width: 36rem;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: white;
+}
+
+.card h3 {
+  font-size: 1.25rem;
+  margin: 0.5rem 0;
+}
+
+@media (max-width: 800px) {
+  .layout, .featured {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .event-photo {
+    min-height: 18rem;
+  }
+}
