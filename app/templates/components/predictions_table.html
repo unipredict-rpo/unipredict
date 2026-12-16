@@ -1,0 +1,19 @@
+<table class="table align-middle">
+  <thead><tr><th>Napoved</th><th>Tvoja izbira</th><th>Vložek</th><th>Izid</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for slug, event in events.items() if event.choice %}
+      <tr>
+        <td><a href="#kartica">
+          <img src="/static/images/{{ event.image }}" alt="">
+          <b>{{ event.question }}<small>{{ event.category }} · {{ event.school }}</small></b>
+        </a></td>
+        <td data-label="Tvoja izbira">{{ event.choice }}</td>
+        <td data-label="Vložek">{{ event.stake }} TUM</td>
+        <td data-label="Izid">{{ event.result|default('—') }}</td>
+        <td>{% if not event.outcome %}<strong><i data-lucide="clock"></i> Aktivna</strong>
+          {% elif event.correct %}<span class="good">✓ Pravilna</span>
+          {% else %}<span class="bad">✗ Napačna</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

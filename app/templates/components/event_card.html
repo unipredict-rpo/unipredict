@@ -1,0 +1,13 @@
+<article class="card event-card">
+  <img src="{{ url_for('static', filename='images/' + event.image) }}" alt="">
+  <div>
+    <strong>{{ event.category }}</strong> · {{ event.school }}
+    <h3><a class="stretched-link" href="#obrazec">{{ event.question }}</a></h3>
+    <p>{{ event.description }}</p>
+    {% if event.choice %}<strong>✓ Sodeluješ</strong>{% endif %}
+    <div class="event-meta">
+      <span><i data-lucide="users"></i> {{ event.count }}</span>
+      <time datetime="{{ event.date }}"><i data-lucide="calendar"></i> {{ event.label }}</time>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,39 @@
+<div class="card">
+  <h2>Tvoja napoved</h2>
+  {% if event.choice %}
+    <p>Tvoja izbira <strong>{{ event.choice }} · {{ event.stake }} TUM</strong></p>
+    {% if event.outcome %}
+      <p>Izid {{ event.outcome }} · {{ event.result }} TUM · {{ 'Pravilna' if event.correct else 'Napačna' }}</p>
+    {% else %}<p>Čaka na izid</p>{% endif %}
+  {% else %}
+    <fieldset class="choices">
+      <legend>Izberi odgovor</legend>
+      {% for option in ["Da","Ne"] %}
+        <label><input type="radio" name="choice" value="{{ option }}"> {{ option }}</label>
+      {% endfor %}
+    </fieldset>
+  {% endif %}
+  <p>Odgovori udeležencev</p>
+  <div class="bar"><div style="width: {{ event.yes }}%"></div></div>
+  <p class="line">Da {{ event.yes }} % <span>Ne {{ 100-event.yes }} %</span></p>
+  <p>Stanje · 1.250 TUM</p>
+  {% if not event.choice and not event.outcome %}
+    <button class="btn btn-primary" id="predict" disabled>Oddaj napoved</button>
+    <dialog aria-labelledby="modal-title">
+      <form method="dialog">
+        <button class="float-end" aria-label="Zapri" formnovalidate>✕</button>
+        <h2 id="modal-title">Oddaj napoved</h2>
+        <p>{{ event.question }}</p>
+        <p>Tvoja izbira <strong id="answer"></strong></p>
+        <label>Število točk (TUM)
+          <input autofocus type="number" name="stake" value="100" readonly>
+        </label>
+        <p>Razpoložljive točke · 1.250 TUM</p>
+        <p aria-live="polite">Preostale točke · <strong id="remaining">1.150 TUM</strong></p>
+        <p id="notice">Predogled brez oddaje ali odbitka točk.</p>
+        <button formnovalidate>Prekliči</button>
+        <button type="button" class="btn btn-primary" disabled>Potrdi napoved</button>
+      </form>
+    </dialog>
+  {% endif %}
+</div>
