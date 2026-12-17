@@ -1,3 +1,4 @@
+/* Barve svetle teme in velikosti navigacije. */
 :root {
   --surface: #fff;
   --secondary: #475569;
@@ -13,6 +14,7 @@
   --header-height: clamp(48px, 4.5vw, 64px);
 }
 
+/* Temna tema prepiše barve, razporeditev ostane enaka. */
 [data-bs-theme="dark"] {
   --background: #0f172a;
   --surface: #1e293b;
@@ -26,6 +28,8 @@
   --error: #f87171;
   color-scheme: dark;
 }
+
+/* Osnovni slog strani in ikon. */
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -46,12 +50,19 @@ button {
   padding: 0;
 }
 
-.topbar, .account, .profile, .points, .event-meta, .event-meta span, .event-meta time {
+.topbar,
+.account,
+.profile,
+.points,
+.event-meta,
+.event-meta span,
+.event-meta time {
   display: flex;
   align-items: center;
   gap: 0.5em;
 }
 
+/* Zgornja vrstica ostane na vrhu med pomikanjem. */
 .topbar {
   position: sticky;
   top: 0;
@@ -75,15 +86,18 @@ button {
   font-weight: bold;
 }
 
-.points, strong {
+.points,
+strong {
   color: var(--primary);
 }
 
+/* Prvi stolpec rezervira prostor za zaprt meni. */
 .layout {
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
 }
 
+/* Stranski meni ostane ob levem robu do dna okna. */
 .sidebar {
   position: fixed;
   top: var(--header-height);
@@ -97,7 +111,6 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 0.35em;
-
   padding: 0.4em 0 1em;
   background: var(--surface);
   font-size: clamp(14px, 1.55vw, 18px);
@@ -107,12 +120,14 @@ main {
   grid-column: -2 / -1;
 }
 
+/* Med pomikanjem navzdol skrijemo vrstico, razen če ima fokus. */
 .header-hidden .topbar:not(:focus-within) {
   transform: translateY(-100%);
   box-shadow: none;
 }
 
-.header-hidden .topbar:not(:focus-within) + .layout .sidebar {
+/* Meni zapolni prostor skrite zgornje vrstice. */
+.header-hidden .topbar:not(:focus-within) ~ .layout .sidebar {
   top: 0;
 }
 
@@ -151,6 +166,7 @@ h1 {
   margin-top: 1.5em;
 }
 
+/* Glavni gumb in kartice dogodkov. */
 .btn-primary {
   background: var(--button);
   border: none;
@@ -204,6 +220,7 @@ h1 {
   margin: 0.5rem 0;
 }
 
+/* Tabela napovedi. */
 .table {
   --bs-table-color: var(--text);
   --bs-table-border-color: var(--border);
@@ -213,52 +230,178 @@ h1 {
   --bs-table-bg: var(--subtle);
 }
 
-.table th, .table td {
+.table th,
+.table td {
   padding: 1rem;
 }
 
-* { box-sizing: border-box; }
-[hidden], .mobile, .sidebar .mobile, .theme .lucide-sun,
-[data-bs-theme="dark"] .theme .lucide-moon { display: none; }
-[data-bs-theme="dark"] .theme .lucide-sun { display: block; }
-[data-bs-theme="dark"] .brand { filter: brightness(0) invert(1); }
-a { color: var(--primary); text-decoration: none; }
-.account a, .sidebar a, td a { color: inherit; }
-button:disabled, select:disabled, input:disabled { cursor: not-allowed; opacity: .65; }
-:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
-.sidebar { overflow-x: hidden; }
-.sidebar .lucide { flex: none; }
-.sidebar:not(.open) span { visibility: hidden; }
-.sidebar.open { width: 255px; box-shadow: 6px 6px 18px #0001; }
-.sidebar.open span { visibility: visible; }
-.sidebar > :hover, [popover] a:hover { background: var(--subtle); }
-[popover], dialog, .card, .table {
+/* Skupna pravila za prikaz elementov, povezave in fokus. */
+* {
+  box-sizing: border-box;
+}
+
+[hidden],
+.mobile,
+.sidebar .mobile,
+.theme .lucide-sun,
+[data-bs-theme="dark"] .theme .lucide-moon {
+  display: none;
+}
+
+[data-bs-theme="dark"] .theme .lucide-sun {
+  display: block;
+}
+
+[data-bs-theme="dark"] .brand {
+  filter: brightness(0) invert(1);
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.account a,
+.sidebar a,
+td a {
+  color: inherit;
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.sidebar {
+  overflow-x: hidden;
+}
+
+.sidebar .lucide {
+  flex: none;
+}
+
+/* V zaprtem meniju so vidne samo ikone. */
+.sidebar:not(.open) span {
+  visibility: hidden;
+}
+
+/* Klik na gumb preklopi razred .open. Meni prekrije vsebino, ne da bi jo premaknil. */
+.sidebar.open {
+  width: 255px;
+  box-shadow: 6px 6px 18px #0001;
+}
+
+.sidebar.open span {
+  visibility: visible;
+}
+
+/* Ob prehodu miške poudarimo samo posamezno postavko. Širina menija se ne spremeni. */
+.sidebar > :hover,
+[popover] a:hover {
+  background: var(--subtle);
+}
+
+/* Skupno ozadje in obrobe pojavnih oken, kartic in tabel. */
+[popover],
+dialog,
+.card,
+.table {
   background: var(--surface);
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 10px;
   --bs-table-bg: var(--surface);
 }
-[popover], dialog {
+
+[popover],
+dialog {
   width: min(94vw, 460px);
   padding: 1.5rem;
   box-shadow: 0 12px 40px #0002;
 }
-[popover] { max-width: 320px; }
-#account, #alerts { margin: 0; inset: var(--header-height) 1rem auto auto; }
-[popover] a { display: block; padding: .65rem 0; }
-dialog::backdrop, .scrim { background: #06112a70; backdrop-filter: blur(5px); }
-body:has(dialog[open]), body:has(.scrim:not([hidden])) { overflow: hidden; }
-.event-card > div { padding: 1.2rem 1rem 1.2rem 0; }
-.event-card img { background: var(--subtle); border-radius: 0; }
-.page { max-width: 1400px; margin: auto; padding: 2rem 3vw; }
-.page h1 { font-size: clamp(26px, 3vw, 38px); margin-bottom: 1.5rem; }
-h2 { font-size: 1.35rem; font-weight: bold; }
-small { display: block; color: var(--secondary); font-weight: normal; }
-.demo, #storage-error { text-align: center; padding: 1rem; }
-.good { color: var(--success); }
-.bad, #storage-error { color: var(--error); }
-input:not([type=checkbox],[type=radio]), select {
+
+[popover] {
+  max-width: 320px;
+}
+
+#account,
+#alerts {
+  margin: 0;
+  inset: var(--header-height) 1rem auto auto;
+}
+
+[popover] a {
+  display: block;
+  padding: .65rem 0;
+}
+
+dialog::backdrop,
+.scrim {
+  background: #06112a70;
+  backdrop-filter: blur(5px);
+}
+
+body:has(dialog[open]),
+body:has(.scrim:not([hidden])) {
+  overflow: hidden;
+}
+
+.event-card > div {
+  padding: 1.2rem 1rem 1.2rem 0;
+}
+
+.event-card img {
+  background: var(--subtle);
+  border-radius: 0;
+}
+
+/* Razmiki, naslovi in sporočila na strani. */
+.page {
+  max-width: 1400px;
+  margin: auto;
+  padding: 2rem 3vw;
+}
+
+.page h1 {
+  font-size: clamp(26px, 3vw, 38px);
+  margin-bottom: 1.5rem;
+}
+
+h2 {
+  font-size: 1.35rem;
+  font-weight: bold;
+}
+
+small {
+  display: block;
+  color: var(--secondary);
+  font-weight: normal;
+}
+
+.demo,
+#storage-error {
+  text-align: center;
+  padding: 1rem;
+}
+
+.good {
+  color: var(--success);
+}
+
+.bad,
+#storage-error {
+  color: var(--error);
+}
+
+input:not([type=checkbox],[type=radio]),
+select {
   max-width: 100%;
   min-width: 0;
   background: var(--surface);
@@ -267,48 +410,204 @@ input:not([type=checkbox],[type=radio]), select {
   border-radius: 8px;
   padding: .65rem;
 }
-.line, td a, .choices { display: flex; align-items: center; gap: 1rem; }
-.line { justify-content: space-between; margin: 1rem 0; }
-.table img { width: 76px; height: 58px; object-fit: cover; border-radius: 6px; }
-.choices { margin-bottom: 1rem; }
-.choices legend { font-size: 1rem; float: none; }
-.choices label { flex: 1; padding: 1rem; border: 1px solid var(--border); border-radius: 8px; }
-.choices label:has(:checked) { background: var(--subtle); border-color: var(--primary); }
-.bar { background: var(--subtle); border-radius: 6px; overflow: hidden; }
-.bar div { height: 10px; background: var(--primary); }
-dialog label { display: block; margin: 1rem 0 .4rem; }
-dialog input { width: 100%; display: block; margin: .4rem 0; }
-@media (min-width: 801px) and (hover:hover) {
-  .sidebar:hover { width: 255px; }
-  .sidebar:hover span { visibility: visible; }
+
+.line,
+td a,
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
+
+.line {
+  justify-content: space-between;
+  margin: 1rem 0;
+}
+
+.table img {
+  width: 76px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Izbira odgovora in prikaz deležev. */
+.choices {
+  margin-bottom: 1rem;
+}
+
+.choices legend {
+  font-size: 1rem;
+  float: none;
+}
+
+.choices label {
+  flex: 1;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.choices label:has(:checked) {
+  background: var(--subtle);
+  border-color: var(--primary);
+}
+
+.bar {
+  background: var(--subtle);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar div {
+  height: 10px;
+  background: var(--primary);
+}
+
+dialog label {
+  display: block;
+  margin: 1rem 0 .4rem;
+}
+
+dialog input {
+  width: 100%;
+  display: block;
+  margin: .4rem 0;
+}
+
+/* Na ožjih zaslonih je slika nad besedilom kartice. */
 @media (max-width: 1050px) {
-  .event-card { grid-template-columns: 1fr; gap: 0; }
-  .event-card > div { padding: 1rem; }
-  .event-card img { height: 12rem; }
-  .table th, .table td { padding: .6rem; }
+  .event-card {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .event-card > div {
+    padding: 1rem;
+  }
+
+  .event-card img {
+    height: 12rem;
+  }
+
+  .table th,
+  .table td {
+    padding: .6rem;
+  }
 }
+
+/* Na telefonu je meni skrit, dokler ga ne odpremo z gumbom. */
 @media (max-width: 800px) {
-  .layout { grid-template-columns: minmax(0,1fr); }
-  .profile, .points { display: none; }
-  .mobile, .sidebar .mobile { display: flex; align-items: center; }
-  .topbar { padding: 0 12px; }
-  .topbar .brand { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 124px; }
-  .account { gap: 0; font-size: 15px; }
-  .topbar button, .account a { display: grid; place-items: center; min-width: 38px; min-height: 44px; }
-  .account .profile { display: none; }
-  .sidebar { top: 0; width: 0; visibility: hidden; transition: width .18s; }
-  .sidebar.open { visibility: visible; width: min(280px, 90vw); }
-  .sidebar > * { min-height: 44px; font-size: 16px; }
-  .scrim { position: fixed; inset: 0; z-index: 3; }
-  .page { padding: 1rem; }
-  .table, .table tbody { display: block; }
-  .table thead { display: none; }
-  .table tr { display: flex; flex-wrap: wrap; padding: .75rem; border-bottom: 1px solid var(--border); align-items: center; }
-  .table td { border: 0; padding: .4rem; font-size: 14px; }
-  .table td:first-child { width: 100%; }
-  td[data-label]::before { content: attr(data-label); display: block; color: var(--secondary); font-size: 12px; }
+  .layout {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .profile,
+  .points {
+    display: none;
+  }
+
+  .mobile,
+  .sidebar .mobile {
+    display: flex;
+    align-items: center;
+  }
+
+  .topbar {
+    padding: 0 12px;
+  }
+
+  .topbar .brand {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    width: 124px;
+  }
+
+  .account {
+    gap: 0;
+    font-size: 15px;
+  }
+
+  .topbar button,
+  .account a {
+    display: grid;
+    place-items: center;
+    min-width: 38px;
+    min-height: 44px;
+  }
+
+  .account .profile {
+    display: none;
+  }
+
+  .sidebar {
+    top: 0;
+    width: 0;
+    visibility: hidden;
+    transition: width .18s;
+  }
+
+  .sidebar.open {
+    visibility: visible;
+    width: min(280px, 90vw);
+  }
+
+  .sidebar > * {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+  }
+
+  .page {
+    padding: 1rem;
+  }
+
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    display: flex;
+    flex-wrap: wrap;
+    padding: .75rem;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+
+  .table td {
+    border: 0;
+    padding: .4rem;
+    font-size: 14px;
+  }
+
+  .table td:first-child {
+    width: 100%;
+  }
+
+  td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--secondary);
+    font-size: 12px;
+  }
 }
+
+/* Izklop prehodov za uporabnike, ki želijo manj gibanja. */
 @media (prefers-reduced-motion: reduce) {
-  .sidebar, .topbar { transition: none; }
+  .sidebar,
+  .topbar {
+    transition: none;
+  }
 }

@@ -52,10 +52,12 @@ function applyTheme(theme) {
     find(".theme").setAttribute("aria-label", label);
   }
 }
+
 function changeTheme(theme) {
   applyTheme(theme);
   save("tema", theme);
 }
+
 applyTheme(root.dataset.theme || "system");
 systemDark.onchange = () => applyTheme(root.dataset.theme);
 if (menu) find(".theme").onclick = () => changeTheme(root.dataset.bsTheme === "dark" ? "light" : "dark");
