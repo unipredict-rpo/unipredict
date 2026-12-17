@@ -1,4 +1,4 @@
-/* Barve svetle teme in velikosti navigacije. */
+/* barve svetle teme in velikosti navigacije */
 :root {
   --surface: #fff;
   --secondary: #475569;
@@ -14,7 +14,7 @@
   --header-height: clamp(48px, 4.5vw, 64px);
 }
 
-/* Temna tema prepiše barve, razporeditev ostane enaka. */
+/* temna tema prepise barve, razporeditev ostane enaka */
 [data-bs-theme="dark"] {
   --background: #0f172a;
   --surface: #1e293b;
@@ -29,7 +29,7 @@
   color-scheme: dark;
 }
 
-/* Osnovni slog strani in ikon. */
+/* osnovni slog strani in ikon */
 body {
   margin: 0;
   font-family: Arial, sans-serif;
@@ -62,7 +62,7 @@ button {
   gap: 0.5em;
 }
 
-/* Zgornja vrstica ostane na vrhu med pomikanjem. */
+/* zgornja vrstica ostane na vrhu med pomikanjem */
 .topbar {
   position: sticky;
   top: 0;
@@ -91,13 +91,13 @@ strong {
   color: var(--primary);
 }
 
-/* Prvi stolpec rezervira prostor za zaprt meni. */
+/* prvi stolpec rezervira prostor za zaprt meni */
 .layout {
   display: grid;
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
 }
 
-/* Stranski meni ostane ob levem robu do dna okna. */
+/* stranski meni ostane ob levem robu do dna okna */
 .sidebar {
   position: fixed;
   top: var(--header-height);
@@ -120,13 +120,13 @@ main {
   grid-column: -2 / -1;
 }
 
-/* Med pomikanjem navzdol skrijemo vrstico, razen če ima fokus. */
+/* med pomikanjem navzdol skrijemo vrstico, razen ce ima fokus */
 .header-hidden .topbar:not(:focus-within) {
   transform: translateY(-100%);
   box-shadow: none;
 }
 
-/* Meni zapolni prostor skrite zgornje vrstice. */
+/* meni zapolni prostor skrite zgornje vrstice */
 .header-hidden .topbar:not(:focus-within) ~ .layout .sidebar {
   top: 0;
 }
@@ -166,7 +166,7 @@ h1 {
   margin-top: 1.5em;
 }
 
-/* Glavni gumb in kartice dogodkov. */
+/* glavni gumb in kartice dogodkov */
 .btn-primary {
   background: var(--button);
   border: none;
@@ -220,7 +220,7 @@ h1 {
   margin: 0.5rem 0;
 }
 
-/* Tabela napovedi. */
+/* tabela napovedi */
 .table {
   --bs-table-color: var(--text);
   --bs-table-border-color: var(--border);
@@ -235,7 +235,7 @@ h1 {
   padding: 1rem;
 }
 
-/* Skupna pravila za prikaz elementov, povezave in fokus. */
+/* skupna pravila za prikaz elementov, povezave in fokus */
 * {
   box-sizing: border-box;
 }
@@ -287,12 +287,12 @@ input:disabled {
   flex: none;
 }
 
-/* V zaprtem meniju so vidne samo ikone. */
+/* v zaprtem meniju so vidne samo ikone */
 .sidebar:not(.open) span {
   visibility: hidden;
 }
 
-/* Klik na gumb preklopi razred .open. Meni prekrije vsebino, ne da bi jo premaknil. */
+/* klik na gumb preklopi razred .open, meni prekrije vsebino, ne da bi jo premaknil */
 .sidebar.open {
   width: 255px;
   box-shadow: 6px 6px 18px #0001;
@@ -302,13 +302,13 @@ input:disabled {
   visibility: visible;
 }
 
-/* Ob prehodu miške poudarimo samo posamezno postavko. Širina menija se ne spremeni. */
+/* ob prehodu miske poudarimo samo posamezno postavko, sirina menija se ne spremeni */
 .sidebar > :hover,
 [popover] a:hover {
   background: var(--subtle);
 }
 
-/* Skupno ozadje in obrobe pojavnih oken, kartic in tabel. */
+/* skupno ozadje in obrobe pojavnih oken, kartic in tabel */
 [popover],
 dialog,
 .card,
@@ -362,7 +362,7 @@ body:has(.scrim:not([hidden])) {
   border-radius: 0;
 }
 
-/* Razmiki, naslovi in sporočila na strani. */
+/* razmiki, naslovi in sporocila na strani */
 .page {
   max-width: 1400px;
   margin: auto;
@@ -431,7 +431,7 @@ td a,
   border-radius: 6px;
 }
 
-/* Izbira odgovora in prikaz deležev. */
+/* izbira odgovora in prikaz delezev */
 .choices {
   margin-bottom: 1rem;
 }
@@ -475,7 +475,7 @@ dialog input {
   margin: .4rem 0;
 }
 
-/* Na ožjih zaslonih je slika nad besedilom kartice. */
+/* na ozjih zaslonih je slika nad besedilom kartice */
 @media (max-width: 1050px) {
   .event-card {
     grid-template-columns: 1fr;
@@ -496,7 +496,7 @@ dialog input {
   }
 }
 
-/* Na telefonu je meni skrit, dokler ga ne odpremo z gumbom. */
+/* na telefonu je meni skrit, dokler ga ne odpremo z gumbom */
 @media (max-width: 800px) {
   .layout {
     grid-template-columns: minmax(0,1fr);
@@ -546,7 +546,6 @@ dialog input {
     top: 0;
     width: 0;
     visibility: hidden;
-    transition: width .18s;
   }
 
   .sidebar.open {
@@ -604,7 +603,80 @@ dialog input {
   }
 }
 
-/* Izklop prehodov za uporabnike, ki želijo manj gibanja. */
+/* prehodi so vkljuceni samo, ce uporabnik dovoli gibanje */
+@media (prefers-reduced-motion: no-preference) {
+  /* na racunalniku se meni razsiri cez vsebino */
+  .sidebar {
+    transition: top 180ms ease,
+                width 220ms ease,
+                box-shadow 220ms ease;
+  }
+
+  .sidebar span {
+    transition: opacity 140ms ease,
+                visibility 140ms;
+  }
+
+  .sidebar:not(.open) span {
+    opacity: 0;
+  }
+
+  .sidebar > *,
+  .choices label {
+    transition: background-color 150ms ease,
+                border-color 150ms ease;
+  }
+
+  .btn-primary {
+    transition: background-color 150ms ease,
+                transform 120ms ease;
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* okno ostane vidno do konca animacije zapiranja */
+  dialog,
+  [popover] {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 160ms ease,
+                transform 160ms ease,
+                display 160ms allow-discrete,
+                overlay 160ms allow-discrete;
+  }
+
+  dialog[open],
+  [popover]:popover-open {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @starting-style {
+    dialog[open],
+    [popover]:popover-open {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+}
+
+/* na telefonu meni zdrsne z leve in med premikom ohrani sirino */
+@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+  .sidebar {
+    width: min(280px, 90vw);
+    transform: translateX(-100%);
+    transition: transform 220ms ease,
+                visibility 220ms;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+}
+
+/* izklop prehodov za uporabnike, ki zelijo manj gibanja */
 @media (prefers-reduced-motion: reduce) {
   .sidebar,
   .topbar {
