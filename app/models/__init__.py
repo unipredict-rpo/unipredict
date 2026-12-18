@@ -1,0 +1,104 @@
+"""Tabele v bazi, po diagramu iz dogovora ekipe.
+
+Tabele spreminja samo član 5. Če potrebuješ novo polje, mu piši.
+"""
+
+from datetime import datetime, timezone
+
+from app.database import db
+
+# Dovoljene vrednosti polj
+VLOGA_STUDENT = "student"
+VLOGA_ADMIN = "admin"
+
+STANJE_ODPRT = "odprt"
+STANJE_ZAKLJUCEN = "zakljucen"
+STANJE_RAZVELJAVLJEN = "razveljavljen"
+
+DA = "DA"
+NE = "NE"
+
+
+def zdaj():
+    """Vrne trenutni čas v UTC."""
+    return datetime.now(timezone.utc)
+
+
+class Faculty(db.Model):
+    """Fakulteta, ki jo študent izbere ob registraciji."""
+
+    __tablename__ = "faculties"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150), unique=True, nullable=False)
+    short_name = db.Column(db.String(20), unique=True, nullable=False)
+
+    users = db.relationship("User", back_populates="faculty")
+
+
+class Category(db.Model):
+    """Kategorija dogodka, na primer Šport ali Vreme."""
+
+    __tablename__ = "categories"
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50), unique=True, nullable=False)
+
+    events = db.relationship("Event", back_populates="category")
+
+
+class User(db.Model):
+    """Študent ali administrator."""
+
+    __tablename__ = "users"
+
+    id = db.Column(db.Integer, primary_key=True)
+    email = db.Column(db.String(255), unique=True, nullable=False)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(20), nullable=False, default=VLOGA_STUDENT)
+    # Administrator nima fakultete, študent jo mora imeti (preveri registracija).
+    faculty_id = db.Column(db.Integer, db.ForeignKey("faculties.id"))
+
+    faculty = db.relationship("Faculty", back_populates="users")
+    created_events = db.relationship("Event", back_populates="creator")
+    predictions = db.relationship("Prediction", back_populates="user")
+
+
+class Event(db.Model):
+    """Vprašanje z odgovorom DA ali NE, ki ga ustvari administrator."""
+
+    __tablename__ = "events"
+
+    id = db.Column(db.Integer, primary_key=True)
+    question = db.Column(db.String(255), nullable=False)
+    criterion = db.Column(db.Text, nullable=False)
+    category_id = db.Column(db.Integer, db.ForeignKey("categories.id"), nullable=False)
+    deadline = db.Column(db.DateTime(timezone=True), nullable=False)
+    status = db.Column(db.String(20), nullable=False, default=STANJE_ODPRT)
+    # DA ali NE, prazno, dokler izid ni vnesen
+    result = db.Column(db.String(2))
+    result_source = db.Column(db.Text)
+    created_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+
+    category = db.relationship("Category", back_populates="events")
+    creator = db.relationship("User", back_populates="created_events")
+    predictions = db.relationship("Prediction", back_populates="event")
+
+
+class Prediction(db.Model):
+    """Napoved študenta: odgovor DA ali NE in zastavljene točke."""
+
+    __tablename__ = "predictions"
+    # En študent ima pri enem dogodku samo eno napoved.
+    __table_args__ = (db.UniqueConstraint("user_id", "event_id"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    event_id = db.Column(db.Integer, db.ForeignKey("events.id"), nullable=False)
+    answer = db.Column(db.String(2), nullable=False)
+    stake = db.Column(db.Integer, nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=zdaj)
+
+    user = db.relationship("User", back_populates="predictions")
+    event = db.relationship("Event", back_populates="predictions")
