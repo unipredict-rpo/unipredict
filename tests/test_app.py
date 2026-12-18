@@ -1,15 +1,28 @@
-"""Osnovna testa: stran in API se odzivata."""
+"""Osnovni testi: stran, API in povezava z bazo."""
+
+import pytest
 
 from app import create_app
 
 
-def test_zacetna_stran():
-    odgovor = create_app().test_client().get("/")
+@pytest.fixture
+def client():
+    """Odjemalec z začasno bazo SQLite v pomnilniku."""
+    return create_app("sqlite://").test_client()
+
+
+def test_zacetna_stran(client):
+    odgovor = client.get("/")
     assert odgovor.status_code == 200
     assert "UniPredict" in odgovor.get_data(as_text=True)
 
 
-def test_health():
-    odgovor = create_app().test_client().get("/api/health")
+def test_health(client):
+    odgovor = client.get("/api/health")
     assert odgovor.status_code == 200
-    assert odgovor.get_json() == {"status": "ok"}
+    assert odgovor.get_json() == {"status": "ok", "database": "ok"}
+
+
+def test_health_brez_baze():
+    client = create_app("sqlite:////ni/take/mape/baza.db").test_client()
+    assert client.get("/api/health").status_code == 503
