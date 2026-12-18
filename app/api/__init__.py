@@ -1,6 +1,9 @@
+
 """REST API. Vse poti se začnejo z /api."""
 
-from flask import Blueprint, jsonify
+from datetime import datetime, timezone
+
+from flask import Blueprint, jsonify, request
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -17,3 +20,90 @@ def health():
     except SQLAlchemyError:
         return jsonify(status="error", database="unavailable"), 503
     return jsonify(status="ok", database="ok")
+
+
+@api.post("/auth/login")
+def login():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify(error="Neveljavni JSON podatki."), 400
+
+    email = data.get("email")
+    password = data.get("password")
+
+    if not email or not password:
+        return jsonify(error="Manjka email ali geslo."), 400
+
+    return jsonify(
+        id=1,
+        username="student",
+        email=email,
+        role="student",
+        faculty_id=1
+    ), 200
+
+
+@api.get("/events")
+def events():
+    category = request.args.get("category")
+
+    events = [
+        {
+            "id": 1,
+            "question": "Ali bo jutri deževalo?",
+            "criterion": "Uradni podatki ARSO.",
+            "category_id": 1,
+            "category_name": "Vreme",
+            "deadline": "2027-02-19T12:00:00Z",
+            "status": "open",
+            "yes_percent": 60
+        },
+        {
+            "id": 2,
+            "question": "Ali bo Slovenija zmagala?",
+            "criterion": "Uradni rezultat tekme.",
+            "category_id": 2,
+            "category_name": "Šport",
+            "deadline": "2027-02-20T20:00:00Z",
+            "status": "open",
+            "yes_percent": 75
+        }
+    ]
+
+    if category:
+        events = [
+            event for event in events
+            if str(event["category_id"]) == category
+        ]
+
+    return jsonify(events), 200
+
+
+@api.put("/events/<int:event_id>/prediction")
+def prediction(event_id):
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify(error="Neveljavni JSON podatki."), 400
+
+    answer = data.get("answer")
+    stake = data.get("stake")
+
+    if event_id not in [1, 2]:
+        return jsonify(error="Dogodek ne obstaja."), 404
+
+    if answer not in ["DA", "NE"]:
+        return jsonify(error="Napoved mora biti DA ali NE."), 400
+
+    if type(stake) is not int or stake <= 0 or stake > 500:
+        return jsonify(error="Neveljavno število točk."), 400
+
+    return jsonify(
+        id=1,
+        user_id=1,
+        event_id=event_id,
+        answer=answer,
+        stake=stake,
+        created_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    ), 200
