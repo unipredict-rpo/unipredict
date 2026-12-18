@@ -1,0 +1,15 @@
+<div class="scrim" hidden></div>
+<nav class="sidebar" aria-label="Glavna navigacija">
+  <button data-menu aria-label="Meni" aria-expanded="false"><i data-lucide="panel-left"></i><span>Meni</span></button>
+  <div class="mobile">Študent · 1.250 TUM</div>
+  <a href="#domov" aria-label="Domov" aria-current="page"><i data-lucide="house"></i><span>Domov</span></a>
+  {% for name, icon in [("Moje napovedi","chart-no-axes-column"),("Lestvica","trophy"),("Moj profil","user")] %}
+    <button disabled aria-label="{{ name }}"><i data-lucide="{{ icon }}"></i><span>{{ name }}</span></button>
+  {% endfor %}
+  <button class="theme" aria-label="Temna tema"><i data-lucide="moon"></i><i data-lucide="sun"></i><span>Temna tema</span></button>
+  <button popovertarget="help" aria-label="Pomoč"><i data-lucide="circle-help"></i><span>Pomoč</span></button>
+</nav>
+<div popover id="help">
+  <b>Pomoč</b>
+  <p>Odpri napoved, preberi pravila in izberi Da ali Ne. TUM so virtualne točke brez denarne vrednosti.</p>
+</div>

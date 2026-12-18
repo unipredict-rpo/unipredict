@@ -1,0 +1,127 @@
+// prejsnji polozaj strani potrebujemo za dolocanje smeri pomikanja
+let previousY = window.scrollY;
+
+window.addEventListener("scroll", () => {
+  // negativne vrednosti ob pomiku cez vrh strani obravnavamo kot nic
+  const currentY = Math.max(0, window.scrollY);
+  if (currentY === previousY) return;
+
+  // pri pomikanju navzdol skrijemo zgornjo vrstico, pri pomikanju navzgor jo prikazemo
+  const scrollingDown = currentY > previousY;
+  document.body.classList.toggle("header-hidden", scrollingDown && currentY > 0);
+  previousY = currentY;
+
+  // zapri meni med pomikanjem
+  if (menu && menu.classList.contains("open")) {
+    showMenu(false);
+  }
+}, { passive: true });
+
+// poisci prvi element, ki ustreza podanemu selektorju
+const find = selector => document.querySelector(selector);
+const menu = find(".sidebar");
+
+// preveri, ali je zaslon sirok najvec 800 slikovnih pik
+const mobile = matchMedia("(max-width: 800px)");
+
+// vrednost true odpre meni, false ga zapre
+function showMenu(open) {
+  menu.classList.toggle("open", open);
+
+  // na telefonu zatemnimo ozadje in preprecimo klike ter fokus na elementih za menijem
+  find(".scrim").hidden = !open || !mobile.matches;
+  find("main").inert = find(".topbar").inert = open && mobile.matches;
+
+  // bralnikom zaslona sporocimo, ali je meni odprt
+  document.querySelectorAll("[data-menu]").forEach(button => button.setAttribute("aria-expanded", open));
+
+  // ob odprtju premaknemo fokus v meni, ob zaprtju pa nazaj na gumb v zgornji vrstici
+  if (mobile.matches) find(open ? ".sidebar button" : ".topbar button").focus();
+}
+
+if (menu) {
+  // klik na gumb obrne trenutno stanje menija
+  document.querySelectorAll("[data-menu]").forEach(button => {
+    button.onclick = () => showMenu(!menu.classList.contains("open"));
+  });
+
+  // na telefonu klik na zatemnjeno ozadje zapre meni
+  find(".scrim").onclick = () => showMenu(false);
+
+  // ob prehodu med mobilnim in namiznim prikazom zapremo meni
+  mobile.onchange = () => { if (menu.classList.contains("open")) showMenu(false); };
+
+  // tipka escape zapre odprti meni
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && menu.classList.contains("open")) showMenu(false);
+  });
+
+  // zapri meni ob kliku izven njega
+  document.addEventListener("click", (event) => {
+    if (!menu.classList.contains("open")) return;
+
+    if (!menu.contains(event.target) && !event.target.closest("[data-menu]")) {
+      showMenu(false);
+    }
+  });
+}
+
+// shrani nastavitev v brskalnik ali prikazi opozorilo, ce shranjevanje ne uspe
+function save(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    find("#storage-error").hidden = false;
+  }
+}
+
+// na korenskem elementu strani nastavimo temo za celoten dokument
+const root = document.documentElement;
+
+// spremljamo, ali uporabnik v sistemu uporablja temno temo
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+
+// uporabi izbrano temo brez spreminjanja shranjene nastavitve
+function applyTheme(theme) {
+  root.dataset.theme = theme;
+
+  // pri sistemski temi uporabimo trenutno nastavitev naprave
+  const dark = theme === "dark" || (theme === "system" && systemDark.matches);
+  root.dataset.bsTheme = dark ? "dark" : "light";
+  if (menu) {
+    // gumb prikazuje temo, na katero lahko preklopimo
+    const label = dark ? "Svetla tema" : "Temna tema";
+    find(".theme span").textContent = label;
+    find(".theme").setAttribute("aria-label", label);
+  }
+}
+
+// ob rocni izbiri temo takoj uporabimo in shranimo za naslednji obisk
+function changeTheme(theme) {
+  applyTheme(theme);
+  save("tema", theme);
+}
+
+// ob nalaganju uporabimo shranjeno temo ali sistemsko nastavitev
+applyTheme(root.dataset.theme || "system");
+
+// ob spremembi sistemske teme ponovno preverimo uporabnikovo izbiro
+systemDark.onchange = () => applyTheme(root.dataset.theme);
+
+// klik na gumb preklopi med svetlo in temno temo
+if (menu) {
+  find(".theme").onclick = () => changeTheme(root.dataset.bsTheme === "dark" ? "light" : "dark");
+}
+
+// obrazec je na voljo samo na straneh z gumbom za oddajo napovedi
+const predict = find("#predict");
+if (predict) {
+  // izbrani odgovor prikazemo v oknu za potrditev in omogocimo gumb za oddajo
+  document.querySelectorAll('[name="choice"]').forEach(radio => radio.onchange = () => {
+    find("#answer").textContent = radio.value;
+    predict.disabled = false;
+  });
+
+  // klik odpre okno za pregled napovedi brez posiljanja podatkov
+  predict.onclick = () => find("dialog").showModal();
+}

@@ -1,11 +1,25 @@
-<!doctype html>
-<html lang="sl">
-  <head>
-    <meta charset="utf-8">
-    <title>UniPredict</title>
-  </head>
-  <body>
-    <h1>UniPredict</h1>
-    <p>Aplikacija deluje.</p>
-  </body>
-</html>
+{% extends "base.html" %}
+{% block content %}
+  {# primeri za pregled skupnih gradnikov brez povezave z api #}
+  {% set event = dict(category="Izpiti", school="Univerza v Mariboru",
+    image="feri.webp", question="Ali bo uspešnost na zimskih izpitih presegla 70 %?",
+    description="Zimsko izpitno obdobje", count=412, date="2027-02-19",
+    label="19. feb. 2027", yes=64) %}
+  {% set events = {"izpit": dict(event, choice="Da", stake=100)} %}
+
+  <div class="page">
+    <h1>Skupni gradniki</h1>
+    <div class="row g-4 mb-4">
+      <section class="col-lg-7" id="kartica">
+        <h2>Kartica dogodka</h2>
+        {% include "components/event_card.html" %}
+      </section>
+      <section class="col-lg-5" id="obrazec">
+        <h2>Obrazec za napoved</h2>
+        {% include "components/prediction_form.html" %}
+      </section>
+    </div>
+    <h2>Tabela napovedi</h2>
+    {% include "components/predictions_table.html" %}
+  </div>
+{% endblock %}
