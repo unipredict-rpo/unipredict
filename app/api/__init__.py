@@ -1,15 +1,25 @@
-"""REST API. Vse poti se zacnejo z /api."""
+
+"""REST API. Vse poti se začnejo z /api."""
+
+from datetime import datetime, timezone
 
 from flask import Blueprint, jsonify, request
-from datetime import datetime, timezone
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.database import db
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
 
 @api.get("/health")
 def health():
-    """Pove, ali aplikacija deluje."""
-    return jsonify(status="ok")
+    """Pove, ali delujeta aplikacija in povezava z bazo."""
+    try:
+        db.session.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        return jsonify(status="error", database="unavailable"), 503
+    return jsonify(status="ok", database="ok")
 
 
 @api.post("/auth/login")
@@ -41,12 +51,12 @@ def events():
     events = [
         {
             "id": 1,
-            "question": "Ali bo jutri dezevalo?",
+            "question": "Ali bo jutri deževalo?",
             "criterion": "Uradni podatki ARSO.",
             "category_id": 1,
             "category_name": "Vreme",
             "deadline": "2027-02-19T12:00:00Z",
-            "status": "active",
+            "status": "open",
             "yes_percent": 60
         },
         {
@@ -54,9 +64,9 @@ def events():
             "question": "Ali bo Slovenija zmagala?",
             "criterion": "Uradni rezultat tekme.",
             "category_id": 2,
-            "category_name": "Sport",
+            "category_name": "Šport",
             "deadline": "2027-02-20T20:00:00Z",
-            "status": "active",
+            "status": "open",
             "yes_percent": 75
         }
     ]
@@ -86,8 +96,8 @@ def prediction(event_id):
     if answer not in ["DA", "NE"]:
         return jsonify(error="Napoved mora biti DA ali NE."), 400
 
-    if type(stake) is not int or stake <= 0:
-        return jsonify(error="Neveljavno stevilo tock."), 400
+    if type(stake) is not int or stake <= 0 or stake > 500:
+        return jsonify(error="Neveljavno število točk."), 400
 
     return jsonify(
         id=1,
@@ -95,5 +105,5 @@ def prediction(event_id):
         event_id=event_id,
         answer=answer,
         stake=stake,
-        created_at=datetime.now(timezone.utc).isoformat()
+        created_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     ), 200
