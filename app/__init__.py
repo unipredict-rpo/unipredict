@@ -7,6 +7,7 @@ from flask import Flask, render_template
 from app import models  # noqa: F401  (Alembic mora videti vse tabele)
 from app.api import api
 from app.database import db, migrate
+from app.database.zacetni_podatki import seed_ukaz
 
 
 def create_app(database_url=None):
@@ -20,6 +21,7 @@ def create_app(database_url=None):
 
     db.init_app(app)
     migrate.init_app(app, db)
+    app.cli.add_command(seed_ukaz)
     app.register_blueprint(api)
 
     @app.get("/")
