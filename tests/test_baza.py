@@ -55,7 +55,7 @@ def test_privzete_vrednosti(app):
     student = ustvari_studenta()
     dogodek = ustvari_dogodek(student)
     assert student.role == "student"
-    assert dogodek.status == "odprt"
+    assert dogodek.status == "open"
     assert dogodek.result is None
 
 

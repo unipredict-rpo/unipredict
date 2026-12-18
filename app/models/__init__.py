@@ -11,9 +11,9 @@ from app.database import db
 VLOGA_STUDENT = "student"
 VLOGA_ADMIN = "admin"
 
-STANJE_ODPRT = "odprt"
-STANJE_ZAKLJUCEN = "zakljucen"
-STANJE_RAZVELJAVLJEN = "razveljavljen"
+STANJE_ODPRT = "open"
+STANJE_ZAKLJUCEN = "closed"
+STANJE_RAZVELJAVLJEN = "cancelled"
 
 DA = "DA"
 NE = "NE"
