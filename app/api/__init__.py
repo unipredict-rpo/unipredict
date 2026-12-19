@@ -8,6 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import db
+from app.models import VLOGA_STUDENT, STANJE_ODPRT, DA, NE
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -39,7 +40,7 @@ def login():
         id=1,
         username="student",
         email=email,
-        role="student",
+        role=VLOGA_STUDENT,
         faculty_id=1
     ), 200
 
@@ -56,7 +57,7 @@ def events():
             "category_id": 1,
             "category_name": "Vreme",
             "deadline": "2027-02-19T12:00:00Z",
-            "status": "open",
+            "status": STANJE_ODPRT,
             "yes_percent": 60
         },
         {
@@ -66,7 +67,7 @@ def events():
             "category_id": 2,
             "category_name": "Šport",
             "deadline": "2027-02-20T20:00:00Z",
-            "status": "open",
+            "status": STANJE_ODPRT,
             "yes_percent": 75
         }
     ]
@@ -93,7 +94,7 @@ def prediction(event_id):
     if event_id not in [1, 2]:
         return jsonify(error="Dogodek ne obstaja."), 404
 
-    if answer not in ["DA", "NE"]:
+    if answer not in [DA, NE]:
         return jsonify(error="Napoved mora biti DA ali NE."), 400
 
     if type(stake) is not int or stake <= 0 or stake > 500:
