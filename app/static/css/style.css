@@ -91,6 +91,15 @@ strong {
   color: var(--primary);
 }
 
+.points {
+  cursor: default;
+}
+
+.topbar button:enabled:hover,
+.all-events:hover {
+  color: var(--primary);
+}
+
 /* prvi stolpec rezervira prostor za zaprt meni */
 .layout {
   display: grid;
@@ -629,6 +638,7 @@ dialog input {
 
   .btn-primary {
     transition: background-color 150ms ease,
+                box-shadow 150ms ease,
                 transform 120ms ease;
   }
 
@@ -744,7 +754,16 @@ dialog input {
   margin-top: 2em;
 }
 
-/* povezavo do podrobnosti dodamo pozneje */
+/* prikaz namiga tudi na neaktivnem gumbu */
+.event-actions .btn-primary {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.event-actions .btn-primary:hover {
+  box-shadow: 0 4px 12px rgb(0 85 255 / 30%);
+}
+
 .event-actions .btn-primary:disabled {
   background: var(--button);
   opacity: 1;
