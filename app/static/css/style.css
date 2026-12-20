@@ -1176,3 +1176,29 @@ dialog input {
     font-size: 0.8125rem;
   }
 }
+
+/* strani napovedi */
+.prediction-pages:not([hidden]) {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  gap: clamp(3px, 1vw, 8px);
+  margin-top: 1.5rem;
+}
+
+.prediction-pages button {
+  width: clamp(36px, 11vw, 44px);
+  height: 44px;
+  border-radius: 0.6rem;
+  background: var(--surface);
+  font-weight: bold;
+}
+
+.prediction-pages button:enabled:not([aria-current]):hover {
+  background: var(--subtle);
+}
+
+.prediction-pages button[aria-current="page"] {
+  background: var(--button);
+  color: white;
+}
