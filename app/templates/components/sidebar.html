@@ -2,9 +2,16 @@
 <nav class="sidebar" aria-label="Glavna navigacija">
   <button data-menu aria-label="Meni" aria-expanded="false"><i data-lucide="panel-left"></i><span>Meni</span></button>
   <div class="mobile">{{ "Gost" if guest else "Študent · 1.250 TUM" }}</div>
-  <a href="#domov" aria-label="Domov" aria-current="page"><i data-lucide="house"></i><span>Domov</span></a>
+  <a href="{{ '?predogled=domov' if profile_page else '#domov' }}" aria-label="Domov"
+     {% if not profile_page %}aria-current="page"{% endif %}><i data-lucide="house"></i><span>Domov</span></a>
   {% for name, icon in [("Moje napovedi","chart-no-axes-column"),("Lestvica","trophy"),("Moj profil","user")] %}
+    {% if preview and name == "Moj profil" %}
+      <a href="?predogled=profil" aria-label="Moj profil" {% if profile_page %}aria-current="page"{% endif %}>
+        <i data-lucide="user"></i><span>Moj profil</span>
+      </a>
+    {% else %}
     <button {% if guest %}data-login{% else %}disabled{% endif %} aria-label="{{ name }}"><i data-lucide="{{ icon }}"></i><span>{{ name }}</span></button>
+    {% endif %}
   {% endfor %}
   <button class="theme" aria-label="Temna tema"><i data-lucide="moon"></i><i data-lucide="sun"></i><span>Temna tema</span></button>
   <button popovertarget="help" aria-label="Pomoč"><i data-lucide="circle-help"></i><span>Pomoč</span></button>

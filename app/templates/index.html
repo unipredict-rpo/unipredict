@@ -1,8 +1,15 @@
 {% extends "base.html" %}
 
-{% block title %}Domov{% endblock %}
+{# lokalni predogled uporablja samo testne podatke #}
+{% set preview = config.DEBUG and request.args.get('predogled') in ['profil', 'domov'] %}
+{% set profile_page = preview and request.args.get('predogled') == 'profil' %}
+
+{% block title %}{{ "Moj profil" if profile_page else "Domov" }}{% endblock %}
 
 {% block content %}
+{% if profile_page %}
+  {% include "profile.html" %}
+{% else %}
 <section class="featured" aria-labelledby="question">
   <div class="event-photo">
     <h2>Zimsko izpitno obdobje</h2>
@@ -128,4 +135,5 @@
 </section>
 
 <script src="{{ url_for('static', filename='js/predictions.js') }}" defer></script>
+{% endif %}
 {% endblock %}

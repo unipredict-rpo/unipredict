@@ -1377,7 +1377,7 @@ body:has(#account:popover-open) .profile .lucide-chevron-down {
 
 .account-summary,
 .account-balance,
-#account button {
+#account :is(button, a) {
   display: flex;
   align-items: center;
   gap: 0.8rem;
@@ -1405,7 +1405,7 @@ body:has(#account:popover-open) .profile .lucide-chevron-down {
   border-block: 1px solid var(--border);
 }
 
-#account button {
+#account :is(button, a) {
   width: 100%;
   border-radius: 0.4em;
 }
@@ -1453,7 +1453,7 @@ body:has(#account:popover-open) .profile .lucide-chevron-down {
     transition: transform 160ms ease;
   }
 
-  #account button {
+  #account :is(button, a) {
     transition: background-color 150ms ease;
   }
 }

@@ -167,3 +167,6 @@ function addPageButton(text, label, target, disabled) {
 
 order.onchange = () => showPage(1);
 showPage(1);
+
+// iskanje iz profila odpremo na seznamu napovedi
+if (location.hash === "#iskanje") openSearch.click();

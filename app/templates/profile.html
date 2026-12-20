@@ -1,0 +1,37 @@
+<section class="profile-page" aria-labelledby="profile-title">
+  <h1 id="profile-title">Moj profil</h1>
+
+  <div class="profile-summary">
+    <span class="avatar" aria-hidden="true">DS</span>
+    <div>
+      <h2>Dragiša Savić</h2>
+      <b>FERI</b>
+      <p>Računalništvo in informacijske tehnologije</p>
+      <small>Član od decembra 2026</small>
+    </div>
+    <button class="edit-profile" popovertarget="profile-edit">
+      <i data-lucide="pencil"></i> Uredi profil
+    </button>
+  </div>
+
+  <div popover id="profile-edit">
+    <h2>Uredi profil</h2>
+    <label>Vzdevek <input value="drag1sa" minlength="3" maxlength="20"></label>
+    <small>Predogled brez shranjevanja.</small>
+    <button popovertarget="profile-edit" popovertargetaction="hide">Zapri</button>
+  </div>
+
+  <dl class="profile-stats">
+    {% for label, value in [
+      ("Stanje", "1.250 TUM"),
+      ("Mesto na lestvici", "24."),
+      ("Uspešnost", "67 %"),
+      ("Vse napovedi", "18")
+    ] %}
+      <div>
+        <dt>{{ label }}</dt>
+        <dd>{{ value }}</dd>
+      </div>
+    {% endfor %}
+  </dl>
+</section>
