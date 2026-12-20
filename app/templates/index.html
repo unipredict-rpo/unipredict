@@ -62,20 +62,37 @@
 
   {# testni dogodki od najnovejsega do najstarejsega #}
   {% set predictions = [
-    ("Šport", "Ali bo FERI zmagal na košarkarskem turnirju?", 128),
-    ("Dogodki", "Ali bo študentski koncert razprodan?", 156),
-    ("Študentsko življenje", "Ali bo knjižnica podaljšala odpiralni čas?", 92),
-    ("Dogodki", "Ali bo na študentskem sejmu več kot 1.000 obiskovalcev?", 204)
+    ("Šport", "Ali bo FERI zmagal na košarkarskem turnirju?", 128, 64, true),
+    ("Dogodki", "Ali bo študentski koncert razprodan?", 156, 78, false),
+    ("Študentsko življenje", "Ali bo knjižnica podaljšala odpiralni čas?", 92, 43, false),
+    ("Dogodki", "Ali bo na študentskem sejmu več kot 1.000 obiskovalcev?", 204, 57, true)
   ] %}
 
   <div class="prediction-grid">
-    {% for category, question, count in predictions %}
+    {% for category, question, count, yes_percent, joined in predictions %}
       <article class="prediction-tile" data-category="{{ category }}" data-count="{{ count }}">
         <img src="{{ url_for('static', filename='images/izpit.webp') }}" alt="">
         <div>
-          <strong>{{ category }}</strong>
+          <div class="tile-heading">
+            <strong class="tile-category">{{ category }}</strong>
+            {% if joined %}
+              <strong class="tile-joined"><i data-lucide="check"></i> Sodeluješ</strong>
+            {% endif %}
+          </div>
           <h3>{{ question }}</h3>
-          <p>{{ count }} udeležencev <span>/</span> <time datetime="2027-02-26">26. feb. 2027</time></p>
+
+          <div class="tile-results">
+            <strong>DA {{ yes_percent }} %</strong>
+            <span>NE {{ 100 - yes_percent }} %</span>
+          </div>
+          <div class="bar" aria-hidden="true">
+            <div style="width: {{ yes_percent }}%"></div>
+          </div>
+
+          <div class="event-meta">
+            <span><i data-lucide="users"></i> {{ count }} udeležencev</span>
+            <time datetime="2027-02-26"><i data-lucide="calendar"></i> 26. feb. 2027</time>
+          </div>
         </div>
       </article>
     {% endfor %}

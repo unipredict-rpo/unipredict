@@ -1011,17 +1011,57 @@ dialog input {
   font-weight: bold;
 }
 
-.prediction-tile p {
-  margin: auto 0 0;
+.tile-heading,
+.tile-results,
+.tile-joined {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.tile-heading {
+  flex-wrap: wrap;
+}
+
+.tile-category {
+  padding: 0.25em 0.7em;
+  border-radius: 1rem;
+  background: var(--subtle);
+}
+
+/* rezultati ostanejo poravnani tudi pri daljsih vprasanjih */
+.tile-results {
+  margin-top: auto;
+  margin-bottom: 0.35rem;
   color: var(--secondary);
 }
 
-.prediction-tile p span {
-  margin-inline: 0.7em;
+.prediction-tile .bar div {
+  height: 7px;
 }
 
-.prediction-tile time {
-  white-space: nowrap;
+.prediction-tile .event-meta {
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  color: var(--secondary);
+}
+
+@media (hover: hover) {
+  .prediction-tile:hover {
+    box-shadow: 0 6px 18px #0e20451a;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .prediction-tile {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .prediction-tile:hover {
+    transform: translateY(-3px);
+  }
 }
 
 @media (max-width: 960px) {
