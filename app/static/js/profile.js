@@ -103,3 +103,35 @@ editDialog.onclose = () => {
   validateProfilePasswords();
   editDialog.querySelector(".edit-password").open = false;
 };
+
+// zavihka zamenjamo na isti strani, povezavi pa ohranita svoja naslova
+const profileTabs = document.querySelector(".profile-tabs");
+const profileLinks = profileTabs.querySelectorAll("[data-profile-tab]");
+const overviewPanel = document.querySelector("#profile-overview");
+const settingsPanel = document.querySelector("#profile-settings");
+
+function showProfileTab(tab) {
+  profileTabs.dataset.active = tab;
+  overviewPanel.hidden = tab !== "overview";
+  settingsPanel.hidden = tab !== "settings";
+
+  for (const link of profileLinks) {
+    if (link.dataset.profileTab === tab) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+for (const link of profileLinks) {
+  link.onclick = event => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (profileTabs.dataset.active === link.dataset.profileTab) return;
+    history.pushState(null, "", link.href);
+    showProfileTab(link.dataset.profileTab);
+  };
+}
+
+window.addEventListener("popstate", () => {
+  const settings = new URLSearchParams(location.search).get("tab") === "nastavitve";
+  showProfileTab(settings ? "settings" : "overview");
+});
