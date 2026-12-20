@@ -33,5 +33,55 @@
   <a class="all-events" href="#napovedi">Vse napovedi <i data-lucide="chevron-down"></i></a>
 </section>
 
-<h2 id="napovedi">Vse napovedi</h2>
+<section class="predictions" aria-labelledby="napovedi">
+  <h2 id="napovedi">Vse napovedi</h2>
+
+  <div class="prediction-tools">
+    <div class="prediction-filters" role="group" aria-label="Kategorije">
+      {% for name, icon in [
+        ("Vse", "graduation-cap"),
+        ("Izpiti", "notebook"),
+        ("Šport", "volleyball"),
+        ("Študentsko življenje", "landmark"),
+        ("Dogodki", "calendar")
+      ] %}
+        <button type="button" data-category="{{ name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+          <i data-lucide="{{ icon }}"></i>
+          <span data-label="{{ name }}">{{ name }}</span>
+        </button>
+      {% endfor %}
+      <span class="filter-line" aria-hidden="true"></span>
+    </div>
+
+    <select id="prediction-order" aria-label="Razvrsti napovedi">
+      <option value="newest">Najnovejše</option>
+      <option value="oldest">Najstarejše</option>
+      <option value="popular">Najbolj priljubljene</option>
+    </select>
+  </div>
+
+  {# testni dogodki od najnovejsega do najstarejsega #}
+  {% set predictions = [
+    ("Šport", "Ali bo FERI zmagal na košarkarskem turnirju?", 128),
+    ("Dogodki", "Ali bo študentski koncert razprodan?", 156),
+    ("Študentsko življenje", "Ali bo knjižnica podaljšala odpiralni čas?", 92),
+    ("Dogodki", "Ali bo na študentskem sejmu več kot 1.000 obiskovalcev?", 204)
+  ] %}
+
+  <div class="prediction-grid">
+    {% for category, question, count in predictions %}
+      <article class="prediction-tile" data-category="{{ category }}" data-count="{{ count }}">
+        <img src="{{ url_for('static', filename='images/izpit.webp') }}" alt="">
+        <div>
+          <strong>{{ category }}</strong>
+          <h3>{{ question }}</h3>
+          <p>{{ count }} udeležencev <span>/</span> <time datetime="2027-02-26">26. feb. 2027</time></p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  <p id="no-predictions" role="status" hidden>V tej kategoriji še ni napovedi.</p>
+</section>
+
+<script src="{{ url_for('static', filename='js/predictions.js') }}" defer></script>
 {% endblock %}
