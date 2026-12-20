@@ -12,6 +12,10 @@
     ("reset", "Ponastavitev gesla", "Pošlji povezavo")
   ] %}
     <section data-title="{{ title }}" id="{{ mode }}" {% if not loop.first %}hidden{% endif %}>
+      {% if mode == "signup" %}
+        <div class="signup-fields">
+          <div class="signup-column">
+      {% endif %}
       <label>Študentski e-poštni naslov
         <input type="email" placeholder="ime@student.um.si" autocomplete="off"
                {% if mode == "signup" %}id="signup-email" required aria-describedby="signup-email-error"{% endif %}>
@@ -33,6 +37,8 @@
         </select>
         <small id="faculty-error" class="field-error" aria-live="polite"></small>
         <small id="faculty-note">Po registraciji fakultete ne moreš spremeniti.</small>
+          </div>
+          <div class="signup-column">
       {% endif %}
 
       {% if mode != "reset" %}
@@ -52,6 +58,11 @@
             <small id="signup-{{ loop.index }}-error" class="field-error" aria-live="polite"></small>
           {% endif %}
         {% endfor %}
+      {% endif %}
+
+      {% if mode == "signup" %}
+          </div>
+        </div>
       {% endif %}
 
       {% if mode == "login" %}
