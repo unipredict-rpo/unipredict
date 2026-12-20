@@ -710,7 +710,7 @@ dialog input {
     linear-gradient(to right, transparent 74%, var(--background)),
     linear-gradient(to top, var(--background), transparent 26%),
     linear-gradient(to bottom, #071733db, transparent 40%),
-    url("../images/feri.webp") center / cover;
+    url("../images/izpit.webp") center / cover;
 }
 
 .event-photo h2 {
@@ -830,7 +830,7 @@ dialog input {
     padding-top: 1rem;
     background:
       linear-gradient(#071733cc, transparent 35%, transparent 60%, var(--background)),
-      url("../images/feri.webp") center / cover;
+      url("../images/izpit.webp") center / cover;
   }
 
   .event-photo h2 {
