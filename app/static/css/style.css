@@ -754,12 +754,37 @@ dialog input {
   position: absolute;
   bottom: 1em;
   left: 48%;
+  font-size: 1.125rem;
   color: var(--text);
   font-weight: bold;
 }
 
 .all-events .lucide {
   color: var(--primary);
+}
+
+/* kratek premik navzdol nakaze vsebino pod povezavo */
+@keyframes hint-down {
+  0%, 40%, 100% {
+    transform: translateY(0);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+
+  20% {
+    transform: translateY(8px);
+    filter: drop-shadow(0 0 6px rgb(80 100 255 / 55%));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .all-events {
+    animation: hint-down 2.5s ease-in-out infinite;
+  }
+
+  .all-events:hover,
+  .all-events:focus-visible {
+    animation-play-state: paused;
+  }
 }
 
 #napovedi {
