@@ -15,7 +15,7 @@ Potrebuješ [Git](https://git-scm.com) in [Docker Desktop](https://www.docker.co
    cd unipredict
    ```
 
-2. Kopiraj nastavitve in v datoteki `.env` zamenjaj obe vrednosti `zamenjaj`. V geslu uporabi samo črke in številke.
+2. Kopiraj nastavitve in v datoteki `.env` zamenjaj vse tri vrednosti `zamenjaj`. V geslih uporabi samo črke in številke.
 
    ```bash
    cp .env.example .env
@@ -24,12 +24,19 @@ Potrebuješ [Git](https://git-scm.com) in [Docker Desktop](https://www.docker.co
 3. Zaženi aplikacijo:
 
    ```bash
-   docker compose up --build
+   docker compose up --build -d
    ```
 
-4. Odpri <http://localhost:8000>. Povezavo z bazo preveriš na <http://localhost:8000/api/health>, kjer mora pisati `"database": "ok"`.
+4. Ustvari tabele in dodaj začetne podatke (fakultete, kategorije in administratorja):
 
-Aplikacijo ustaviš s Ctrl + C.
+   ```bash
+   docker compose exec web flask --app app db upgrade
+   docker compose exec web flask --app app seed
+   ```
+
+5. Odpri <http://localhost:8000>. Povezavo z bazo preveriš na <http://localhost:8000/api/health>, kjer mora pisati `"database": "ok"`.
+
+Aplikacijo ustaviš z `docker compose down`, podatki ostanejo.
 
 ## Pogosti ukazi
 
@@ -38,6 +45,7 @@ Aplikacijo ustaviš s Ctrl + C.
 | `docker compose up -d` | zažene aplikacijo v ozadju |
 | `docker compose logs -f web` | prikaže izpis aplikacije |
 | `docker compose exec web python -m pytest` | požene teste, aplikacija mora teči |
+| `docker compose exec web flask --app app db upgrade` | posodobi tabele, zaženi po vsaki novi migraciji |
 | `docker compose down` | ustavi aplikacijo, podatki ostanejo |
 | `docker compose down -v` | ustavi aplikacijo in **izbriše vse podatke v bazi** |
 
@@ -49,7 +57,9 @@ Spremembe kode so vidne takoj. Po spremembi `requirements.txt` ali `Dockerfile` 
 | --- | --- |
 | `Cannot connect to the Docker daemon` | zaženi Docker Desktop |
 | `port is already allocated` | vrata 8000 uporablja drug program, zato ga zapri |
-| baza zavrne geslo po spremembi `.env` | zaženi `docker compose down -v` in nato `docker compose up`, podatki se izbrišejo |
+| `relation ... does not exist` | tabel še ni, zaženi ukaza iz 4. koraka zagona |
+| `ADMIN_PASSWORD` ni nastavljen | dodaj ga v `.env` in znova zaženi `docker compose up -d` |
+| baza zavrne geslo po spremembi `.env` | zaženi `docker compose down -v` in ponovi 3. in 4. korak zagona, podatki se izbrišejo |
 
 ## Zgradba
 
