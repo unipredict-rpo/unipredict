@@ -856,7 +856,6 @@ dialog input {
   }
 
   .event-actions .btn-primary {
-    --button: #0054a8;
     width: 100%;
     font-size: 17px;
   }
