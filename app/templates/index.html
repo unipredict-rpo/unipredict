@@ -1,25 +1,34 @@
 {% extends "base.html" %}
-{% block content %}
-  {# primeri za pregled skupnih gradnikov brez povezave z api #}
-  {% set event = dict(category="Izpiti", school="Univerza v Mariboru",
-    image="feri.webp", question="Ali bo uspešnost na zimskih izpitih presegla 70 %?",
-    description="Zimsko izpitno obdobje", count=412, date="2027-02-19",
-    label="19. feb. 2027", yes=64) %}
-  {% set events = {"izpit": dict(event, choice="Da", stake=100)} %}
 
-  <div class="page">
-    <h1>Skupni gradniki</h1>
-    <div class="row g-4 mb-4">
-      <section class="col-lg-7" id="kartica">
-        <h2>Kartica dogodka</h2>
-        {% include "components/event_card.html" %}
-      </section>
-      <section class="col-lg-5" id="obrazec">
-        <h2>Obrazec za napoved</h2>
-        {% include "components/prediction_form.html" %}
-      </section>
-    </div>
-    <h2>Tabela napovedi</h2>
-    {% include "components/predictions_table.html" %}
+{% block title %}Domov{% endblock %}
+
+{% block content %}
+<section class="featured" aria-labelledby="question">
+  <div class="event-photo">
+    <h2>Zimsko izpitno obdobje</h2>
+    <p>Januar 2027</p>
   </div>
+
+  <div class="event-info">
+    <div class="category">
+      <strong><i data-lucide="graduation-cap"></i> Izpiti</strong>
+      <span><i data-lucide="landmark"></i> Univerza v Mariboru</span>
+    </div>
+    <h1 id="question">Ali bo <strong>več kot 70 %</strong> študentov uspešno opravilo zimsko izpitno obdobje?</h1>
+    <p>Napovej uspešnost študentov vseh fakultet.</p>
+    <div class="event-meta">
+      <span><i data-lucide="users"></i> 412 udeležencev</span>
+      <time datetime="2027-02-19"><i data-lucide="calendar"></i> 19. feb. 2027</time>
+    </div>
+
+    <div class="event-actions">
+      <button type="button" class="btn btn-primary" disabled>Poglej napoved</button>
+      <strong><i data-lucide="check"></i> Sodeluješ</strong>
+    </div>
+  </div>
+
+  <a class="all-events" href="#napovedi">Vse napovedi <i data-lucide="chevron-down"></i></a>
+</section>
+
+<h2 id="napovedi">Vse napovedi</h2>
 {% endblock %}

@@ -683,3 +683,137 @@ dialog input {
     transition: none;
   }
 }
+
+/* izpostavljena napoved na zacetni strani */
+.featured {
+  position: relative;
+  display: grid;
+  grid-template-columns: 59% 41%;
+  min-height: calc(100svh - var(--header-height));
+}
+
+/* fotografija na desni in spodaj preide v barvo ozadja */
+.event-photo {
+  padding: 3vw;
+  color: white;
+  background:
+    linear-gradient(to right, transparent 74%, var(--background)),
+    linear-gradient(to top, var(--background), transparent 26%),
+    linear-gradient(to bottom, #071733db, transparent 40%),
+    url("../images/feri.webp") center / cover;
+}
+
+.event-photo h2 {
+  max-width: 9em;
+  margin-bottom: 0.2em;
+  font-size: clamp(24px, 2.9vw, 40px);
+  line-height: 1.06;
+}
+
+.event-photo p {
+  font-size: clamp(13px, 1.25vw, 16px);
+}
+
+.event-info {
+  align-self: center;
+  padding: 2rem 3vw 5rem 1.5vw;
+  font-size: clamp(13px, 1.55vw, 18px);
+}
+
+.category,
+.category strong,
+.category span,
+.event-actions,
+.event-actions strong,
+.all-events {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.category strong {
+  padding-right: 0.9em;
+  margin-right: 0.5em;
+  border-right: 1px solid var(--secondary);
+  font-size: 1.2em;
+}
+
+.event-actions {
+  flex-wrap: wrap;
+  gap: 1.5em;
+  margin-top: 2em;
+}
+
+/* povezavo do podrobnosti dodamo pozneje */
+.event-actions .btn-primary:disabled {
+  background: var(--button);
+  opacity: 1;
+}
+
+.all-events {
+  position: absolute;
+  bottom: 1em;
+  left: 48%;
+  color: var(--text);
+  font-weight: bold;
+}
+
+.all-events .lucide {
+  color: var(--primary);
+}
+
+#napovedi {
+  margin: 0;
+  padding: 1.5rem 2.5vw;
+  font-size: clamp(22px, 2.4vw, 32px);
+}
+
+/* na telefonu se besedilo prikaze pod zgornjim delom fotografije */
+@media (max-width: 800px) {
+  .featured {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .event-photo,
+  .event-info {
+    grid-area: 1 / 1;
+  }
+
+  .event-photo {
+    padding-top: 2rem;
+    background:
+      linear-gradient(#071733cc, transparent 24%, var(--background) 54%),
+      url("../images/feri.webp") center top / cover;
+  }
+
+  .event-photo h2 {
+    margin-inline: auto;
+  }
+
+  .event-info {
+    align-self: end;
+    padding: max(18rem, 48svh) 1rem 2rem;
+    font-size: 15px;
+  }
+
+  .category,
+  .featured .event-meta,
+  .event-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .category {
+    font-size: 13px;
+  }
+
+  .all-events {
+    display: none;
+  }
+
+  #napovedi {
+    padding: 1rem;
+  }
+}
