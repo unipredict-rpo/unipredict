@@ -1589,3 +1589,21 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
     font-size: 1rem;
   }
 }
+
+/* napake prikazemo ob polju, na katero se nanasajo */
+#signup [aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+#signup .field-error {
+  color: var(--error);
+  text-align: left;
+}
+
+#signup .match {
+  color: var(--success);
+}
+
+#signup-status:not(:empty) {
+  margin-bottom: 1rem;
+}
