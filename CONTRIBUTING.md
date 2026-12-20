@@ -38,7 +38,7 @@ Projekt zaženeš po navodilih v [README](README.md).
    ```
 
 5. Na GitHubu odpri pull request. V opis napiši `Closes #23`, izberi pregledovalca in nalogo premakni v **Pregled**.
-6. Ko je potrjen, ga združi avtor z **Merge pull request** in izbriše vejo. Naloga gre sama v **Končano**.
+6. Ko je potrjen, ga združi avtor z **Merge pull request**. GitHub vejo izbriše sam, naloga pa gre v **Končano**. Če ga avtor ne združi v enem dnevu, ga lahko združi Domen ali Radovan in to sporoči na Discordu.
 
 ## Sporočila commitov
 
