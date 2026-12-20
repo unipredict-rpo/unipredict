@@ -13,6 +13,15 @@ const searchInput = document.querySelector("#search-query");
 const openSearch = document.querySelector("#open-search");
 const closeSearch = document.querySelector("#close-search");
 
+const activeSearch = document.querySelector(".active-search");
+const heading = document.querySelector("#napovedi");
+
+// prikazemo zacetek rezultatov tudi pri uporabi tipkovnice
+function scrollToResults() {
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  heading.scrollIntoView({ behavior: reducedMotion ? "instant" : "smooth" });
+}
+
 // ob kliku na lupo odpremo iskanje in prikazemo seznam napovedi
 openSearch.onclick = () => {
   searchBox.classList.add("open");
@@ -21,14 +30,15 @@ openSearch.onclick = () => {
   closeSearch.hidden = false;
   searchInput.focus({ preventScroll: true });
   searchInput.select();
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  document.querySelector("#napovedi").scrollIntoView({
-    behavior: reducedMotion ? "instant" : "smooth"
-  });
+  activeSearch.hidden = true;
+  scrollToResults();
 };
 
 // skrijemo polje brez brisanja besedila ali spremembe rezultatov
 function hideSearch() {
+  const query = searchInput.value.trim();
+  activeSearch.querySelector("strong").textContent = query;
+  activeSearch.hidden = !query;
   searchInput.disabled = true;
   closeSearch.hidden = true;
   searchBox.classList.remove("open");
@@ -50,8 +60,24 @@ closeSearch.onclick = () => {
   showPage(1);
 };
 
+activeSearch.querySelector("button").onclick = () => {
+  searchInput.value = "";
+  activeSearch.hidden = true;
+  showPage(1);
+  heading.focus({ preventScroll: true });
+};
+
+// enter potrdi iskanje in zapre tipkovnico na telefonu
 searchBox.onkeydown = event => {
+  if (event.isComposing) return;
   if (event.key === "Escape") closeSearch.click();
+  if (event.key === "Enter" && event.target === searchInput) {
+    event.preventDefault();
+    showPage(1);
+    hideSearch();
+    heading.focus({ preventScroll: true });
+    scrollToResults();
+  }
 };
 
 searchInput.oninput = () => showPage(1);
@@ -132,7 +158,6 @@ function addPageButton(text, label, target, disabled) {
   button.disabled = disabled;
   button.onclick = () => {
     showPage(target);
-    const heading = document.querySelector("#napovedi");
     heading.focus({ preventScroll: true });
     heading.scrollIntoView();
   };

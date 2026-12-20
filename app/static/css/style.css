@@ -1257,7 +1257,24 @@ dialog input {
 }
 
 /* tudi pri enem zadetku ostane naslov pod zgornjo vrstico */
-.topbar:has(.prediction-search.open) ~ .layout .predictions {
+.topbar:has(.prediction-search.open) ~ .layout .predictions,
+.predictions:has(.active-search:not([hidden])) {
   min-height: 100svh;
   align-content: start;
+}
+
+/* po zapiranju iskalnika ostane vidna iskalna beseda */
+.active-search:not([hidden]) {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.active-search button {
+  color: var(--primary);
+  text-decoration: underline;
+  flex-shrink: 0;
 }

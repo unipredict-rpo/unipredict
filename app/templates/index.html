@@ -36,6 +36,11 @@
 <section class="predictions" aria-labelledby="napovedi">
   <h2 id="napovedi" tabindex="-1">Vse napovedi</h2>
 
+  <div class="active-search" hidden>
+    <span>Iskanje: <strong></strong></span>
+    <button type="button">Počisti</button>
+  </div>
+
   <div class="prediction-tools">
     <div class="prediction-filters" role="group" aria-label="Kategorije">
       {% for name, icon in [
