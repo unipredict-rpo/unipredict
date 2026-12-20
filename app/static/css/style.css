@@ -1194,6 +1194,10 @@ dialog input {
   font-weight: bold;
 }
 
+.prediction-pages button:disabled {
+  cursor: default;
+}
+
 .prediction-pages button:enabled:not([aria-current]):hover {
   background: var(--subtle);
 }
