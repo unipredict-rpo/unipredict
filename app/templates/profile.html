@@ -1,5 +1,14 @@
 <section class="profile-page" aria-labelledby="profile-title">
   <h1 id="profile-title">Moj profil</h1>
+  {% set settings_page = request.args.get("tab") == "nastavitve" %}
+  <nav class="profile-tabs" aria-label="Moj profil">
+    <a href="?predogled=profil" {% if not settings_page %}aria-current="page"{% endif %}>Pregled</a>
+    <a href="?predogled=profil&amp;tab=nastavitve" {% if settings_page %}aria-current="page"{% endif %}>Nastavitve</a>
+  </nav>
+
+  {% if settings_page %}
+    {% include "components/profile_settings.html" %}
+  {% else %}
 
   <div class="profile-summary">
     <span class="avatar" id="profile-avatar" aria-hidden="true"><span>DS</span><img alt="" hidden></span>
@@ -89,7 +98,9 @@
       </ul>
     </section>
   </div>
+{% endif %}
 </section>
+{% if not settings_page %}
 <dialog id="profile-edit" aria-labelledby="profile-edit-title">
   <form method="dialog">
     <h2 id="profile-edit-title">Uredi profil</h2>
@@ -139,3 +150,4 @@
 </dialog>
 <p id="profile-edit-status" role="status"></p>
 <script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>
+{% endif %}

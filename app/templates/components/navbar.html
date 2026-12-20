@@ -76,10 +76,10 @@
 
   <div class="account-options">
     <a href="?predogled=profil"><i data-lucide="user"></i> Moj profil</a>
+    <a href="?predogled=profil&amp;tab=nastavitve"><i data-lucide="settings"></i> Nastavitve</a>
     {% for label, icon in [
 
-      ("Moje napovedi", "chart-no-axes-column"),
-      ("Nastavitve", "settings")
+      ("Moje napovedi", "chart-no-axes-column")
     ] %}
       <button disabled title="Še ni na voljo">
         <i data-lucide="{{ icon }}"></i> {{ label }}

@@ -299,3 +299,132 @@ body:has(#profile-edit[open]) :is(.topbar, .sidebar, .profile-page) {
   margin: 1rem 2.5vw;
   color: var(--success);
 }
+
+/* zavihka profila in nastavitve */
+.profile-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.profile-tabs a {
+  padding: 0.65rem 1.25rem;
+  border-bottom: 3px solid transparent;
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.profile-tabs a:hover,
+.profile-tabs a[aria-current="page"] {
+  color: var(--primary);
+}
+
+.profile-tabs a[aria-current="page"] {
+  border-color: currentColor;
+}
+
+.profile-settings {
+  padding: 0 1.5rem 1rem;
+}
+
+.profile-settings section {
+  display: grid;
+  grid-template-columns: minmax(8rem, 21%) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.4rem 0;
+}
+
+.profile-settings section + section {
+  border-top: 1px solid var(--border);
+}
+
+.profile-settings h2 {
+  padding: 0;
+  background: transparent;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+}
+
+.settings-row + .settings-row {
+  margin-top: 1rem;
+}
+
+.settings-switch {
+  appearance: none;
+  width: 2.8rem;
+  height: 1.55rem;
+  flex-shrink: 0;
+  border-radius: 1rem;
+  background: var(--secondary);
+  cursor: pointer;
+}
+
+.settings-switch::before {
+  content: "";
+  display: block;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.2rem;
+  border-radius: 50%;
+  background: white;
+}
+
+.settings-switch:checked {
+  background: var(--button);
+}
+
+.settings-switch:checked::before {
+  transform: translateX(1.25rem);
+}
+
+.settings-themes,
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.settings-themes button,
+.settings-actions a {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.settings-themes button[aria-pressed="true"] {
+  background: var(--subtle);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.settings-actions button {
+  padding: 0.55rem 0.85rem;
+  color: var(--error);
+}
+
+.settings-appearance select {
+  width: min(100%, 16rem);
+}
+
+@media (max-width: 720px) {
+  .profile-settings {
+    padding-inline: 1rem;
+  }
+
+  .profile-settings section {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-appearance {
+    flex-wrap: wrap;
+  }
+}
