@@ -173,7 +173,7 @@
   --history-row-height: 4.4em;
   display: grid;
   grid-auto-rows: var(--history-row-height);
-  height: calc(4 * var(--history-row-height));
+  height: calc(5 * var(--history-row-height));
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
