@@ -8,6 +8,46 @@ const pages = document.querySelector(".prediction-pages");
 const pageSize = 8;
 const filterLine = document.querySelector(".filter-line");
 
+const searchBox = document.querySelector(".prediction-search");
+const searchInput = document.querySelector("#search-query");
+const openSearch = document.querySelector("#open-search");
+const closeSearch = document.querySelector("#close-search");
+
+// ob kliku na lupo odpremo iskanje in prikazemo seznam napovedi
+openSearch.onclick = () => {
+  searchBox.classList.add("open");
+  openSearch.setAttribute("aria-expanded", "true");
+  searchInput.disabled = false;
+  closeSearch.hidden = false;
+  searchInput.focus({ preventScroll: true });
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelector("#napovedi").scrollIntoView({
+    behavior: reducedMotion ? "instant" : "smooth"
+  });
+};
+
+// ob zapiranju ohranimo izbrano kategorijo in vrstni red
+closeSearch.onclick = () => {
+  searchInput.value = "";
+  searchInput.disabled = true;
+  closeSearch.hidden = true;
+  searchBox.classList.remove("open");
+  openSearch.setAttribute("aria-expanded", "false");
+  openSearch.focus({ preventScroll: true });
+  showPage(1);
+};
+
+searchBox.onkeydown = event => {
+  if (event.key === "Escape") closeSearch.click();
+};
+
+searchInput.oninput = () => showPage(1);
+
+// za primerjavo odstranimo sumnike in velike crke
+function searchText(text) {
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
 // crto poravnamo z levim robom in sirino izbranega gumba
 function moveFilterLine() {
   const active = document.querySelector('.prediction-filters button[aria-pressed="true"]');
@@ -36,7 +76,12 @@ for (const button of filters) {
 // najprej filtriramo in razvrstimo vse napovedi
 function showPage(page) {
   const category = document.querySelector('.prediction-filters button[aria-pressed="true"]').dataset.category;
-  const results = cards.filter(card => category === "Vse" || card.dataset.category === category);
+  const query = searchText(searchInput.value.trim());
+  const results = cards.filter(card => {
+    const matchesCategory = category === "Vse" || card.dataset.category === category;
+    const question = card.querySelector("h3").textContent;
+    return matchesCategory && searchText(question + " " + card.dataset.category).includes(query);
+  });
 
   if (order.value === "oldest") {
     results.reverse();
@@ -47,6 +92,7 @@ function showPage(page) {
   // na izbrani strani prikazemo do osem kartic
   const start = (page - 1) * pageSize;
   grid.replaceChildren(...results.slice(start, start + pageSize));
+  emptyMessage.textContent = query ? "Ni zadetkov za to iskanje." : "V tej kategoriji še ni napovedi.";
   emptyMessage.hidden = results.length > 0;
 
   const lastPage = Math.ceil(results.length / pageSize);

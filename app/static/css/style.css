@@ -130,13 +130,13 @@ main {
 }
 
 /* med pomikanjem navzdol skrijemo vrstico, razen ce ima fokus */
-.header-hidden .topbar:not(:focus-within) {
+.header-hidden .topbar:not(:focus-within, :has(.prediction-search.open)) {
   transform: translateY(-100%);
   box-shadow: none;
 }
 
 /* meni zapolni prostor skrite zgornje vrstice */
-.header-hidden .topbar:not(:focus-within) ~ .layout .sidebar {
+.header-hidden .topbar:not(:focus-within, :has(.prediction-search.open)) ~ .layout .sidebar {
   top: 0;
 }
 
@@ -819,7 +819,7 @@ dialog input {
 
 /* na telefonu sta fotografija in opis v locenih vrsticah */
 @media (max-width: 800px) {
-  body:has(.featured) .topbar .account {
+  body:has(.featured) .topbar .account > :not(.prediction-search) {
     display: none;
   }
 
@@ -1205,4 +1205,59 @@ dialog input {
 .prediction-pages button[aria-current="page"] {
   background: var(--button);
   color: white;
+}
+
+/* iskalno polje se razsiri iz lupe */
+.prediction-search {
+  display: flex;
+  align-items: center;
+  border-radius: 0.7rem;
+}
+
+.prediction-search.open {
+  box-shadow: 0 0 0 1px var(--primary);
+  color: var(--primary);
+}
+
+.prediction-search button:not([hidden]) {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+}
+
+.prediction-search #search-query {
+  width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  visibility: hidden;
+  font-size: 1rem;
+}
+
+.prediction-search.open #search-query {
+  visibility: visible;
+  width: min(24vw, 320px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #search-query {
+    transition: width 240ms ease;
+  }
+}
+
+@media (max-width: 800px) {
+  .topbar:has(.prediction-search.open) .brand {
+    display: none;
+  }
+
+  .prediction-search.open #search-query {
+    width: calc(100vw - 160px);
+  }
+}
+
+/* tudi pri enem zadetku ostane naslov pod zgornjo vrstico */
+.topbar:has(.prediction-search.open) ~ .layout .predictions {
+  min-height: 100svh;
+  align-content: start;
 }

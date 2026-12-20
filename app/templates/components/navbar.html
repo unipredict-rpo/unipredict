@@ -2,7 +2,17 @@
   <button class="mobile" data-menu aria-label="Odpri meni" aria-expanded="false"><i data-lucide="panel-left"></i></button>
   <a href="/"><img class="brand" src="/static/images/logo.png" alt="UniPredict"></a>
   <div class="account">
-    <button disabled aria-label="Iskanje"><i data-lucide="search"></i></button>
+    <div class="prediction-search" role="search">
+      <button type="button" id="open-search" aria-label="Išči napovedi"
+              aria-expanded="false" aria-controls="search-query">
+        <i data-lucide="search"></i>
+      </button>
+      <input id="search-query" type="search" placeholder="Išči napovedi…"
+             aria-label="Išči po vprašanju ali kategoriji" disabled>
+      <button type="button" id="close-search" aria-label="Zapri iskanje" hidden>
+        <i data-lucide="x"></i>
+      </button>
+    </div>
     <span class="points"><i data-lucide="coins"></i> 1.250 TUM</span>
     <button popovertarget="alerts" aria-label="Obvestila"><i data-lucide="bell"></i></button>
     <button class="profile" popovertarget="account">
