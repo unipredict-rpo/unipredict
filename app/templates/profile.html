@@ -34,4 +34,70 @@
       </div>
     {% endfor %}
   </dl>
+
+  <div class="profile-overview">
+    <section class="profile-panel">
+      <h2>Pregled uspešnosti</h2>
+      <figure class="balance-chart">
+        <figcaption>Stanje točk</figcaption>
+        {% set balances = [900, 980, 1050, 1120, 1180, 1250] %}
+        <svg viewBox="0 0 600 200" role="img" aria-label="Stanje po tednih v TUM: {{ balances | join(', ') }}">
+          <defs>
+            <linearGradient id="balance-fill" x2="0" y2="1">
+              <stop stop-color="var(--primary)" stop-opacity="0.24"/>
+              <stop offset="1" stop-color="var(--primary)" stop-opacity="0.03"/>
+            </linearGradient>
+          </defs>
+          {# vsaka vodoravna crta pomeni dodatnih 100 tock #}
+          {% for label in ["1.400", "1.300", "1.200", "1.100", "1.000", "900", "800"] %}
+            {% set y = 12 + loop.index0 * 26 %}
+            <line x1="56" x2="575" y1="{{ y }}" y2="{{ y }}"/>
+            <text x="45" y="{{ y + 5 }}" text-anchor="end">{{ label }}</text>
+          {% endfor %}
+
+          {# isti polozaji dolocajo crto in obarvano povrsino pod njo #}
+          {% set points %}
+            {% for balance in balances %}
+              {{ 56 + loop.index0 * 102 }},{{ 168 - (balance - 800) * 0.26 }}
+            {% endfor %}
+          {% endset %}
+          <polygon points="56,168 {{ points }} 566,168" fill="url(#balance-fill)"/>
+          <polyline points="{{ points }}" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
+          {% for balance in balances %}
+            {% set x = 56 + loop.index0 * 102 %}
+            {% set y = 168 - (balance - 800) * 0.26 %}
+            <line x1="{{ x }}" x2="{{ x }}" y1="12" y2="168"/>
+            <circle cx="{{ x }}" cy="{{ y }}" r="4">
+              <title>{{ loop.index }}. teden: {{ balance }} TUM</title>
+            </circle>
+            <text x="{{ x }}" y="190" text-anchor="middle">{{ loop.index }}. teden</text>
+          {% endfor %}
+        </svg>
+      </figure>
+    </section>
+
+    <section class="profile-panel">
+      <h2>Zgodovina točk</h2>
+      <ul class="points-history" id="history">
+        {% for date, change in [
+          ("12. jan. 2027", 150),
+          ("10. jan. 2027", -50),
+          ("5. jan. 2027", 200),
+          ("2. jan. 2027", -50),
+          ("29. dec. 2026", 100),
+          ("27. dec. 2026", -100)
+        ] %}
+          <li>
+            <span>{{ date }}</span>
+            {{ "Uspešna napoved" if change > 0 else "Oddana napoved" }}
+            <b class="{{ 'good' if change > 0 else 'bad' }}">{{ "%+d"|format(change) }} TUM</b>
+          </li>
+        {% endfor %}
+      </ul>
+      <button class="history-toggle" aria-expanded="false" aria-controls="history">
+        <span>Prikaži vse</span><i data-lucide="chevron-right"></i>
+      </button>
+    </section>
+  </div>
 </section>
+<script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>
