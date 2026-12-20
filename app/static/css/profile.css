@@ -168,7 +168,7 @@
   stroke-width: 2;
 }
 
-/* visina seznama ostane enaka pri prikazu dodatnih vrstic */
+/* seznam ima prostor za drsnik ob desnem robu */
 .points-history {
   --history-row-height: 4.4em;
   display: grid;
@@ -177,9 +177,11 @@
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) var(--subtle);
   list-style: none;
-  margin: 0 1rem;
-  padding: 0;
+  margin: 0 1rem 1rem;
+  padding: 0 0.75rem 0 0;
   font-size: clamp(13px, 1.08vw, 16px);
 }
 
@@ -199,27 +201,6 @@
 
 .points-history b {
   white-space: nowrap;
-}
-
-.history-toggle {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-  margin-left: auto;
-  padding: 1rem;
-  color: var(--primary);
-}
-
-.history-toggle:hover {
-  text-decoration: underline;
-}
-
-.history-toggle[aria-expanded="true"] .lucide {
-  transform: rotate(-90deg);
-}
-
-.points-history:has(+ [aria-expanded="false"]) li:nth-child(n+5) {
-  display: none;
 }
 
 @media (max-width: 1040px) {

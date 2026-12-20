@@ -1,13 +1,3 @@
-const historyButton = document.querySelector(".history-toggle");
-
-// na zacetku prikazemo samo zadnje stiri spremembe
-historyButton.onclick = () => {
-  const expanded = historyButton.getAttribute("aria-expanded") === "true";
-  historyButton.setAttribute("aria-expanded", !expanded);
-  if (expanded) document.querySelector("#history").scrollTop = 0;
-  historyButton.querySelector("span").textContent = expanded ? "Prikaži vse" : "Prikaži manj";
-};
-
 const editDialog = document.querySelector("#profile-edit");
 const editForm = editDialog.querySelector("form");
 const photoInput = document.querySelector("#edit-photo");
