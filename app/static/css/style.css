@@ -1607,3 +1607,64 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
 #signup-status:not(:empty) {
   margin-bottom: 1rem;
 }
+
+/* kratka navodila za uporabo aplikacije */
+#help {
+  max-width: 420px;
+  max-height: 80dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  border-radius: 1rem;
+}
+
+.help-header,
+.help-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.help-header {
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.help-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.help-header button {
+  width: 38px;
+  height: 38px;
+  border-radius: 0.5rem;
+}
+
+#help details {
+  border-top: 1px solid var(--border);
+}
+
+#help summary {
+  padding: 0.85rem 0.5rem;
+  border-radius: 0.5rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#help summary:hover,
+.help-header button:hover {
+  background: var(--subtle);
+}
+
+#help details[open] summary,
+.help-header h2 .lucide {
+  color: var(--primary);
+}
+
+#help p {
+  margin: 0 0.5rem 0.9rem;
+  color: var(--secondary);
+  font-size: 0.95rem;
+}
