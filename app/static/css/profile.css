@@ -308,6 +308,7 @@ body:has(#profile-edit[open]) :is(.topbar, .sidebar, .profile-page) {
 }
 
 .profile-tabs a {
+  position: relative;
   padding: 0.65rem 1.25rem;
   border-bottom: 3px solid transparent;
   color: var(--secondary);
@@ -320,8 +321,36 @@ body:has(#profile-edit[open]) :is(.topbar, .sidebar, .profile-page) {
   color: var(--primary);
 }
 
-.profile-tabs a[aria-current="page"] {
-  border-color: currentColor;
+/* ista oznaka potuje med zavihkoma pri menjavi strani */
+.profile-tabs a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 3px;
+  background: currentColor;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-tabs a[aria-current="page"]::after {
+    view-transition-name: profile-tab-line;
+  }
+
+  ::view-transition-group(profile-tab-line) {
+    animation-duration: 250ms;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+::view-transition-old(root) {
+  display: none;
+}
+
+::view-transition-new(root) {
+  animation: none;
 }
 
 .profile-settings {
