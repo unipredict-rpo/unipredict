@@ -20,12 +20,14 @@ window.addEventListener("scroll", () => {
 // poisci prvi element, ki ustreza podanemu selektorju
 const find = selector => document.querySelector(selector);
 const menu = find(".sidebar");
+const helpPanel = find("#help");
 
 // preveri, ali je zaslon sirok najvec 800 slikovnih pik
 const mobile = matchMedia("(max-width: 800px)");
 
 // vrednost true odpre meni, false ga zapre
 function showMenu(open) {
+  if (!open && helpPanel.matches(":popover-open")) helpPanel.hidePopover();
   menu.classList.toggle("open", open);
 
   // na telefonu zatemnimo ozadje in preprecimo klike ter fokus na elementih za menijem
@@ -53,6 +55,7 @@ if (menu) {
 
   // tipka escape zapre odprti meni
   document.addEventListener("keydown", event => {
+    if (helpPanel.matches(":popover-open")) return;
     if (event.key === "Escape" && menu.classList.contains("open")) showMenu(false);
   });
 
@@ -60,6 +63,7 @@ if (menu) {
   document.addEventListener("click", (event) => {
     if (!menu.classList.contains("open")) return;
 
+    if (helpPanel.contains(event.target)) return;
     if (!menu.contains(event.target) && !event.target.closest("[data-menu]")) {
       showMenu(false);
     }
