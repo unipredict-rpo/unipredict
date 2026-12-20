@@ -1,3 +1,10 @@
+{# testna obvestila od najnovejsega do najstarejsega #}
+{% set alerts = [
+  "Za pravilno napoved si prejel 100 TUM",
+  "Še danes lahko napoveš izid košarkarskega turnirja",
+  "Nova napoved: Ali bo študentski koncert razprodan?"
+] %}
+
 <header class="topbar">
   <button class="mobile" data-menu aria-label="Odpri meni" aria-expanded="false"><i data-lucide="panel-left"></i></button>
   <a href="/"><img class="brand" src="/static/images/logo.png" alt="UniPredict"></a>
@@ -15,15 +22,27 @@
       </button>
     </div>
     <span class="points"><i data-lucide="coins"></i> 1.250 TUM</span>
-    <button popovertarget="alerts" aria-label="Obvestila"><i data-lucide="bell"></i></button>
+    <button class="alert-bell" popovertarget="alerts" aria-label="Obvestila">
+      <i data-lucide="bell"></i>
+      {% if alerts %}
+        <span class="alert-count">{{ alerts | length }}</span>
+      {% endif %}
+    </button>
     <button class="profile" popovertarget="account">
       <i data-lucide="circle-user"></i>
       Študent <i data-lucide="chevron-down"></i>
     </button>
   </div>
 </header>
-<div popover id="alerts">
-  <b>Obvestila</b><p>Ni novih obvestil.</p>
+<div popover id="alerts" aria-labelledby="alerts-title">
+  <h2 id="alerts-title">Obvestila</h2>
+  <ul class="alert-list" tabindex="0" aria-labelledby="alerts-title">
+    {% for title in alerts %}
+      <li>{{ title }}</li>
+    {% else %}
+      <li>Ni obvestil.</li>
+    {% endfor %}
+  </ul>
 </div>
 <div popover id="account">
   <b>Študent</b><p>1.250 TUM</p>

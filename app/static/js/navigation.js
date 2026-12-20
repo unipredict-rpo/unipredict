@@ -125,3 +125,19 @@ if (predict) {
   // klik odpre okno za pregled napovedi brez posiljanja podatkov
   predict.onclick = () => find("dialog").showModal();
 }
+
+// ob prvem odprtju odstranimo stevec, obvestila pa ostanejo v seznamu
+const alertsPanel = find("#alerts");
+const alertCount = find(".alert-count");
+
+if (alertCount) {
+  const bell = find(".alert-bell");
+  bell.setAttribute("aria-label", "Obvestila, neprebrano: " + alertCount.textContent);
+
+  alertsPanel.addEventListener("toggle", event => {
+    if (event.newState === "open") {
+      alertCount.remove();
+      bell.setAttribute("aria-label", "Obvestila");
+    }
+  });
+}
