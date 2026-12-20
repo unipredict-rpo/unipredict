@@ -28,9 +28,10 @@
         <span class="alert-count">{{ alerts | length }}</span>
       {% endif %}
     </button>
-    <button class="profile" popovertarget="account">
-      <i data-lucide="circle-user"></i>
-      Študent <i data-lucide="chevron-down"></i>
+    <button class="profile" popovertarget="account" aria-label="Uporabniški meni">
+      <span class="avatar" aria-hidden="true">DS</span>
+      <span>Dragiša Savić</span>
+      <i data-lucide="chevron-down"></i>
     </button>
   </div>
 </header>
@@ -44,6 +45,37 @@
     {% endfor %}
   </ul>
 </div>
-<div popover id="account">
-  <b>Študent</b><p>1.250 TUM</p>
+<div popover id="account" aria-label="Uporabniški meni">
+  {# testni podatki do povezave s prijavo #}
+  <div class="account-summary">
+    <span class="avatar" aria-hidden="true">DS</span>
+    <div>
+      <b>Dragiša Savić</b>
+      <small>@drag1sa · FERI</small>
+    </div>
+  </div>
+  <div class="account-balance">
+    <i data-lucide="coins"></i> Stanje
+    <strong>1.250 TUM</strong>
+  </div>
+
+  <div class="account-options">
+    {% for label, icon in [
+      ("Moj profil", "user"),
+      ("Moje napovedi", "chart-no-axes-column"),
+      ("Nastavitve", "settings")
+    ] %}
+      <button disabled title="Še ni na voljo">
+        <i data-lucide="{{ icon }}"></i> {{ label }}
+      </button>
+    {% endfor %}
+    <button id="account-theme" role="switch" aria-checked="false">
+      <i data-lucide="moon"></i> Temna tema
+      <span class="theme-switch" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <button class="logout" disabled title="Odjava še ni na voljo">
+    <i data-lucide="log-out"></i> Odjava
+  </button>
 </div>

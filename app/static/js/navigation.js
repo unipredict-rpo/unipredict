@@ -88,6 +88,7 @@ function applyTheme(theme) {
   // pri sistemski temi uporabimo trenutno nastavitev naprave
   const dark = theme === "dark" || (theme === "system" && systemDark.matches);
   root.dataset.bsTheme = dark ? "dark" : "light";
+  find("#account-theme").setAttribute("aria-checked", dark);
   if (menu) {
     // gumb prikazuje temo, na katero lahko preklopimo
     const label = dark ? "Svetla tema" : "Temna tema";
@@ -108,10 +109,13 @@ applyTheme(root.dataset.theme || "system");
 // ob spremembi sistemske teme ponovno preverimo uporabnikovo izbiro
 systemDark.onchange = () => applyTheme(root.dataset.theme);
 
-// klik na gumb preklopi med svetlo in temno temo
-if (menu) {
-  find(".theme").onclick = () => changeTheme(root.dataset.bsTheme === "dark" ? "light" : "dark");
+// oba menija uporabljata isto nastavitev teme
+function toggleTheme() {
+  changeTheme(root.dataset.bsTheme === "dark" ? "light" : "dark");
 }
+
+if (menu) find(".theme").onclick = toggleTheme;
+find("#account-theme").onclick = toggleTheme;
 
 // obrazec je na voljo samo na straneh z gumbom za oddajo napovedi
 const predict = find("#predict");

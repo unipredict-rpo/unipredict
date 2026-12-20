@@ -313,6 +313,7 @@ input:disabled {
 
 /* ob prehodu miske poudarimo samo posamezno postavko, sirina menija se ne spremeni */
 .sidebar > :hover,
+#account button:hover,
 [popover] a:hover {
   background: var(--subtle);
 }
@@ -511,7 +512,6 @@ dialog input {
     grid-template-columns: minmax(0,1fr);
   }
 
-  .profile,
   .points {
     display: none;
   }
@@ -547,7 +547,7 @@ dialog input {
     min-height: 44px;
   }
 
-  .account .profile {
+  .account .profile > :not(.avatar) {
     display: none;
   }
 
@@ -819,7 +819,8 @@ dialog input {
 
 /* na telefonu sta fotografija in opis v locenih vrsticah */
 @media (max-width: 800px) {
-  body:has(.featured) .topbar .account > :not(.prediction-search, .alert-bell),
+  body:has(.featured) .topbar .account > :not(.prediction-search, .alert-bell, .profile),
+  .prediction-search.open ~ .profile,
   .prediction-search.open ~ .alert-bell {
     display: none;
   }
@@ -1345,4 +1346,122 @@ dialog input {
 
 .alert-list li + li {
   margin-top: 0.5rem;
+}
+
+/* uporabniski meni */
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  background: var(--subtle);
+  color: var(--primary);
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+body:has(#account:popover-open) .profile .lucide-chevron-down {
+  transform: rotate(180deg);
+}
+
+#account {
+  width: min(280px, 100vw - 2rem);
+  max-height: calc(100dvh - var(--header-height) - 1rem);
+  overflow-y: auto;
+  padding: 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.95rem;
+}
+
+.account-summary,
+.account-balance,
+#account button {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.7rem;
+}
+
+.account-summary .avatar {
+  width: 3rem;
+  font-size: 1rem;
+}
+
+.account-summary small {
+  display: block;
+  color: var(--secondary);
+}
+
+.account-balance strong,
+.theme-switch {
+  margin-left: auto;
+}
+
+.account-options {
+  margin: 0.4rem 0;
+  padding: 0.4rem 0;
+  border-block: 1px solid var(--border);
+}
+
+#account button {
+  width: 100%;
+  border-radius: 0.4em;
+}
+
+#account button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+#account .logout {
+  color: var(--error);
+}
+
+#account .logout:hover {
+  background: color-mix(in srgb, var(--error) 13%, var(--surface));
+}
+
+.theme-switch {
+  width: 36px;
+  padding: 3px;
+  border-radius: 1rem;
+  background: var(--secondary);
+}
+
+.theme-switch::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: white;
+  border-radius: 50%;
+}
+
+#account-theme[aria-checked="true"] .theme-switch {
+  background: var(--button);
+}
+
+#account-theme[aria-checked="true"] .theme-switch::before {
+  transform: translateX(16px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile .lucide-chevron-down,
+  .theme-switch::before {
+    transition: transform 160ms ease;
+  }
+
+  #account button {
+    transition: background-color 150ms ease;
+  }
+}
+
+/* na ozkih zaslonih pustimo prostor za avatar */
+@media (max-width: 390px) {
+  .topbar .brand {
+    left: 4rem;
+    width: min(31vw, 114px);
+    transform: translateY(-50%);
+  }
 }
