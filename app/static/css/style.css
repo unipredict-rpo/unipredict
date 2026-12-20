@@ -922,6 +922,7 @@ dialog input {
   padding: 0.8rem 1rem;
   white-space: nowrap;
   flex-shrink: 0;
+  border-radius: 0.5rem 0.5rem 0 0;
   border-bottom: 3px solid transparent;
 }
 
@@ -950,16 +951,16 @@ dialog input {
   }
 
   .prediction-filters button {
-    transition: color 180ms ease;
+    transition: color 180ms ease, background-color 180ms ease;
+  }
+
+  #prediction-order {
+    transition: border-color 180ms ease, box-shadow 180ms ease;
   }
 }
 
-.prediction-filters button:hover,
 .prediction-filters button[aria-pressed="true"] {
   color: var(--primary);
-}
-
-.prediction-filters button[aria-pressed="true"] {
   font-weight: bold;
 }
 
@@ -1048,15 +1049,34 @@ dialog input {
   color: var(--secondary);
 }
 
+/* obroba s senco ne spremeni velikosti kartice */
 @media (hover: hover) {
+  .prediction-filters button:hover {
+    color: var(--primary);
+    background-color: var(--subtle);
+  }
+
+  #prediction-order:hover {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--subtle);
+  }
+
   .prediction-tile:hover {
-    box-shadow: 0 6px 18px #0e20451a;
+    box-shadow: 0 0 0 2px var(--subtle), 0 6px 18px #0e20451a;
+  }
+
+  .prediction-tile:hover h3 {
+    color: var(--primary);
   }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .prediction-tile {
     transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+
+  .prediction-tile h3 {
+    transition: color 180ms ease;
   }
 
   .prediction-tile:hover {
