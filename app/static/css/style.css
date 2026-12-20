@@ -793,38 +793,47 @@ dialog input {
   font-size: clamp(22px, 2.4vw, 32px);
 }
 
-/* na telefonu se besedilo prikaze pod zgornjim delom fotografije */
+/* na telefonu sta fotografija in opis v locenih vrsticah */
 @media (max-width: 800px) {
+  body:has(.featured) .topbar .account {
+    display: none;
+  }
+
   .featured {
     grid-template-columns: 1fr;
+    align-content: start;
     text-align: center;
   }
 
-  .event-photo,
-  .event-info {
-    grid-area: 1 / 1;
-  }
-
   .event-photo {
-    padding-top: 2rem;
+    height: min(94vw, 48svh);
+    min-height: 220px;
+    padding-top: 1rem;
     background:
-      linear-gradient(#071733cc, transparent 24%, var(--background) 54%),
-      url("../images/feri.webp") center top / cover;
+      linear-gradient(#071733cc, transparent 35%, transparent 60%, var(--background)),
+      url("../images/feri.webp") center / cover;
   }
 
   .event-photo h2 {
-    margin-inline: auto;
+    max-width: none;
+    font-size: clamp(18px, 4.8vw, 24px);
   }
 
   .event-info {
-    align-self: end;
-    padding: max(18rem, 48svh) 1rem 2rem;
-    font-size: 15px;
+    width: min(100%, 520px);
+    margin-inline: auto;
+    padding: 1rem 8vw 3rem;
+    font-size: 14px;
+  }
+
+  .event-info h1 {
+    margin: 1em 0 0.5em;
+    font-size: clamp(21px, 6vw, 30px);
+    line-height: 1.2;
   }
 
   .category,
-  .featured .event-meta,
-  .event-actions {
+  .featured .event-meta {
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.75rem;
@@ -834,11 +843,30 @@ dialog input {
     font-size: 13px;
   }
 
+  .featured .event-meta {
+    margin-top: 1rem;
+    column-gap: 1.5rem;
+  }
+
+  /* stanje sodelovanja je nad gumbom */
+  .event-actions {
+    flex-direction: column-reverse;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .event-actions .btn-primary {
+    --button: #0054a8;
+    width: 100%;
+    font-size: 17px;
+  }
+
   .all-events {
     display: none;
   }
 
   #napovedi {
-    padding: 1rem;
+    padding: 2rem 5vw;
+    font-size: 24px;
   }
 }
