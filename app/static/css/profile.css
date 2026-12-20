@@ -168,7 +168,15 @@
   stroke-width: 2;
 }
 
+/* visina seznama ostane enaka pri prikazu dodatnih vrstic */
 .points-history {
+  --history-row-height: 4.4em;
+  display: grid;
+  grid-auto-rows: var(--history-row-height);
+  height: calc(4 * var(--history-row-height));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
   list-style: none;
   margin: 0 1rem;
   padding: 0;
@@ -180,7 +188,7 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 0.8em;
-  padding: 1.3em 0;
+  padding: 0.35em 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -227,6 +235,10 @@
 
   .balance-chart svg {
     font-size: 18px;
+  }
+
+  .points-history {
+    --history-row-height: 5em;
   }
 
   .points-history li {
