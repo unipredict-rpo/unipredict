@@ -2,23 +2,16 @@
   <h1 id="profile-title">Moj profil</h1>
 
   <div class="profile-summary">
-    <span class="avatar" aria-hidden="true">DS</span>
+    <span class="avatar" id="profile-avatar" aria-hidden="true"><span>DS</span><img alt="" hidden></span>
     <div>
-      <h2>Dragiša Savić</h2>
+      <h2 id="profile-name">Dragiša Savić</h2>
       <b>FERI</b>
-      <p>Računalništvo in informacijske tehnologije</p>
+      <p id="profile-program">Računalništvo in informacijske tehnologije</p>
       <small>Član od decembra 2026</small>
     </div>
-    <button class="edit-profile" popovertarget="profile-edit">
+    <button type="button" class="edit-profile" aria-haspopup="dialog">
       <i data-lucide="pencil"></i> Uredi profil
     </button>
-  </div>
-
-  <div popover id="profile-edit">
-    <h2>Uredi profil</h2>
-    <label>Vzdevek <input value="drag1sa" minlength="3" maxlength="20"></label>
-    <small>Predogled brez shranjevanja.</small>
-    <button popovertarget="profile-edit" popovertargetaction="hide">Zapri</button>
   </div>
 
   <dl class="profile-stats">
@@ -100,4 +93,52 @@
     </section>
   </div>
 </section>
+<dialog id="profile-edit" aria-labelledby="profile-edit-title">
+  <form method="dialog">
+    <h2 id="profile-edit-title">Uredi profil</h2>
+    <small>Predogled. Uporabi testne podatke.</small>
+
+    <div class="edit-avatar">
+      <span class="avatar" aria-hidden="true"><span>DS</span><img alt="" hidden></span>
+      <label>Profilna slika
+        <input id="edit-photo" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+    </div>
+    <p id="photo-error" role="status"></p>
+
+    <label>Ime in priimek
+      <input name="fullName" required maxlength="80" autofocus>
+    </label>
+    <label>Vzdevek
+      <input name="nickname" required minlength="3" maxlength="20">
+    </label>
+    <label>E-poštni naslov
+      <input type="email" name="email" required maxlength="255">
+    </label>
+    <label>Študijski program
+      <input name="program" required maxlength="120">
+    </label>
+
+    <details class="edit-password">
+      <summary>Spremeni geslo</summary>
+      <label>Trenutno geslo
+        <input type="password" id="edit-current-password" autocomplete="current-password">
+      </label>
+      <label>Novo geslo
+        <input type="password" id="edit-new-password" autocomplete="new-password"
+               placeholder="Najmanj 15 znakov">
+      </label>
+      <label>Potrdi novo geslo
+        <input type="password" id="edit-confirm-password" autocomplete="new-password">
+      </label>
+      <small>Sprememba gesla je na voljo samo kot predogled.</small>
+    </details>
+
+    <div class="edit-profile-actions">
+      <button type="button" id="cancel-profile-edit">Prekliči</button>
+      <button type="submit" class="btn btn-primary">Shrani</button>
+    </div>
+  </form>
+</dialog>
+<p id="profile-edit-status" role="status"></p>
 <script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>

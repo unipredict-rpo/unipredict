@@ -63,16 +63,6 @@
   border-color: currentColor;
 }
 
-#profile-edit input {
-  display: block;
-  margin: 0.5rem 0;
-}
-
-#profile-edit button {
-  margin-top: 1rem;
-  color: var(--primary);
-}
-
 .profile-stats {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -249,4 +239,70 @@
     border: none;
     color: var(--secondary);
   }
+}
+
+/* urejanje profila uporablja enako zameglitev kot prijava */
+body:has(#profile-edit[open]) :is(.topbar, .sidebar, .profile-page) {
+  filter: blur(8px);
+}
+
+#profile-edit {
+  width: min(92vw, 500px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  overscroll-behavior: contain;
+}
+
+#profile-edit::backdrop {
+  backdrop-filter: none;
+}
+
+.edit-avatar,
+.edit-profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.edit-avatar .avatar {
+  width: 3.5rem;
+  flex-shrink: 0;
+}
+
+:is(.edit-avatar, .profile-summary, .topbar, .account-summary) .avatar img:not([hidden]) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.edit-avatar label {
+  min-width: 0;
+}
+
+#photo-error {
+  color: var(--error);
+  margin: 0;
+}
+
+.edit-password {
+  margin-top: 1rem;
+}
+
+.edit-password summary {
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.edit-profile-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+
+#profile-edit-status:not(:empty) {
+  margin: 1rem 2.5vw;
+  color: var(--success);
 }
