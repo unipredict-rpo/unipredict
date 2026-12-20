@@ -16,8 +16,19 @@
         <input type="email" placeholder="ime@student.um.si" autocomplete="off">
       </label>
       {% if mode == "signup" %}
-        <label>Vzdevek<input minlength="3" maxlength="20"></label>
-        <label>Fakulteta<input placeholder="FERI"></label>
+        <label>Vzdevek
+          <input id="nickname" minlength="3" maxlength="20" placeholder="3–20 znakov">
+        </label>
+        <label for="faculty">Fakulteta</label>
+        <select id="faculty" aria-describedby="faculty-note">
+          <option value="">Izberi fakulteto</option>
+          {# zacasne kratice iz zacetnih podatkov projekta #}
+          {% for code in ["EPF", "FERI", "FE", "FGPA", "FKKT", "FKBV", "FL", "FNM",
+                          "FOV", "FS", "FT", "FVV", "FZV", "FF", "MF", "PEF", "PF"] %}
+            <option value="{{ code }}">{{ code }}</option>
+          {% endfor %}
+        </select>
+        <small id="faculty-note">Po registraciji fakultete ne moreš spremeniti.</small>
       {% endif %}
 
       {% if mode != "reset" %}

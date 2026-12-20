@@ -1552,3 +1552,40 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
   inset: 0 0 0 auto;
   width: 44px;
 }
+
+/* registracija ostane dostopna tudi na nizkih zaslonih */
+#auth {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+#auth:has(#signup:not([hidden])) .brand {
+  margin-bottom: 0.75rem;
+}
+
+#signup label {
+  margin-top: 0.65rem;
+}
+
+#signup select {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+#auth #faculty-note {
+  margin-top: 0.3rem;
+  text-align: left;
+  font-size: 0.82rem;
+}
+
+@media (max-width: 480px) {
+  #auth:has(#signup:not([hidden])) {
+    padding: 1rem;
+  }
+
+  #signup input,
+  #signup select {
+    font-size: 1rem;
+  }
+}

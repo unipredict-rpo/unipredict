@@ -49,7 +49,7 @@ authDialog.onclick = event => {
 
 // ob zapiranju odstranimo vnesene podatke in znova skrijemo gesla
 authDialog.onclose = () => {
-  for (const input of authDialog.querySelectorAll("input")) input.value = "";
+  for (const input of authDialog.querySelectorAll("input, select")) input.value = "";
   for (const button of authDialog.querySelectorAll('.password [aria-pressed="true"]')) {
     button.click();
   }
