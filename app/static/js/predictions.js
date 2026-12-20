@@ -20,19 +20,32 @@ openSearch.onclick = () => {
   searchInput.disabled = false;
   closeSearch.hidden = false;
   searchInput.focus({ preventScroll: true });
+  searchInput.select();
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   document.querySelector("#napovedi").scrollIntoView({
     behavior: reducedMotion ? "instant" : "smooth"
   });
 };
 
-// ob zapiranju ohranimo izbrano kategorijo in vrstni red
-closeSearch.onclick = () => {
-  searchInput.value = "";
+// skrijemo polje brez brisanja besedila ali spremembe rezultatov
+function hideSearch() {
   searchInput.disabled = true;
   closeSearch.hidden = true;
   searchBox.classList.remove("open");
   openSearch.setAttribute("aria-expanded", "false");
+}
+
+// klik zunaj iskalnika ne preusmeri fokusa nazaj na lupo
+document.addEventListener("click", event => {
+  if (searchBox.classList.contains("open") && !searchBox.contains(event.target)) {
+    hideSearch();
+  }
+});
+
+// z gumbom za zapiranje pocistimo tudi iskanje
+closeSearch.onclick = () => {
+  searchInput.value = "";
+  hideSearch();
   openSearch.focus({ preventScroll: true });
   showPage(1);
 };
