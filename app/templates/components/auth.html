@@ -1,0 +1,46 @@
+<dialog id="auth" aria-labelledby="auth-title">
+  <button class="auth-close" aria-label="Zapri prijavo" autofocus>
+    <i data-lucide="x"></i>
+  </button>
+  <img class="brand" src="/static/images/logo.png" alt="UniPredict">
+  <h2 id="auth-title">Prijava</h2>
+  <small>Predogled brez pošiljanja. Ne vnašaj pravih gesel.</small>
+
+  {% for mode, title, action in [
+    ("login", "Prijava", "Prijava"),
+    ("signup", "Registracija", "Ustvari račun"),
+    ("reset", "Ponastavitev gesla", "Pošlji povezavo")
+  ] %}
+    <section data-title="{{ title }}" id="{{ mode }}" {% if not loop.first %}hidden{% endif %}>
+      <label>Študentski e-poštni naslov
+        <input type="email" placeholder="ime@student.um.si" autocomplete="off">
+      </label>
+      {% if mode == "signup" %}
+        <label>Vzdevek<input minlength="3" maxlength="20"></label>
+        <label>Fakulteta<input placeholder="FERI"></label>
+      {% endif %}
+
+      {% if mode != "reset" %}
+        {% for label in (["Geslo", "Potrdi geslo"] if mode == "signup" else ["Geslo"]) %}
+          <label for="{{ mode }}-{{ loop.index }}">{{ label }}</label>
+          <div class="password">
+            <input id="{{ mode }}-{{ loop.index }}" type="password" autocomplete="off">
+            <button aria-label="Prikaži geslo" aria-pressed="false">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% if mode == "login" %}
+        <button data-mode="reset">Pozabljeno geslo?</button>
+      {% endif %}
+      <button class="btn btn-primary w-100 my-3" disabled>{{ action }}</button>
+      {% if mode == "login" %}
+        Še nimaš računa? <button data-mode="signup">Registriraj se</button>
+      {% else %}
+        <button data-mode="login">Prijavi se</button>
+      {% endif %}
+    </section>
+  {% endfor %}
+</dialog>

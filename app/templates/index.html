@@ -22,11 +22,10 @@
     </div>
 
     <div class="event-actions">
-      <button type="button" class="btn btn-primary" disabled
-              title="Podrobnosti še niso na voljo">
+      <button type="button" class="btn btn-primary" {% if guest %}data-login{% else %}disabled{% endif %}>
         Poglej napoved
       </button>
-      <strong><i data-lucide="check"></i> Sodeluješ</strong>
+      {% if not guest %}<strong><i data-lucide="check"></i> Sodeluješ</strong>{% endif %}
     </div>
   </div>
 
@@ -96,11 +95,17 @@
         <div>
           <div class="tile-heading">
             <strong class="tile-category">{{ category }}</strong>
-            {% if joined %}
+            {% if joined and not guest %}
               <strong class="tile-joined"><i data-lucide="check"></i> Sodeluješ</strong>
             {% endif %}
           </div>
-          <h3>{{ question }}</h3>
+          <h3>
+            {% if guest %}
+              <button class="tile-login" data-login>{{ question }}</button>
+            {% else %}
+              {{ question }}
+            {% endif %}
+          </h3>
 
           <div class="tile-results">
             <strong>DA {{ yes_percent }} %</strong>

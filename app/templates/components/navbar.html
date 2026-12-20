@@ -21,6 +21,13 @@
         <i data-lucide="x"></i>
       </button>
     </div>
+    {% if guest %}
+      <button class="alert-bell" data-login aria-label="Obvestila"><i data-lucide="bell"></i></button>
+      <button class="profile" data-login aria-label="Prijava">
+        <span class="avatar"><i data-lucide="user"></i></span>
+        <span>Prijava</span>
+      </button>
+    {% else %}
     <span class="points"><i data-lucide="coins"></i> 1.250 TUM</span>
     <button class="alert-bell" popovertarget="alerts" aria-label="Obvestila">
       <i data-lucide="bell"></i>
@@ -33,8 +40,10 @@
       <span>Dragiša Savić</span>
       <i data-lucide="chevron-down"></i>
     </button>
+    {% endif %}
   </div>
 </header>
+{% if not guest %}
 <div popover id="alerts" aria-labelledby="alerts-title">
   <h2 id="alerts-title">Obvestila</h2>
   <ul class="alert-list" tabindex="0" aria-labelledby="alerts-title">
@@ -79,3 +88,4 @@
     <i data-lucide="log-out"></i> Odjava
   </button>
 </div>
+{% endif %}

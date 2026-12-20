@@ -77,6 +77,7 @@ function save(key, value) {
 
 // na korenskem elementu strani nastavimo temo za celoten dokument
 const root = document.documentElement;
+const accountTheme = find("#account-theme");
 
 // spremljamo, ali uporabnik v sistemu uporablja temno temo
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
@@ -88,7 +89,7 @@ function applyTheme(theme) {
   // pri sistemski temi uporabimo trenutno nastavitev naprave
   const dark = theme === "dark" || (theme === "system" && systemDark.matches);
   root.dataset.bsTheme = dark ? "dark" : "light";
-  find("#account-theme").setAttribute("aria-checked", dark);
+  if (accountTheme) accountTheme.setAttribute("aria-checked", dark);
   if (menu) {
     // gumb prikazuje temo, na katero lahko preklopimo
     const label = dark ? "Svetla tema" : "Temna tema";
@@ -115,7 +116,7 @@ function toggleTheme() {
 }
 
 if (menu) find(".theme").onclick = toggleTheme;
-find("#account-theme").onclick = toggleTheme;
+if (accountTheme) accountTheme.onclick = toggleTheme;
 
 // obrazec je na voljo samo na straneh z gumbom za oddajo napovedi
 const predict = find("#predict");

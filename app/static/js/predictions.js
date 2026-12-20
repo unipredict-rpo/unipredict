@@ -118,7 +118,7 @@ function showPage(page) {
   const query = searchText(searchInput.value.trim());
   const results = cards.filter(card => {
     const matchesCategory = category === "Vse" || card.dataset.category === category;
-    const question = card.querySelector("h3").textContent;
+    const question = card.querySelector("h3").textContent.trim();
     return matchesCategory && searchText(question + " " + card.dataset.category).includes(query);
   });
 
