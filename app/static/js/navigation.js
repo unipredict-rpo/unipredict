@@ -150,3 +150,15 @@ if (alertCount) {
     }
   });
 }
+
+
+// isto pravilo velja pri registraciji in urejanju profila
+function nicknameError(value) {
+  if (!/^[\p{L}\p{Nd}_]+$/u.test(value)) {
+    return "Uporabi samo črke, številke in podčrtaj.";
+  }
+  if (!/^[\p{L}\p{Nd}_]{3,20}$/u.test(value)) {
+    return "Vzdevek mora imeti od 3 do 20 znakov.";
+  }
+  return "";
+}

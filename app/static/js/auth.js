@@ -72,9 +72,7 @@ function fieldError(field) {
   if (field.type === "email" && field.validity.typeMismatch) {
     return "Vnesi veljaven e-poštni naslov.";
   }
-  if (field.id === "nickname" && (field.value.trim().length < field.minLength || field.value.length > field.maxLength)) {
-    return "Vzdevek mora imeti od 3 do 20 znakov.";
-  }
+  if (field.id === "nickname") return nicknameError(field.value);
   if (field === password && field.value.length < field.minLength) {
     return "Geslo mora imeti najmanj 15 znakov.";
   }

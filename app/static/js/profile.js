@@ -70,10 +70,10 @@ editForm.onsubmit = event => {
 
   const name = editForm.elements.fullName.value.trim();
   const program = editForm.elements.program.value.trim();
-  const nextNickname = editForm.elements.nickname.value.trim();
+  const nextNickname = editForm.elements.nickname.value;
   editForm.elements.fullName.setCustomValidity(name ? "" : "Vnesi ime in priimek.");
   editForm.elements.program.setCustomValidity(program ? "" : "Vnesi študijski program.");
-  editForm.elements.nickname.setCustomValidity(nextNickname.length >= 3 ? "" : "Vnesi najmanj 3 znake.");
+  editForm.elements.nickname.setCustomValidity(nicknameError(nextNickname));
   if (!editForm.reportValidity()) return;
 
   profileName.textContent = name;
@@ -87,6 +87,13 @@ editForm.onsubmit = event => {
   }
 
   updateAvatar(document.querySelector("#profile-avatar"), name, savedPhoto);
+  for (const label of document.querySelectorAll("[data-profile-name]")) {
+    label.textContent = name;
+  }
+  for (const avatar of document.querySelectorAll("[data-profile-avatar]")) {
+    updateAvatar(avatar, name, savedPhoto);
+  }
+  document.querySelector("[data-profile-nickname]").textContent = "@" + nickname;
   editStatus.textContent = changingPassword
     ? "Profil je posodobljen v predogledu. Geslo računa ni bilo spremenjeno."
     : "Profil je posodobljen v predogledu.";

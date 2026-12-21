@@ -42,8 +42,8 @@
       {% endif %}
     </button>
     <button class="profile" popovertarget="account" aria-label="Uporabniški meni">
-      <span class="avatar" aria-hidden="true">DS</span>
-      <span>Dragiša Savić</span>
+      <span class="avatar" data-profile-avatar aria-hidden="true"><span>DS</span><img alt="" hidden></span>
+      <span data-profile-name>Dragiša Savić</span>
       <i data-lucide="chevron-down"></i>
     </button>
     {% endif %}
@@ -63,10 +63,10 @@
 <div popover id="account" aria-label="Uporabniški meni">
   {# testni podatki do povezave s prijavo #}
   <div class="account-summary">
-    <span class="avatar" aria-hidden="true">DS</span>
+    <span class="avatar" data-profile-avatar aria-hidden="true"><span>DS</span><img alt="" hidden></span>
     <div>
-      <b>Dragiša Savić</b>
-      <small>@drag1sa · FERI</small>
+      <b data-profile-name>Dragiša Savić</b>
+      <small><span data-profile-nickname>@drag1sa</span> · FERI</small>
     </div>
   </div>
   <div class="account-balance">
