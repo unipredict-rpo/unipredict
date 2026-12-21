@@ -19,6 +19,7 @@ def create_app(database_url=None):
     app.json.ensure_ascii = False
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
     app.config["SQLALCHEMY_DATABASE_URI"] = database_url or os.environ["DATABASE_URL"]
+    app.config["SEASON_START"] = "2026-12-21"
 
     db.init_app(app)
     migrate.init_app(app, db)
