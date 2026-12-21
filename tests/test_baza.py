@@ -39,6 +39,7 @@ def ustvari_dogodek(avtor):
         criterion="Podatki ARSO",
         category=Category(name="Vreme"),
         deadline=datetime.now(timezone.utc) + timedelta(days=1),
+        starts_at=datetime.now(timezone.utc) + timedelta(days=2),
         creator=avtor,
     )
     db.session.add(dogodek)
@@ -57,7 +58,7 @@ def test_privzete_vrednosti(app):
     assert student.role == "student"
     assert dogodek.status == "open"
     assert dogodek.result is None
-
+    assert dogodek.created_at is not None
 
 def test_enkraten_email(app):
     ustvari_studenta("ana")
@@ -96,3 +97,16 @@ def test_seed_brez_gesla(app, monkeypatch):
     rezultat = app.test_cli_runner().invoke(args=["seed"])
     assert rezultat.exit_code != 0
     assert "ADMIN_PASSWORD" in rezultat.output
+
+
+
+def test_rok_najkasneje_ob_zacetku(app):
+    student = ustvari_studenta()
+    dogodek = ustvari_dogodek(student)
+
+    dogodek.deadline = dogodek.starts_at  # enak čas je dovoljen
+    db.session.commit()
+
+    dogodek.deadline = dogodek.starts_at + timedelta(hours=1)
+    with pytest.raises(IntegrityError):
+        db.session.commit()

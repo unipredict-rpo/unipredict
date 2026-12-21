@@ -64,22 +64,28 @@ class User(db.Model):
     created_events = db.relationship("Event", back_populates="creator")
     predictions = db.relationship("Prediction", back_populates="user")
 
-
 class Event(db.Model):
     """Vprašanje z odgovorom DA ali NE, ki ga ustvari administrator."""
 
     __tablename__ = "events"
+    # Rok za napoved je najkasneje ob začetku dogodka, lahko tudi enak.
+    __table_args__ = (db.CheckConstraint("deadline <= starts_at", name="rok_pred_zacetkom"),)
 
     id = db.Column(db.Integer, primary_key=True)
     question = db.Column(db.String(255), nullable=False)
     criterion = db.Column(db.Text, nullable=False)
     category_id = db.Column(db.Integer, db.ForeignKey("categories.id"), nullable=False)
     deadline = db.Column(db.DateTime(timezone=True), nullable=False)
+    # Čas dogodka, na primer začetek tekme
+    starts_at = db.Column(db.DateTime(timezone=True), nullable=False)
     status = db.Column(db.String(20), nullable=False, default=STANJE_ODPRT)
     # DA ali NE, prazno, dokler izid ni vnesen
     result = db.Column(db.String(2))
     result_source = db.Column(db.Text)
     created_by = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    created_at = db.Column(
+        db.DateTime(timezone=True), nullable=False, default=zdaj, server_default=db.func.now()
+    )
 
     category = db.relationship("Category", back_populates="events")
     creator = db.relationship("User", back_populates="created_events")
