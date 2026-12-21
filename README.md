@@ -15,7 +15,7 @@ Potrebuješ [Git](https://git-scm.com) in [Docker Desktop](https://www.docker.co
    cd unipredict
    ```
 
-2. Kopiraj nastavitve in v datoteki `.env` zamenjaj vse tri vrednosti `zamenjaj`. V geslih uporabi samo črke in številke.
+2. Kopiraj nastavitve in v datoteki `.env` zamenjaj vse tri vrednosti `zamenjaj`. V geslih uporabi samo črke in številke. `ADMIN_PASSWORD` naj ima vsaj 15 znakov.
 
    ```bash
    cp .env.example .env
