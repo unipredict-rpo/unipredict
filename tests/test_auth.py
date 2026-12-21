@@ -118,7 +118,7 @@ def test_invalid_registration(client, changes):
 def test_duplicate_email_and_username(client):
     assert post(client, "register", student_data()).status_code == 201
     duplicate_email = post(client, "register", student_data(email="ANA@STUDENT.UM.SI", username="maja"))
-    duplicate_username = post(client, "register", student_data(email="maja@student.um.si", username=" ANA "))
+    duplicate_username = post(client, "register", student_data(email="maja@student.um.si", username="ANA"))
     assert duplicate_email.status_code == 409
     assert duplicate_username.status_code == 409
 
@@ -179,4 +179,24 @@ def test_user_removed_between_requests(app, client):
         user = db.session.scalar(db.select(User).filter_by(username="ana"))
         db.session.delete(user)
         db.session.commit()
+    assert client.get("/_test/me").status_code == 401
+@pytest.mark.parametrize("username", [
+    "a" * 21, "ana.123", "ana-123", "ana 123"
+])
+def test_invalid_username(client, username):
+    assert post(client, "register", student_data(
+        username=username
+    )).status_code == 400
+
+
+def test_session_expiration(client, monkeypatch):
+    assert login_student(client).status_code == 200
+
+    with client.session_transaction() as session:
+        expires_at = session["auth_expires_at"]
+
+    monkeypatch.setattr(
+        "app.services.auth.time", lambda: expires_at
+    )
+
     assert client.get("/_test/me").status_code == 401

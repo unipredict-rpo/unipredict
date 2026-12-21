@@ -1,5 +1,6 @@
 """Registracija, prijava, odjava in pravice uporabnikov."""
-
+from datetime import timedelta
+from time import time
 from functools import wraps
 
 from email_validator import EmailNotValidError, validate_email
@@ -43,6 +44,9 @@ class SessionUser(UserMixin):
 @login_manager.user_loader
 def load_user(user_id):
     """Iz ID-ja v seji pridobi trenutne podatke uporabnika iz baze."""
+    if session.get("auth_expires_at", 0) <= time():
+        session.clear()
+        return None
     try:
         user_id = int(user_id)
     except (TypeError, ValueError):
@@ -61,8 +65,10 @@ def unauthorized():
 
 def init_auth(app):
     """Vključi seje, preverjanje prijave in zaščito CSRF v aplikaciji."""
-    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_HTTPONLY"] =  True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=24)
+    app.config["SESSION_REFRESH_EACH_REQUEST"] = False
     login_manager.init_app(app)
     csrf.init_app(app)
 
@@ -95,11 +101,14 @@ def register_user(email, username, password, faculty_id):
 
     if not isinstance(username, str):
         raise AuthError("Vnesi veljaven vzdevek.")
-    username = username.strip().lower()
-    if not 3 <= len(username) <= 50 or not all(
-        znak.isalnum() or znak in "_.-" for znak in username
+        username = username.strip()
+    if not 3 <= len(username) <= 20 or not all(
+        znak.isascii() and (znak.isalnum() or znak == "_")
+        for znak in username
     ):
-        raise AuthError("Vzdevek mora imeti 3–50 znakov (črke, številke, _, . ali -).")
+        raise AuthError("Vzdevek mora imeti 3–20 znakov (črke, številke ali _).")
+
+    username = username.lower()
 
     if not isinstance(password, str) or not 15 <= len(password) <= 128:
         raise AuthError("Geslo mora imeti od 15 do 128 znakov.")
@@ -158,6 +167,8 @@ def sign_in(email, password):
 
     # Odstranimo staro sejo; po prijavi odjemalec pridobi nov CSRF žeton.
     session.clear()
+    session.permanent = True
+    session["auth_expires_at"] = time() + 24 * 60 * 60
     login_user(SessionUser(user))
     return user
 
