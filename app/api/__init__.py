@@ -97,7 +97,7 @@ def prediction(event_id):
     if answer not in [DA, NE]:
         return jsonify(error="Napoved mora biti DA ali NE."), 400
 
-    if type(stake) is not int or stake <= 0 or stake > 500:
+    if type(stake) is not int or stake < 50 or stake > 500 or stake % 50 != 0:
         return jsonify(error="Neveljavno število točk."), 400
 
     return jsonify(
