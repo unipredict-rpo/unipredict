@@ -103,7 +103,7 @@ def register_user(email, username, password, faculty_id):
         raise AuthError("Vnesi veljaven vzdevek.")
         username = username.strip()
     if not 3 <= len(username) <= 20 or not all(
-        znak.isascii() and (znak.isalnum() or znak == "_")
+        znak.isalnum() or znak == "_"
         for znak in username
     ):
         raise AuthError("Vzdevek mora imeti 3–20 znakov (črke, številke ali _).")
