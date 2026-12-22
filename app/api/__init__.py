@@ -57,6 +57,8 @@ def events():
             "category_id": 1,
             "category_name": "Vreme",
             "deadline": "2027-02-19T12:00:00Z",
+            "starts_at": "2027-02-19T14:00:00Z",
+            "created_at": "2026-12-18T10:00:00Z",
             "status": STANJE_ODPRT,
             "yes_percent": 60
         },
@@ -67,6 +69,8 @@ def events():
             "category_id": 2,
             "category_name": "Šport",
             "deadline": "2027-02-20T20:00:00Z",
+            "starts_at": "2027-02-20T20:45:00Z",
+            "created_at": "2026-12-19T10:00:00Z",
             "status": STANJE_ODPRT,
             "yes_percent": 75
         }
