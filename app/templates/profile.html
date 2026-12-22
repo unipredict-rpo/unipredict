@@ -1,0 +1,152 @@
+<section class="profile-page" aria-labelledby="profile-title">
+  <h1 id="profile-title">Moj profil</h1>
+  {% set settings_page = request.args.get("tab") == "nastavitve" %}
+  <nav class="profile-tabs" data-active="{{ 'settings' if settings_page else 'overview' }}" aria-label="Moj profil">
+    <a data-profile-tab="overview" href="?predogled=profil" {% if not settings_page %}aria-current="page"{% endif %}>Pregled</a>
+    <a data-profile-tab="settings" href="?predogled=profil&amp;tab=nastavitve" {% if settings_page %}aria-current="page"{% endif %}>Nastavitve</a>
+  </nav>
+
+  <div id="profile-settings" {% if not settings_page %}hidden{% endif %}>
+    {% include "components/profile_settings.html" %}
+  </div>
+  <div id="profile-overview" {% if settings_page %}hidden{% endif %}>
+
+  <div class="profile-summary">
+    <span class="avatar" id="profile-avatar" aria-hidden="true"><span>DS</span><img alt="" hidden></span>
+    <div>
+      <h2 id="profile-name">Dragiša Savić</h2>
+      <b>FERI</b>
+      <p id="profile-program">Računalništvo in informacijske tehnologije</p>
+      <small>Član od decembra 2026</small>
+    </div>
+    <button type="button" class="edit-profile" aria-haspopup="dialog">
+      <i data-lucide="pencil"></i> Uredi profil
+    </button>
+  </div>
+
+  <dl class="profile-stats">
+    {% for label, value in [
+      ("Stanje", "1.250 TUM"),
+      ("Mesto na lestvici", "24."),
+      ("Uspešnost", "67 %"),
+      ("Vse napovedi", "18")
+    ] %}
+      <div>
+        <dt>{{ label }}</dt>
+        <dd>{{ value }}</dd>
+      </div>
+    {% endfor %}
+  </dl>
+
+  <div class="profile-overview">
+    <section class="profile-panel">
+      <h2>Pregled uspešnosti</h2>
+      <figure class="balance-chart">
+        <figcaption>Stanje točk</figcaption>
+        {% set balances = [900, 980, 1050, 1120, 1180, 1250] %}
+        <svg viewBox="0 0 600 200" role="img" aria-label="Stanje po tednih v TUM: {{ balances | join(', ') }}">
+          <defs>
+            <linearGradient id="balance-fill" x2="0" y2="1">
+              <stop stop-color="var(--primary)" stop-opacity="0.24"/>
+              <stop offset="1" stop-color="var(--primary)" stop-opacity="0.03"/>
+            </linearGradient>
+          </defs>
+          {# vsaka vodoravna crta pomeni dodatnih 100 tock #}
+          {% for label in ["1.400", "1.300", "1.200", "1.100", "1.000", "900", "800"] %}
+            {% set y = 12 + loop.index0 * 26 %}
+            <line x1="56" x2="575" y1="{{ y }}" y2="{{ y }}"/>
+            <text x="45" y="{{ y + 5 }}" text-anchor="end">{{ label }}</text>
+          {% endfor %}
+
+          {# isti polozaji dolocajo crto in obarvano povrsino pod njo #}
+          {% set points %}
+            {% for balance in balances %}
+              {{ 56 + loop.index0 * 102 }},{{ 168 - (balance - 800) * 0.26 }}
+            {% endfor %}
+          {% endset %}
+          <polygon points="56,168 {{ points }} 566,168" fill="url(#balance-fill)"/>
+          <polyline points="{{ points }}" fill="none" stroke="var(--primary)" stroke-width="2.5"/>
+          {% for balance in balances %}
+            {% set x = 56 + loop.index0 * 102 %}
+            {% set y = 168 - (balance - 800) * 0.26 %}
+            <line x1="{{ x }}" x2="{{ x }}" y1="12" y2="168"/>
+            <circle cx="{{ x }}" cy="{{ y }}" r="4">
+              <title>{{ loop.index }}. teden: {{ balance }} TUM</title>
+            </circle>
+            <text x="{{ x }}" y="190" text-anchor="middle">{{ loop.index }}. teden</text>
+          {% endfor %}
+        </svg>
+      </figure>
+    </section>
+
+    <section class="profile-panel">
+      <h2>Zgodovina točk</h2>
+      <ul class="points-history" id="history" tabindex="0" aria-label="Zgodovina točk">
+        {% for date, change in [
+          ("12. jan. 2027", 150),
+          ("10. jan. 2027", -50),
+          ("5. jan. 2027", 200),
+          ("2. jan. 2027", -50),
+          ("29. dec. 2026", 100),
+          ("27. dec. 2026", -100)
+        ] %}
+          <li>
+            <span>{{ date }}</span>
+            {{ "Uspešna napoved" if change > 0 else "Oddana napoved" }}
+            <b class="{{ 'good' if change > 0 else 'bad' }}">{{ "%+d"|format(change) }} TUM</b>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+  </div>
+</section>
+<dialog id="profile-edit" aria-labelledby="profile-edit-title">
+  <form method="dialog" novalidate>
+    <h2 id="profile-edit-title">Uredi profil</h2>
+    <small>Predogled. Uporabi testne podatke.</small>
+
+    <div class="edit-avatar">
+      <span class="avatar" aria-hidden="true"><span>DS</span><img alt="" hidden></span>
+      <label>Profilna slika
+        <input id="edit-photo" type="file" accept="image/jpeg,image/png,image/webp">
+      </label>
+    </div>
+    <p id="photo-error" role="status"></p>
+
+    <label>Ime in priimek
+      <input name="fullName" required maxlength="80" autofocus>
+    </label>
+    <label>Vzdevek
+      <input name="nickname" required minlength="3" maxlength="20">
+    </label>
+    <label>E-poštni naslov
+      <input type="email" name="email" required maxlength="255">
+    </label>
+    <label>Študijski program
+      <input name="program" required maxlength="120">
+    </label>
+
+    <details class="edit-password">
+      <summary>Spremeni geslo</summary>
+      <label>Trenutno geslo
+        <input type="password" id="edit-current-password" autocomplete="current-password">
+      </label>
+      <label>Novo geslo
+        <input type="password" id="edit-new-password" autocomplete="new-password"
+               placeholder="Najmanj 15 znakov">
+      </label>
+      <label>Potrdi novo geslo
+        <input type="password" id="edit-confirm-password" autocomplete="new-password">
+      </label>
+      <small>Sprememba gesla je na voljo samo kot predogled.</small>
+    </details>
+
+    <div class="edit-profile-actions">
+      <button type="button" id="cancel-profile-edit">Prekliči</button>
+      <button type="submit" class="btn btn-primary">Shrani</button>
+    </div>
+  </form>
+</dialog>
+<p id="profile-edit-status" role="status"></p>
+<script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>

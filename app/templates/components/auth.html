@@ -1,0 +1,85 @@
+<dialog id="auth" aria-labelledby="auth-title">
+  <button class="auth-close" aria-label="Zapri prijavo" autofocus>
+    <i data-lucide="x"></i>
+  </button>
+  <img class="brand" src="/static/images/logo.png" alt="UniPredict">
+  <h2 id="auth-title">Prijava</h2>
+  <small>Predogled brez pošiljanja. Ne vnašaj pravih gesel.</small>
+
+  {% for mode, title, action in [
+    ("login", "Prijava", "Prijava"),
+    ("signup", "Registracija", "Ustvari račun"),
+    ("reset", "Ponastavitev gesla", "Pošlji povezavo")
+  ] %}
+    <section data-title="{{ title }}" id="{{ mode }}" {% if not loop.first %}hidden{% endif %}>
+      {% if mode == "signup" %}
+        <div class="signup-fields">
+          <div class="signup-column">
+      {% endif %}
+      <label>Študentski e-poštni naslov
+        <input type="email" placeholder="ime@student.um.si" autocomplete="off"
+               {% if mode == "signup" %}id="signup-email" required aria-describedby="signup-email-error"{% endif %}>
+      </label>
+      {% if mode == "signup" %}
+        <small id="signup-email-error" class="field-error" aria-live="polite"></small>
+        <label>Vzdevek
+          <input id="nickname" required aria-describedby="nickname-error" minlength="3" maxlength="20" placeholder="3–20 znakov">
+        </label>
+        <small id="nickname-error" class="field-error" aria-live="polite"></small>
+        <label for="faculty">Fakulteta</label>
+        <select id="faculty" required aria-describedby="faculty-note faculty-error">
+          <option value="">Izberi fakulteto</option>
+          {# zacasne kratice iz zacetnih podatkov projekta #}
+          {% for code in ["EPF", "FERI", "FE", "FGPA", "FKKT", "FKBV", "FL", "FNM",
+                          "FOV", "FS", "FT", "FVV", "FZV", "FF", "MF", "PEF", "PF"] %}
+            <option value="{{ code }}">{{ code }}</option>
+          {% endfor %}
+        </select>
+        <small id="faculty-error" class="field-error" aria-live="polite"></small>
+        <small id="faculty-note">Po registraciji fakultete ne moreš spremeniti.</small>
+          </div>
+          <div class="signup-column">
+      {% endif %}
+
+      {% if mode != "reset" %}
+        {% for label in (["Geslo", "Potrdi geslo"] if mode == "signup" else ["Geslo"]) %}
+          <label for="{{ mode }}-{{ loop.index }}">{{ label }}</label>
+          <div class="password">
+            <input id="{{ mode }}-{{ loop.index }}" type="password" autocomplete="off"
+                   {% if mode == "signup" %}
+                     required minlength="15" aria-describedby="signup-{{ loop.index }}-error"
+                     {% if loop.first %}placeholder="Najmanj 15 znakov"{% endif %}
+                   {% endif %}>
+            <button aria-label="Prikaži geslo" aria-pressed="false">
+              <i data-lucide="eye"></i>
+            </button>
+          </div>
+          {% if mode == "signup" %}
+            <small id="signup-{{ loop.index }}-error" class="field-error" aria-live="polite"></small>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+
+      {% if mode == "signup" %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if mode == "login" %}
+        <button data-mode="reset">Pozabljeno geslo?</button>
+      {% endif %}
+      <button type="button" class="btn btn-primary w-100 my-3" disabled>{{ action }}</button>
+      {% if mode == "signup" %}
+        <small id="signup-status" role="status"></small>
+      {% endif %}
+      {% if mode == "login" %}
+        Še nimaš računa? <button data-mode="signup">Registriraj se</button>
+      {% else %}
+        <button data-mode="login">Prijavi se</button>
+      {% endif %}
+    </section>
+  {% endfor %}
+  {% if config.DEBUG %}
+    <a class="d-block text-center mt-3" href="?predogled=profil">Predogled profila</a>
+  {% endif %}
+</dialog>

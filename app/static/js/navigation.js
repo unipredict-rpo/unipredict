@@ -20,12 +20,14 @@ window.addEventListener("scroll", () => {
 // poisci prvi element, ki ustreza podanemu selektorju
 const find = selector => document.querySelector(selector);
 const menu = find(".sidebar");
+const helpPanel = find("#help");
 
 // preveri, ali je zaslon sirok najvec 800 slikovnih pik
 const mobile = matchMedia("(max-width: 800px)");
 
 // vrednost true odpre meni, false ga zapre
 function showMenu(open) {
+  if (!open && helpPanel.matches(":popover-open")) helpPanel.hidePopover();
   menu.classList.toggle("open", open);
 
   // na telefonu zatemnimo ozadje in preprecimo klike ter fokus na elementih za menijem
@@ -53,6 +55,7 @@ if (menu) {
 
   // tipka escape zapre odprti meni
   document.addEventListener("keydown", event => {
+    if (helpPanel.matches(":popover-open")) return;
     if (event.key === "Escape" && menu.classList.contains("open")) showMenu(false);
   });
 
@@ -60,6 +63,7 @@ if (menu) {
   document.addEventListener("click", (event) => {
     if (!menu.classList.contains("open")) return;
 
+    if (helpPanel.contains(event.target)) return;
     if (!menu.contains(event.target) && !event.target.closest("[data-menu]")) {
       showMenu(false);
     }
@@ -77,6 +81,7 @@ function save(key, value) {
 
 // na korenskem elementu strani nastavimo temo za celoten dokument
 const root = document.documentElement;
+const accountTheme = find("#account-theme");
 
 // spremljamo, ali uporabnik v sistemu uporablja temno temo
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
@@ -88,6 +93,7 @@ function applyTheme(theme) {
   // pri sistemski temi uporabimo trenutno nastavitev naprave
   const dark = theme === "dark" || (theme === "system" && systemDark.matches);
   root.dataset.bsTheme = dark ? "dark" : "light";
+  if (accountTheme) accountTheme.setAttribute("aria-checked", dark);
   if (menu) {
     // gumb prikazuje temo, na katero lahko preklopimo
     const label = dark ? "Svetla tema" : "Temna tema";
@@ -108,10 +114,13 @@ applyTheme(root.dataset.theme || "system");
 // ob spremembi sistemske teme ponovno preverimo uporabnikovo izbiro
 systemDark.onchange = () => applyTheme(root.dataset.theme);
 
-// klik na gumb preklopi med svetlo in temno temo
-if (menu) {
-  find(".theme").onclick = () => changeTheme(root.dataset.bsTheme === "dark" ? "light" : "dark");
+// oba menija uporabljata isto nastavitev teme
+function toggleTheme() {
+  changeTheme(root.dataset.bsTheme === "dark" ? "light" : "dark");
 }
+
+if (menu) find(".theme").onclick = toggleTheme;
+if (accountTheme) accountTheme.onclick = toggleTheme;
 
 // obrazec je na voljo samo na straneh z gumbom za oddajo napovedi
 const predict = find("#predict");
@@ -124,4 +133,32 @@ if (predict) {
 
   // klik odpre okno za pregled napovedi brez posiljanja podatkov
   predict.onclick = () => find("dialog").showModal();
+}
+
+// ob prvem odprtju odstranimo stevec, obvestila pa ostanejo v seznamu
+const alertsPanel = find("#alerts");
+const alertCount = find(".alert-count");
+
+if (alertCount) {
+  const bell = find(".alert-bell");
+  bell.setAttribute("aria-label", "Obvestila, neprebrano: " + alertCount.textContent);
+
+  alertsPanel.addEventListener("toggle", event => {
+    if (event.newState === "open") {
+      alertCount.remove();
+      bell.setAttribute("aria-label", "Obvestila");
+    }
+  });
+}
+
+
+// isto pravilo velja pri registraciji in urejanju profila
+function nicknameError(value) {
+  if (!/^[\p{L}\p{Nd}_]+$/u.test(value)) {
+    return "Uporabi samo črke, številke in podčrtaj.";
+  }
+  if (!/^[\p{L}\p{Nd}_]{3,20}$/u.test(value)) {
+    return "Vzdevek mora imeti od 3 do 20 znakov.";
+  }
+  return "";
 }

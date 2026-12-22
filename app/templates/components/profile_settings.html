@@ -1,0 +1,54 @@
+<div class="profile-panel profile-settings">
+  <section aria-labelledby="settings-alerts">
+    <h2 id="settings-alerts">Obvestila</h2>
+    <div>
+      {% for key, label, description in [
+        ("results", "Rezultati mojih napovedi", "Prejmi obvestilo, ko je znan rezultat tvojih napovedi."),
+        ("reminders", "Opomniki pred iztekom roka", "Prejmi opomnik pred iztekom roka za oddajo napovedi."),
+        ("new", "Nove napovedi", "Obvesti me, ko so na voljo nove napovedi.")
+      ] %}
+        <label class="settings-row">
+          <span><b>{{ label }}</b><small>{{ description }}</small></span>
+          <input class="settings-switch" type="checkbox" role="switch" data-notification="{{ key }}"
+                 {% if not loop.last %}checked{% endif %}>
+        </label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section aria-labelledby="settings-appearance">
+    <h2 id="settings-appearance">Videz</h2>
+    <div>
+      <div class="settings-row settings-appearance">
+        <b id="settings-theme">Barvna tema</b>
+        <div class="settings-themes" role="group" aria-labelledby="settings-theme">
+          {% for value, label in [("light", "Svetla"), ("dark", "Temna"), ("system", "Sistemska")] %}
+            <button type="button" data-theme-option="{{ value }}" aria-pressed="false">{{ label }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      <label class="settings-row settings-appearance">
+        <b>Jezik</b>
+        <select><option>Slovenščina</option></select>
+      </label>
+    </div>
+  </section>
+
+  <section aria-labelledby="settings-account">
+    <h2 id="settings-account">Račun</h2>
+    <div class="settings-row settings-appearance">
+      <div>
+        <b>Študentski e-poštni naslov</b>
+        <div>d•••••@student.um.si</div>
+        <small>E-poštni naslov je vezan na študentski račun.</small>
+      </div>
+      <div class="settings-actions">
+        <a href="/">Odjava</a>
+        <button type="button" disabled>Izbriši račun</button>
+      </div>
+    </div>
+  </section>
+
+  <small>Nastavitve se shranijo v tem brskalniku.</small>
+</div>
+<script src="{{ url_for('static', filename='js/profile-settings.js') }}" defer></script>

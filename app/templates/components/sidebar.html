@@ -1,15 +1,53 @@
 <div class="scrim" hidden></div>
 <nav class="sidebar" aria-label="Glavna navigacija">
   <button data-menu aria-label="Meni" aria-expanded="false"><i data-lucide="panel-left"></i><span>Meni</span></button>
-  <div class="mobile">Študent · 1.250 TUM</div>
-  <a href="#domov" aria-label="Domov" aria-current="page"><i data-lucide="house"></i><span>Domov</span></a>
+  <div class="mobile">{{ "Gost" if guest else "Študent · 1.250 TUM" }}</div>
+  <a href="{{ '?predogled=domov' if profile_page else '#domov' }}" aria-label="Domov"
+     {% if not profile_page %}aria-current="page"{% endif %}><i data-lucide="house"></i><span>Domov</span></a>
   {% for name, icon in [("Moje napovedi","chart-no-axes-column"),("Lestvica","trophy"),("Moj profil","user")] %}
-    <button disabled aria-label="{{ name }}"><i data-lucide="{{ icon }}"></i><span>{{ name }}</span></button>
+    {% if preview and name == "Moj profil" %}
+      <a href="?predogled=profil" aria-label="Moj profil" {% if profile_page %}aria-current="page"{% endif %}>
+        <i data-lucide="user"></i><span>Moj profil</span>
+      </a>
+    {% else %}
+    <button {% if guest %}data-login{% else %}disabled{% endif %} aria-label="{{ name }}"><i data-lucide="{{ icon }}"></i><span>{{ name }}</span></button>
+    {% endif %}
   {% endfor %}
   <button class="theme" aria-label="Temna tema"><i data-lucide="moon"></i><i data-lucide="sun"></i><span>Temna tema</span></button>
   <button popovertarget="help" aria-label="Pomoč"><i data-lucide="circle-help"></i><span>Pomoč</span></button>
 </nav>
-<div popover id="help">
-  <b>Pomoč</b>
-  <p>Odpri napoved, preberi pravila in izberi Da ali Ne. TUM so virtualne točke brez denarne vrednosti.</p>
+<div popover id="help" aria-labelledby="help-title">
+  <div class="help-header">
+    <h2 id="help-title"><i data-lucide="circle-help"></i> Pomoč</h2>
+    <button popovertarget="help" popovertargetaction="hide" aria-label="Zapri pomoč">
+      <i data-lucide="x"></i>
+    </button>
+  </div>
+
+  <details name="help-topic" open>
+    <summary>Kako najdem dogodek?</summary>
+    <p>Klikni lupo in vpiši del vprašanja ali kategorijo, na primer »šport«.
+      Iščeš lahko tudi brez šumnikov. Če ni zadetkov, izberi kategorijo »Vse«.</p>
+  </details>
+  <details name="help-topic">
+    <summary>Kaj pomenita odstotka DA in NE?</summary>
+    <p>Če piše »DA 64 %«, je 64 % sodelujočih izbralo DA, preostalih 36 % pa NE.
+      Odstotka prikazujeta izbire drugih, ne verjetnosti izida.</p>
+  </details>
+  <details name="help-topic">
+    <summary>Kaj lahko počnem kot gost?</summary>
+    <p>Zapri prijavno okno s križcem ali tipko Esc. Kot gost lahko iščeš,
+      filtriraš in razvrščaš dogodke. Za oddajo napovedi potrebuješ račun.</p>
+  </details>
+  <details name="help-topic">
+    <summary>Kako oddam napoved?</summary>
+    <p>Po prijavi odpri dogodek, preveri rok in izberi DA ali NE.
+      Izberi vložek od 50 do 500 TUM v korakih po 50 TUM in potrdi napoved.</p>
+    <p>V trenutnem predogledu prijava in oddaja napovedi še nista omogočeni.</p>
+  </details>
+  <details name="help-topic">
+    <summary>Kaj so TUM?</summary>
+    <p>TUM so virtualne točke brez denarne vrednosti. Uporabiš jih za napovedi.
+      S pravilno napovedjo točke pridobiš, z napačno pa izgubiš vložek.</p>
+  </details>
 </div>
