@@ -101,7 +101,7 @@ def register_user(email, username, password, faculty_id):
 
     if not isinstance(username, str):
         raise AuthError("Vnesi veljaven vzdevek.")
-        username = username.strip()
+    username = username.strip()
     if not 3 <= len(username) <= 20 or not all(
         znak.isalnum() or znak == "_"
         for znak in username
