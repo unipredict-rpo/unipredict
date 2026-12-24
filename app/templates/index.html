@@ -18,7 +18,7 @@
 
   <div class="event-info">
     <div class="category">
-      <strong><i data-lucide="graduation-cap"></i> Izpiti</strong>
+      <strong><i data-lucide="graduation-cap"></i> Fakulteta</strong>
       <span><i data-lucide="landmark"></i> Univerza v Mariboru</span>
     </div>
     <h1 id="question">Ali bo <strong>več kot 70 %</strong> študentov uspešno opravilo zimsko izpitno obdobje?</h1>
@@ -49,10 +49,11 @@
     <div class="prediction-filters" role="group" aria-label="Kategorije">
       {% for name, icon in [
         ("Vse", "graduation-cap"),
-        ("Izpiti", "notebook"),
+        ("Fakulteta", "landmark"),
+        ("Študentsko življenje", "book-open"),
         ("Šport", "volleyball"),
-        ("Študentsko življenje", "landmark"),
-        ("Dogodki", "calendar")
+        ("Vreme", "cloud-sun"),
+        ("Kultura", "theater")
       ] %}
         <button type="button" data-category="{{ name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
           <i data-lucide="{{ icon }}"></i>

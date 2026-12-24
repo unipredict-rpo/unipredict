@@ -83,3 +83,13 @@ def test_iztek_roka_na_meji(monkeypatch, client):
     assert demo_event_details(5, datetime.fromisoformat(rok))["state"] == "waiting"
     assert b"event-deadline.js" in client.get("/dogodki/5").data
     assert b"event-deadline.js" not in client.get("/dogodki/4").data
+
+
+def test_kategorije_dogodkov(client):
+    from app.database.zacetni_podatki import KATEGORIJE
+    from app.demo_events import DEMO_EVENTS, FEATURED_EVENT
+
+    stran = client.get("/").get_data(as_text=True)
+    assert {event[0] for event in [FEATURED_EVENT, *DEMO_EVENTS]} == set(KATEGORIJE)
+    for category in KATEGORIJE:
+        assert f'data-label="{category}"' in stran
