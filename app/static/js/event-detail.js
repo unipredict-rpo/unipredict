@@ -5,11 +5,26 @@ const predictionPreview = document.querySelector("#event-prediction-preview");
 predictionForm.addEventListener("submit", event => {
   event.preventDefault();
   const { answer, stake } = predictionForm.elements;
-  predictionPreview.querySelector("#prediction-preview-summary").textContent =
-    "Tvoja izbira: " + answer.value + " · " + stake.value + " TUM";
-  const remaining = Number(predictionForm.dataset.balance) - stake.valueAsNumber;
-  predictionPreview.querySelector("#prediction-preview-balance").textContent =
-    "Preostale točke: " + remaining.toLocaleString("sl-SI") + " TUM";
+  const balance = Number(predictionForm.dataset.balance);
+  const amount = stake.valueAsNumber;
+  const remaining = balance - amount;
+  const format = value => value.toLocaleString("sl-SI", { useGrouping: "always" });
+
+  // izplacilo vkljucuje vrnjen vlozek, neto prikazuje le spremembo stanja
+  const values = {
+    choice: answer.value,
+    opposite: answer.value === "DA" ? "NE" : "DA",
+    stake: format(amount) + " TUM",
+    remaining: format(remaining) + " TUM",
+    payout: format(2 * amount),
+    gain: "+" + format(amount),
+    total: format(balance + amount),
+    loss: "−" + format(amount),
+    left: format(remaining)
+  };
+  predictionPreview.querySelectorAll("[data-preview]").forEach(field => {
+    field.textContent = values[field.dataset.preview];
+  });
   predictionPreview.showModal();
 });
 

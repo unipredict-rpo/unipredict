@@ -34,9 +34,29 @@
     </form>
     <dialog id="event-prediction-preview" aria-labelledby="prediction-preview-title">
       <h2 id="prediction-preview-title">Predogled napovedi</h2>
-      <p id="prediction-preview-summary"></p>
-      <p id="prediction-preview-balance"></p>
-      <p>Napoved ni poslana in točke niso odštete.</p>
+      <p class="preview-question">{{ question }}</p>
+      <div class="preview-pick">
+        <div>Tvoja izbira<strong data-preview="choice"></strong></div>
+        <div>Vložek<strong data-preview="stake"></strong></div>
+      </div>
+      <p class="preview-remaining">Po oddaji ostane <strong data-preview="remaining"></strong></p>
+      <table class="preview-outcomes">
+        <caption>Možni izidi <span>v TUM</span></caption>
+        <thead>
+          <tr><th scope="col">Izid</th><th scope="col">Izplačilo</th><th scope="col">Neto</th><th scope="col">Stanje</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span data-preview="choice"></span></th>
+            <td data-preview="payout"></td><td data-preview="gain"></td><td data-preview="total"></td>
+          </tr>
+          <tr>
+            <th scope="row" data-preview="opposite"></th>
+            <td>0</td><td data-preview="loss"></td><td data-preview="left"></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="preview-note">Poskusna napoved se ne pošlje in ne vpliva na tvoje točke.</p>
       <form method="dialog">
         <button type="button" class="btn" id="confirm-preview">Drži 2 s za potrditev</button>
         <button type="submit" class="btn text-reset">Prekliči</button>

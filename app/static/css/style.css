@@ -1956,6 +1956,119 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
   to { transform: scaleX(0); }
 }
 
+/* povzetek izbire in primerjava izidov */
+#event-prediction-preview {
+  box-sizing: border-box;
+  width: min(31rem, 94vw);
+  max-height: 94dvh;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border-radius: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#prediction-preview-title {
+  font-size: 1.4rem;
+  margin-bottom: .4rem;
+}
+
+.preview-question, .preview-note, .preview-remaining {
+  margin: 0 0 1rem;
+  color: var(--secondary);
+  line-height: 1.4;
+  font-size: .94rem;
+}
+
+.preview-pick {
+  display: grid;
+  grid-template-columns: 42% 58%;
+  background: var(--subtle);
+  border-radius: .8rem;
+  text-align: center;
+  padding: .85rem 0;
+  color: var(--text);
+  font-size: .88rem;
+}
+
+.preview-pick div + div {
+  border-left: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.preview-pick strong {
+  display: block;
+  color: var(--primary);
+  font-size: clamp(1.25rem, 5vw, 1.65rem);
+  margin-top: .15rem;
+}
+
+.preview-remaining {
+  display: flex;
+  justify-content: space-between;
+  margin: .65rem 0 1.25rem;
+}
+
+.preview-remaining strong {
+  color: var(--text);
+}
+
+.preview-outcomes {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-size: clamp(.85rem, 3.6vw, 1rem);
+}
+
+.preview-outcomes caption {
+  caption-side: top;
+  text-align: left;
+  font-weight: bold;
+  color: var(--text);
+  padding: 0 0 .45rem;
+}
+
+.preview-outcomes caption span, .preview-outcomes thead th {
+  color: var(--secondary);
+  font-size: .85em;
+  font-weight: normal;
+}
+
+.preview-outcomes :is(td, th) {
+  padding: .55rem .25rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+
+.preview-outcomes th:first-child {
+  text-align: left;
+}
+
+.preview-outcomes tbody td:nth-child(n+3) {
+  font-weight: bold;
+}
+
+.preview-outcomes [data-preview="gain"] {
+  color: var(--success);
+}
+
+.preview-outcomes [data-preview="loss"] {
+  color: var(--error);
+}
+
+.preview-outcomes [data-preview="choice"] {
+  background: var(--subtle);
+  color: var(--primary);
+  padding: .2rem .45rem;
+  border-radius: .35rem;
+}
+
+.preview-note {
+  font-size: .83rem;
+  margin: .9rem 0;
+}
+
+#event-prediction-preview form {
+  gap: .25rem;
+}
+
 /* modra barva sledi casu drzanja gumba */
 #confirm-preview {
   background: linear-gradient(var(--button), var(--button)) left center / 0% 100% no-repeat #647184;
