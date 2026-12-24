@@ -12,3 +12,17 @@ predictionForm.addEventListener("submit", event => {
     "Preostale točke: " + remaining.toLocaleString("sl-SI") + " TUM";
   predictionPreview.showModal();
 });
+
+// obvestilo ustvarimo samo ob izrecni potrditvi predogleda
+const notice = document.querySelector(".prediction-notice");
+let noticeTimer;
+document.querySelector("#confirm-preview").addEventListener("click", () => {
+  const { answer, stake } = predictionForm.elements;
+  const question = document.querySelector("#event-title").textContent;
+  const message = "Poskusna napoved potrjena · " + answer.value + " · " + stake.value + " TUM";
+  predictionPreview.close();
+  addNotification(message + " — " + question);
+  notice.textContent = message;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { notice.textContent = ""; }, 4000);
+});

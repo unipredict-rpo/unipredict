@@ -1918,3 +1918,20 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
 .event-status--cancelled {
   color: var(--error);
 }
+
+/* kratka potrditev pod zgornjo vrstico */
+.prediction-notice:not(:empty) {
+  position: fixed;
+  top: calc(var(--header-height) + .75rem);
+  right: 1rem;
+  z-index: 1100;
+  max-width: calc(100vw - 2rem);
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  color: var(--text);
+  border-left: 4px solid var(--primary);
+  border-radius: .75rem;
+  box-shadow: 0 6px 24px #10245030;
+  font-weight: bold;
+  pointer-events: none;
+}

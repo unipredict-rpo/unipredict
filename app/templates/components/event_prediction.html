@@ -37,8 +37,12 @@
       <p id="prediction-preview-summary"></p>
       <p id="prediction-preview-balance"></p>
       <p>Napoved ni poslana in točke niso odštete.</p>
-      <form method="dialog"><button class="btn btn-primary">Zapri</button></form>
+      <form method="dialog">
+        <button type="button" class="btn btn-primary" id="confirm-preview">Potrdi poskusno napoved</button>
+        <button type="submit" class="btn text-reset">Prekliči</button>
+      </form>
     </dialog>
+    <div class="prediction-notice" role="status"></div>
     <script src="{{ url_for('static', filename='js/event-detail.js') }}" defer></script>
   {% endif %}
 </section>
