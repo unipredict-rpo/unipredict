@@ -38,12 +38,59 @@ function showNotice(message) {
   noticeTimer = setTimeout(() => button.remove(), noticeDuration);
 }
 
+// isti cas velja za polnjenje gumba in potrditev
+const confirmButton = document.querySelector("#confirm-preview");
+const holdDuration = 2000;
+confirmButton.style.setProperty("--hold-duration", holdDuration + "ms");
+let holdTimer = null;
 
-document.querySelector("#confirm-preview").addEventListener("click", () => {
+function cancelHold() {
+  clearTimeout(holdTimer);
+  holdTimer = null;
+  confirmButton.classList.remove("holding");
+}
+
+function startHold() {
+  if (holdTimer !== null || !predictionPreview.open) return;
+  confirmButton.classList.add("holding");
+  holdTimer = setTimeout(confirmPrediction, holdDuration);
+}
+
+// predcasna sprostitev ali premik iz gumba prekine potrditev
+confirmButton.addEventListener("pointerdown", event => {
+  if (event.isPrimary && event.button === 0) startHold();
+});
+confirmButton.addEventListener("pointermove", event => {
+  if (holdTimer === null) return;
+  const bounds = confirmButton.getBoundingClientRect();
+  if (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom) cancelHold();
+});
+for (const type of ["pointerup", "pointerleave", "pointercancel", "blur"]) {
+  confirmButton.addEventListener(type, cancelHold);
+}
+
+// s tipkovnico drzimo preslednico ali enter
+confirmButton.addEventListener("keydown", event => {
+  if (event.key !== " " && event.key !== "Enter") return;
+  event.preventDefault();
+  if (!event.repeat) startHold();
+});
+confirmButton.addEventListener("keyup", event => {
+  if (event.key === " " || event.key === "Enter") cancelHold();
+});
+window.addEventListener("blur", cancelHold);
+document.addEventListener("visibilitychange", cancelHold);
+predictionPreview.addEventListener("close", cancelHold);
+predictionPreview.addEventListener("cancel", cancelHold);
+
+function confirmPrediction() {
+  cancelHold();
+  if (!predictionPreview.open) return;
   const { answer, stake } = predictionForm.elements;
   const question = document.querySelector("#event-title").textContent;
   const message = "Poskusna napoved potrjena · " + answer.value + " · " + stake.value + " TUM";
   predictionPreview.close();
   addNotification(message + " — " + question);
   showNotice(message);
-});
+}
