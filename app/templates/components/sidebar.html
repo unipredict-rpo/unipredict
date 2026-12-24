@@ -1,7 +1,7 @@
 <div class="scrim" hidden></div>
 <nav class="sidebar" aria-label="Glavna navigacija">
   <button data-menu aria-label="Meni" aria-expanded="false"><i data-lucide="panel-left"></i><span>Meni</span></button>
-  <div class="mobile">{{ "Gost" if guest else "Študent · 1.250 TUM" }}</div>
+  <div class="mobile">{% if guest %}Gost{% else %}Študent · <span data-tum>1.250 TUM</span>{% endif %}</div>
   <a href="{{ url_for('index', predogled='domov' if preview else none) if profile_page or detail_page else '#domov' }}" aria-label="Domov"
      {% if not profile_page and not detail_page %}aria-current="page"{% endif %}><i data-lucide="house"></i><span>Domov</span></a>
   {% for name, icon in [("Moje napovedi","chart-no-axes-column"),("Lestvica","trophy"),("Moj profil","user")] %}

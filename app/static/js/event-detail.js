@@ -1,6 +1,36 @@
 const predictionForm = document.querySelector("#event-prediction-form");
 const predictionPreview = document.querySelector("#event-prediction-preview");
 
+const format = value => value.toLocaleString("sl-SI", { useGrouping: "always" });
+const result = document.querySelector("#prediction-result");
+const predictionError = document.querySelector("#prediction-error");
+let submitPrediction = null;
+
+// stanje za prikaz vedno dobimo od streznika
+function updateBalance(balance) {
+  const known = Number.isSafeInteger(balance);
+  const text = known ? format(balance) + " TUM" : "— TUM";
+  document.querySelectorAll("[data-tum]").forEach(label => {
+    label.textContent = text;
+  });
+  predictionForm.dataset.balance = known ? balance : "";
+  const stake = predictionForm.elements.stake;
+  stake.max = known ? Math.min(500, Math.floor(balance / 50) * 50) : 0;
+  const blocked = !known || balance < 50;
+  predictionForm.querySelector("button").disabled = blocked;
+  result.hidden = !blocked;
+  result.textContent = !known ? "Stanje ni na voljo." : blocked ? "Za napoved potrebuješ vsaj 50 TUM." : "";
+}
+
+// povezava z api je locena od poskusnega nacina
+function connectPrediction(balance, submit) {
+  if (typeof submit !== "function") throw new TypeError("Manjka funkcija za oddajo napovedi.");
+  submitPrediction = submit;
+  updateBalance(balance);
+  confirmButton.textContent = "Drži 2 s za oddajo";
+  predictionPreview.querySelector(".preview-note").textContent = "Po oddaji napovedi ne moreš spremeniti.";
+}
+
 // prikazemo izbiro in vlozek
 predictionForm.addEventListener("submit", event => {
   event.preventDefault();
@@ -8,7 +38,7 @@ predictionForm.addEventListener("submit", event => {
   const balance = Number(predictionForm.dataset.balance);
   const amount = stake.valueAsNumber;
   const remaining = balance - amount;
-  const format = value => value.toLocaleString("sl-SI", { useGrouping: "always" });
+  if (remaining < 0) return;
 
   // izplacilo vkljucuje vrnjen vlozek, neto prikazuje le spremembo stanja
   const values = {
@@ -25,6 +55,7 @@ predictionForm.addEventListener("submit", event => {
   predictionPreview.querySelectorAll("[data-preview]").forEach(field => {
     field.textContent = values[field.dataset.preview];
   });
+  predictionError.hidden = true;
   predictionPreview.showModal();
 });
 
@@ -66,7 +97,7 @@ function cancelHold() {
 }
 
 function startHold() {
-  if (holdTimer !== null || !predictionPreview.open) return;
+  if (confirmButton.disabled || holdTimer !== null || !predictionPreview.open) return;
   confirmButton.classList.add("holding");
   holdTimer = setTimeout(confirmPrediction, holdDuration);
 }
@@ -107,12 +138,51 @@ document.addEventListener("visibilitychange", cancelHold);
 predictionPreview.addEventListener("close", cancelHold);
 predictionPreview.addEventListener("cancel", cancelHold);
 
-function confirmPrediction() {
+// med oddajo preprecimo ponovno potrditev in zapiranje okna
+predictionPreview.addEventListener("cancel", event => {
+  if (confirmButton.disabled) event.preventDefault();
+});
+
+async function confirmPrediction() {
   cancelHold();
-  if (!predictionPreview.open) return;
+  if (!predictionPreview.open || confirmButton.disabled) return;
   const { answer, stake } = predictionForm.elements;
   const question = document.querySelector("#event-title").textContent;
-  const message = "Poskusna napoved potrjena · " + answer.value + " · " + stake.value + " TUM";
+  const payload = { answer: answer.value, stake: stake.valueAsNumber };
+  const summary = payload.answer + " · " + payload.stake + " TUM";
+  let message = "Poskusna napoved potrjena · " + summary;
+
+  if (submitPrediction) {
+    const cancelButton = predictionPreview.querySelector("[type=submit]");
+    const label = confirmButton.textContent;
+    confirmButton.disabled = cancelButton.disabled = true;
+    confirmButton.textContent = "Oddajam …";
+    predictionError.hidden = true;
+    try {
+      const response = await submitPrediction(Number(predictionForm.dataset.eventId), payload);
+      if (response?.success !== true) {
+        predictionError.textContent = response?.error || "Oddaja napovedi ni potrjena.";
+        predictionError.hidden = false;
+        return;
+      }
+
+      // tudi brez novega stanja uspesne napovedi ne posiljamo znova
+      updateBalance(response.balance);
+      predictionForm.hidden = true;
+      result.hidden = false;
+      result.textContent = "Sodeluješ · " + summary;
+      if (!Number.isSafeInteger(response.balance)) result.textContent += " · Stanje ni na voljo.";
+      message = "Napoved oddana · " + summary;
+    } catch {
+      predictionError.textContent = "Potrditve ni bilo mogoče pridobiti. Pred ponovno oddajo preveri svoje napovedi.";
+      predictionError.hidden = false;
+      return;
+    } finally {
+      confirmButton.disabled = cancelButton.disabled = false;
+      confirmButton.textContent = label;
+    }
+  }
+
   predictionPreview.close();
   addNotification(message + " — " + question);
   showNotice(message);

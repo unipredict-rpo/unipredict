@@ -2091,3 +2091,15 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
 @keyframes confirm-fill {
   to { background-size: 100% 100%; }
 }
+
+#prediction-error {
+  color: var(--error);
+}
+
+#prediction-result {
+  font-weight: bold;
+}
+
+#event-prediction-form[hidden] {
+  display: none;
+}
