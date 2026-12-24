@@ -1,0 +1,451 @@
+/* osnovni podatki in stanje uporabnika */
+.profile-page {
+  max-width: 1560px;
+  margin: auto;
+  padding: 1.5vw 2.5vw;
+}
+
+.profile-page h1 {
+  margin: 0 0 1rem;
+}
+
+.profile-page h2 {
+  font-size: clamp(1.15rem, 1.9vw, 1.7rem);
+  margin: 0;
+}
+
+.profile-summary,
+.profile-stats,
+.profile-panel {
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface);
+}
+
+.profile-summary {
+  display: flex;
+  align-items: center;
+  gap: 2.5vw;
+  padding: 1.25rem 1.6vw 1.25rem 3vw;
+  background: var(--subtle);
+}
+
+.profile-summary .avatar {
+  width: clamp(84px, 10vw, 140px);
+  flex-shrink: 0;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  background: var(--surface);
+}
+
+.profile-summary > div {
+  border-left: 1px solid var(--secondary);
+  padding-left: 2.5vw;
+}
+
+.profile-summary p {
+  margin: 0 0 0.35rem;
+}
+
+.edit-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+  padding: 0.65rem 1.6rem;
+  background: var(--surface);
+  border: 1px solid var(--secondary);
+  border-radius: 0.5rem;
+  font-weight: bold;
+}
+
+.edit-profile:hover {
+  color: var(--primary);
+  border-color: currentColor;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 1rem 0 1.5rem;
+  padding: 1rem 0;
+  text-align: center;
+}
+
+.profile-stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: center;
+}
+
+.profile-stats div + div {
+  border-left: 1px solid var(--border);
+}
+
+.profile-stats dt {
+  font-weight: normal;
+}
+
+.profile-stats dd {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.4vw, 2.2rem);
+  line-height: 1.2;
+  font-weight: bold;
+  color: var(--primary);
+}
+
+@media (max-width: 720px) {
+  .profile-page {
+    padding: 1rem;
+  }
+
+  .profile-summary {
+    flex-direction: column;
+    text-align: center;
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .profile-summary > div {
+    border: none;
+    padding: 0;
+  }
+
+  .edit-profile {
+    margin: auto;
+  }
+
+  .profile-stats {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 1rem;
+    font-size: 0.85rem;
+  }
+
+  .profile-stats div:nth-child(3) {
+    border: none;
+  }
+}
+
+/* graf in zgodovina tock */
+.profile-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(360px, 1fr);
+  gap: 1rem;
+}
+
+.profile-panel {
+  overflow: hidden;
+}
+
+.profile-panel h2 {
+  padding: 0.8rem 1.25rem;
+  background: var(--background);
+}
+
+.balance-chart {
+  padding: 1rem;
+  margin: 0;
+}
+
+.balance-chart figcaption {
+  margin: 0 0 0.5rem 3%;
+  font-weight: bold;
+}
+
+.balance-chart svg {
+  width: 100%;
+  display: block;
+  font-size: 14px;
+  fill: currentColor;
+}
+
+.balance-chart line {
+  stroke: var(--border);
+}
+
+.balance-chart circle {
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
+/* seznam ima prostor za drsnik ob desnem robu */
+.points-history {
+  --history-row-height: 4.4em;
+  display: grid;
+  grid-auto-rows: var(--history-row-height);
+  height: calc(5 * var(--history-row-height));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) var(--subtle);
+  list-style: none;
+  margin: 0 1rem 1rem;
+  padding: 0 0.75rem 0 0;
+  font-size: clamp(13px, 1.08vw, 16px);
+}
+
+.points-history li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.35em 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.points-history span {
+  padding-right: 0.8em;
+  border-right: 1px solid var(--border);
+}
+
+.points-history b {
+  white-space: nowrap;
+}
+
+@media (max-width: 1040px) {
+  .profile-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .balance-chart {
+    padding: 0.6rem;
+  }
+
+  .balance-chart svg {
+    font-size: 18px;
+  }
+
+  .points-history {
+    --history-row-height: 5em;
+  }
+
+  .points-history li {
+    grid-template-columns: 1fr auto;
+    gap: 0.2rem;
+  }
+
+  .points-history span {
+    grid-column: 1 / -1;
+    border: none;
+    color: var(--secondary);
+  }
+}
+
+/* urejanje profila uporablja enako zameglitev kot prijava */
+body:has(#profile-edit[open]) :is(.topbar, .sidebar, .profile-page) {
+  filter: blur(8px);
+}
+
+#profile-edit {
+  width: min(92vw, 500px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  overscroll-behavior: contain;
+}
+
+#profile-edit::backdrop {
+  backdrop-filter: none;
+}
+
+.edit-avatar,
+.edit-profile-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.edit-avatar .avatar {
+  width: 3.5rem;
+  flex-shrink: 0;
+}
+
+:is(.edit-avatar, .profile-summary, .topbar, .account-summary) .avatar img:not([hidden]) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.edit-avatar label {
+  min-width: 0;
+}
+
+#photo-error {
+  color: var(--error);
+  margin: 0;
+}
+
+.edit-password {
+  margin-top: 1rem;
+}
+
+.edit-password summary {
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.edit-profile-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 1.25rem;
+}
+
+#profile-edit-status:not(:empty) {
+  margin: 1rem 2.5vw;
+  color: var(--success);
+}
+
+/* zavihka profila in nastavitve */
+.profile-tabs {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.profile-tabs a {
+  position: relative;
+  padding: 0.65rem 1.25rem;
+  border-bottom: 3px solid transparent;
+  color: var(--secondary);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.profile-tabs a:hover,
+.profile-tabs a[aria-current="page"] {
+  color: var(--primary);
+}
+
+/* oznaka zdrsne med zavihkoma brez ponovnega nalaganja */
+.profile-tabs::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 50%;
+  height: 3px;
+  background: var(--primary);
+  pointer-events: none;
+}
+
+.profile-tabs[data-active="settings"]::after {
+  transform: translateX(100%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-tabs::after {
+    transition: transform 250ms ease-in-out;
+  }
+}
+
+.profile-settings {
+  padding: 0 1.5rem 1rem;
+}
+
+.profile-settings section {
+  display: grid;
+  grid-template-columns: minmax(8rem, 21%) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.4rem 0;
+}
+
+.profile-settings section + section {
+  border-top: 1px solid var(--border);
+}
+
+.profile-settings h2 {
+  padding: 0;
+  background: transparent;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+}
+
+.settings-row + .settings-row {
+  margin-top: 1rem;
+}
+
+.settings-switch {
+  appearance: none;
+  width: 2.8rem;
+  height: 1.55rem;
+  flex-shrink: 0;
+  border-radius: 1rem;
+  background: var(--secondary);
+  cursor: pointer;
+}
+
+.settings-switch::before {
+  content: "";
+  display: block;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0.2rem;
+  border-radius: 50%;
+  background: white;
+}
+
+.settings-switch:checked {
+  background: var(--button);
+}
+
+.settings-switch:checked::before {
+  transform: translateX(1.25rem);
+}
+
+.settings-themes,
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.settings-themes button,
+.settings-actions a {
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.settings-themes button[aria-pressed="true"] {
+  background: var(--subtle);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.settings-actions button {
+  padding: 0.55rem 0.85rem;
+  color: var(--error);
+}
+
+.settings-appearance select {
+  width: min(100%, 16rem);
+}
+
+@media (max-width: 720px) {
+  .profile-settings {
+    padding-inline: 1rem;
+  }
+
+  .profile-settings section {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-appearance {
+    flex-wrap: wrap;
+  }
+}

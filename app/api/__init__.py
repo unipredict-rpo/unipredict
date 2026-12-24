@@ -57,6 +57,8 @@ def events():
             "category_id": 1,
             "category_name": "Vreme",
             "deadline": "2027-02-19T12:00:00Z",
+            "starts_at": "2027-02-19T14:00:00Z",
+            "created_at": "2026-12-18T10:00:00Z",
             "status": STANJE_ODPRT,
             "yes_percent": 60
         },
@@ -67,6 +69,8 @@ def events():
             "category_id": 2,
             "category_name": "Šport",
             "deadline": "2027-02-20T20:00:00Z",
+            "starts_at": "2027-02-20T20:45:00Z",
+            "created_at": "2026-12-19T10:00:00Z",
             "status": STANJE_ODPRT,
             "yes_percent": 75
         }
@@ -97,7 +101,7 @@ def prediction(event_id):
     if answer not in [DA, NE]:
         return jsonify(error="Napoved mora biti DA ali NE."), 400
 
-    if type(stake) is not int or stake <= 0 or stake > 500:
+    if type(stake) is not int or stake < 50 or stake > 500 or stake % 50 != 0:
         return jsonify(error="Neveljavno število točk."), 400
 
     return jsonify(

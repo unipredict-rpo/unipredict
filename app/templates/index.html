@@ -1,25 +1,139 @@
 {% extends "base.html" %}
-{% block content %}
-  {# primeri za pregled skupnih gradnikov brez povezave z api #}
-  {% set event = dict(category="Izpiti", school="Univerza v Mariboru",
-    image="feri.webp", question="Ali bo uspešnost na zimskih izpitih presegla 70 %?",
-    description="Zimsko izpitno obdobje", count=412, date="2027-02-19",
-    label="19. feb. 2027", yes=64) %}
-  {% set events = {"izpit": dict(event, choice="Da", stake=100)} %}
 
-  <div class="page">
-    <h1>Skupni gradniki</h1>
-    <div class="row g-4 mb-4">
-      <section class="col-lg-7" id="kartica">
-        <h2>Kartica dogodka</h2>
-        {% include "components/event_card.html" %}
-      </section>
-      <section class="col-lg-5" id="obrazec">
-        <h2>Obrazec za napoved</h2>
-        {% include "components/prediction_form.html" %}
-      </section>
-    </div>
-    <h2>Tabela napovedi</h2>
-    {% include "components/predictions_table.html" %}
+{# lokalni predogled uporablja samo testne podatke #}
+{% set preview = config.DEBUG and request.args.get('predogled') in ['profil', 'domov'] %}
+{% set profile_page = preview and request.args.get('predogled') == 'profil' %}
+
+{% block title %}{{ "Moj profil" if profile_page else "Domov" }}{% endblock %}
+
+{% block content %}
+{% if profile_page %}
+  {% include "profile.html" %}
+{% else %}
+<section class="featured" aria-labelledby="question">
+  <div class="event-photo">
+    <h2>Zimsko izpitno obdobje</h2>
+    <p>Januar 2027</p>
   </div>
+
+  <div class="event-info">
+    <div class="category">
+      <strong><i data-lucide="graduation-cap"></i> Izpiti</strong>
+      <span><i data-lucide="landmark"></i> Univerza v Mariboru</span>
+    </div>
+    <h1 id="question">Ali bo <strong>več kot 70 %</strong> študentov uspešno opravilo zimsko izpitno obdobje?</h1>
+    <p>Napovej uspešnost študentov vseh fakultet.</p>
+    <div class="event-meta">
+      <span><i data-lucide="users"></i> 412 udeležencev</span>
+      <time datetime="2027-02-19"><i data-lucide="calendar"></i> 19. feb. 2027</time>
+    </div>
+
+    <div class="event-actions">
+      <button type="button" class="btn btn-primary" {% if guest %}data-login{% else %}disabled{% endif %}>
+        Poglej napoved
+      </button>
+      {% if not guest %}<strong><i data-lucide="check"></i> Sodeluješ</strong>{% endif %}
+    </div>
+  </div>
+
+  <a class="all-events" href="#napovedi">Vse napovedi <i data-lucide="chevron-down"></i></a>
+</section>
+
+<section class="predictions" aria-labelledby="napovedi">
+  <h2 id="napovedi" tabindex="-1">Vse napovedi</h2>
+
+  <div class="active-search" hidden>
+    <span>Iskanje: <strong></strong></span>
+    <button type="button">Počisti</button>
+  </div>
+
+  <div class="prediction-tools">
+    <div class="prediction-filters" role="group" aria-label="Kategorije">
+      {% for name, icon in [
+        ("Vse", "graduation-cap"),
+        ("Izpiti", "notebook"),
+        ("Šport", "volleyball"),
+        ("Študentsko življenje", "landmark"),
+        ("Dogodki", "calendar")
+      ] %}
+        <button type="button" data-category="{{ name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+          <i data-lucide="{{ icon }}"></i>
+          <span data-label="{{ name }}">{{ name }}</span>
+        </button>
+      {% endfor %}
+      <span class="filter-line" aria-hidden="true"></span>
+    </div>
+
+    <select id="prediction-order" aria-label="Razvrsti napovedi">
+      <option value="newest">Najnovejše</option>
+      <option value="oldest">Najstarejše</option>
+      <option value="popular">Najbolj priljubljene</option>
+    </select>
+  </div>
+
+  {# testni dogodki od najnovejsega do najstarejsega #}
+  {% set predictions = [
+    ("Šport", "Ali bo FERI zmagal na košarkarskem turnirju?", 128, 64, true),
+    ("Dogodki", "Ali bo študentski koncert razprodan?", 156, 78, false),
+    ("Študentsko življenje", "Ali bo knjižnica podaljšala odpiralni čas?", 92, 43, false),
+    ("Dogodki", "Ali bo na študentskem sejmu več kot 1.000 obiskovalcev?", 204, 57, true),
+    ("Izpiti", "Ali bo pri linearni algebri razpisan dodatni rok?", 178, 55, false),
+    ("Šport", "Ali bo ekipa UM osvojila pokal v odbojki?", 115, 62, true),
+    ("Študentsko življenje", "Ali bodo v menzi ponudili nov veganski meni?", 83, 72, false),
+    ("Izpiti", "Ali bo prvi rok iz programiranja opravila več kot polovica študentov?", 212, 61, false),
+    ("Dogodki", "Ali bo na hekatonu sodelovalo vsaj 20 ekip?", 147, 68, true),
+    ("Šport", "Ali bo na študentskem teku več kot 300 tekačev?", 93, 38, false),
+    ("Izpiti", "Ali bodo rezultati iz računalniških arhitektur objavljeni do petka?", 135, 44, false),
+    ("Študentsko življenje", "Ali bo čitalnica odprta tudi ob nedeljah?", 162, 59, true),
+    ("Dogodki", "Ali bo delavnica robotike zapolnila vsa mesta?", 74, 81, false),
+    ("Izpiti", "Ali bo povprečna ocena pri operacijskih sistemih višja od 7?", 201, 49, true),
+    ("Šport", "Ali bo finale v futsalu odločeno po kazenskih strelih?", 87, 32, false),
+    ("Študentsko življenje", "Ali bodo ob fakulteti postavili nova stojala za kolesa?", 102, 67, false),
+    ("Dogodki", "Ali bo na kariernem sejmu več kot 40 podjetij?", 235, 76, true),
+    ("Šport", "Ali bo na šahovskem turnirju zmagal študent FERI?", 69, 41, false),
+    ("Izpiti", "Ali bo na zadnjem izpitnem roku več kot 50 prijavljenih?", 119, 53, false),
+    ("Študentsko življenje", "Ali bo študentski svet organiziral izmenjavo učbenikov?", 151, 84, true)
+  ] %}
+
+  <div class="prediction-grid">
+    {% for category, question, count, yes_percent, joined in predictions %}
+      <article class="prediction-tile" data-category="{{ category }}" data-count="{{ count }}">
+        <img src="{{ url_for('static', filename='images/izpit.webp') }}" alt="">
+        <div>
+          <div class="tile-heading">
+            <strong class="tile-category">{{ category }}</strong>
+            {% if joined and not guest %}
+              <strong class="tile-joined"><i data-lucide="check"></i> Sodeluješ</strong>
+            {% endif %}
+          </div>
+          <h3>
+            {% if guest %}
+              <button class="tile-login" data-login>{{ question }}</button>
+            {% else %}
+              {{ question }}
+            {% endif %}
+          </h3>
+
+          <div class="tile-results">
+            <strong>DA {{ yes_percent }} %</strong>
+            <span>NE {{ 100 - yes_percent }} %</span>
+          </div>
+          <div class="bar" aria-hidden="true">
+            <div style="width: {{ yes_percent }}%"></div>
+          </div>
+
+          <div class="event-meta">
+            <span><i data-lucide="users"></i> {{ count }} udeležencev</span>
+            <time datetime="2027-02-26"><i data-lucide="calendar"></i> 26. feb. 2027</time>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  <nav class="prediction-pages" aria-label="Strani napovedi" hidden></nav>
+  <p id="no-predictions" role="status" hidden>V tej kategoriji še ni napovedi.</p>
+</section>
+
+<script src="{{ url_for('static', filename='js/predictions.js') }}" defer></script>
+{% endif %}
 {% endblock %}

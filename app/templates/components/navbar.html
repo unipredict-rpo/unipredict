@@ -1,19 +1,102 @@
+{# testna obvestila od najnovejsega do najstarejsega #}
+{% set alerts = [
+  "Za pravilno napoved si prejel 100 TUM",
+  "Še danes lahko napoveš izid košarkarskega turnirja",
+  "Nova napoved: Ali bo študentski koncert razprodan?"
+] %}
+
 <header class="topbar">
   <button class="mobile" data-menu aria-label="Odpri meni" aria-expanded="false"><i data-lucide="panel-left"></i></button>
-  <a href="/"><img class="brand" src="/static/images/logo.png" alt="UniPredict"></a>
+  <a href="{{ '?predogled=domov' if preview else '/' }}"><img class="brand" src="/static/images/logo.png" alt="UniPredict"></a>
   <div class="account">
-    <button disabled aria-label="Iskanje"><i data-lucide="search"></i></button>
+    {% if profile_page %}
+      <a class="prediction-search" href="?predogled=domov#iskanje" aria-label="Išči napovedi">
+        <i data-lucide="search"></i>
+      </a>
+    {% else %}
+    <div class="prediction-search" role="search">
+      <button type="button" id="open-search" aria-label="Išči napovedi"
+              aria-expanded="false" aria-controls="search-query">
+        <i data-lucide="search"></i>
+      </button>
+      <input id="search-query" type="text" role="searchbox" enterkeyhint="search"
+             placeholder="Išči napovedi…"
+             aria-label="Išči po vprašanju ali kategoriji" disabled>
+      <button type="button" id="close-search" aria-label="Počisti in zapri iskanje" hidden>
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    {% endif %}
+    {% if guest %}
+      <button class="alert-bell" data-login aria-label="Obvestila"><i data-lucide="bell"></i></button>
+      <button class="profile" data-login aria-label="Prijava">
+        <span class="avatar"><i data-lucide="user"></i></span>
+        <span>Prijava</span>
+      </button>
+    {% else %}
     <span class="points"><i data-lucide="coins"></i> 1.250 TUM</span>
-    <button popovertarget="alerts" aria-label="Obvestila"><i data-lucide="bell"></i></button>
-    <button class="profile" popovertarget="account">
-      <i data-lucide="circle-user"></i>
-      Študent <i data-lucide="chevron-down"></i>
+    <button class="alert-bell" popovertarget="alerts" aria-label="Obvestila">
+      <i data-lucide="bell"></i>
+      {% if alerts %}
+        <span class="alert-count">{{ alerts | length }}</span>
+      {% endif %}
     </button>
+    <button class="profile" popovertarget="account" aria-label="Uporabniški meni">
+      <span class="avatar" data-profile-avatar aria-hidden="true"><span>DS</span><img alt="" hidden></span>
+      <span data-profile-name>Dragiša Savić</span>
+      <i data-lucide="chevron-down"></i>
+    </button>
+    {% endif %}
   </div>
 </header>
-<div popover id="alerts">
-  <b>Obvestila</b><p>Ni novih obvestil.</p>
+{% if not guest %}
+<div popover id="alerts" aria-labelledby="alerts-title">
+  <h2 id="alerts-title">Obvestila</h2>
+  <ul class="alert-list" tabindex="0" aria-labelledby="alerts-title">
+    {% for title in alerts %}
+      <li>{{ title }}</li>
+    {% else %}
+      <li>Ni obvestil.</li>
+    {% endfor %}
+  </ul>
 </div>
-<div popover id="account">
-  <b>Študent</b><p>1.250 TUM</p>
+<div popover id="account" aria-label="Uporabniški meni">
+  {# testni podatki do povezave s prijavo #}
+  <div class="account-summary">
+    <span class="avatar" data-profile-avatar aria-hidden="true"><span>DS</span><img alt="" hidden></span>
+    <div>
+      <b data-profile-name>Dragiša Savić</b>
+      <small><span data-profile-nickname>@drag1sa</span> · FERI</small>
+    </div>
+  </div>
+  <div class="account-balance">
+    <i data-lucide="coins"></i> Stanje
+    <strong>1.250 TUM</strong>
+  </div>
+
+  <div class="account-options">
+    <a href="?predogled=profil"><i data-lucide="user"></i> Moj profil</a>
+    <a href="?predogled=profil&amp;tab=nastavitve"><i data-lucide="settings"></i> Nastavitve</a>
+    {% for label, icon in [
+
+      ("Moje napovedi", "chart-no-axes-column")
+    ] %}
+      <button disabled title="Še ni na voljo">
+        <i data-lucide="{{ icon }}"></i> {{ label }}
+      </button>
+    {% endfor %}
+    <button id="account-theme" role="switch" aria-checked="false">
+      <i data-lucide="moon"></i> Temna tema
+      <span class="theme-switch" aria-hidden="true"></span>
+    </button>
+  </div>
+
+  {% if preview %}
+    <a class="logout" href="/"><i data-lucide="log-out"></i> Odjava</a>
+  {% else %}
+  <button class="logout" disabled title="Odjava še ni na voljo">
+    <i data-lucide="log-out"></i> Odjava
+  </button>
+  {% endif %}
 </div>
+{% endif %}
