@@ -1,8 +1,12 @@
 <section class="card event-prediction" aria-labelledby="prediction-title">
-  <h2 id="prediction-title">Tvoja napoved</h2>
-  <p class="line">DA {{ yes_percent }} % <span>NE {{ 100 - yes_percent }} %</span></p>
+  <h2 id="prediction-title">Napovedi skupnosti</h2>
+  <p class="line">
+    <span>DA <b>{{ yes_percent }} %</b></span>
+    <span>NE <b>{{ 100 - yes_percent }} %</b></span>
+  </p>
   <div class="bar" aria-hidden="true"><div style="width: {{ yes_percent }}%"></div></div>
 
+  <h3>{{ "Tvoja napoved" if details.state == "open" else "Stanje dogodka" }}</h3>
   {% if details.state == "cancelled" %}
     <p>Dogodek je razveljavljen. Oddaja napovedi ni mogoča.</p>
   {% elif details.state == "resolved" %}
@@ -25,7 +29,7 @@
       <label for="event-stake">Vložek (TUM)</label>
       <input id="event-stake" name="stake" type="number" min="50" max="500" step="50" value="50" aria-describedby="stake-help" required>
       <small id="stake-help">Od 50 do 500 TUM v korakih po 50.</small>
-      <p>Razpoložljive točke: 1.250 TUM (predogled)</p>
+      <p class="event-wallet"><i data-lucide="coins"></i> Na voljo <strong>1.250 TUM</strong></p>
       <button type="submit" class="btn btn-primary">Predogled napovedi</button>
     </form>
     <dialog id="event-prediction-preview" aria-labelledby="prediction-preview-title">

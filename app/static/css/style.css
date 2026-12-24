@@ -1711,38 +1711,185 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
 }
 
 /* podrobnosti dogodka in obrazec za napoved */
+.event-detail {
+  max-width: 1250px;
+}
+
+.event-back, .event-detail-labels strong, .event-facts span,
+.event-story h2, .event-wallet {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.event-back, .event-detail-labels strong, .event-story .lucide,
+.event-facts .lucide, .event-wallet .lucide {
+  color: var(--primary);
+}
+
+.event-back {
+  font-weight: bold;
+  text-decoration: none;
+  font-size: .95rem;
+}
+
+.event-back:hover {
+  text-decoration: underline;
+}
+
 .event-detail header {
-  margin-top: 1.2rem;
+  margin: 1.75rem 0;
+}
+
+.event-detail h1 {
+  max-width: 42ch;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.event-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem 2rem;
+  color: var(--secondary);
+  font-size: .95rem;
+}
+
+.event-facts time {
+  color: var(--text);
+  font-weight: bold;
 }
 
 .event-detail-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  gap: clamp(1rem, 2vw, 2rem);
   align-items: start;
 }
 
-.event-detail-grid img {
+.event-detail-grid .card {
+  border-radius: 1rem;
+  box-shadow: 0 6px 24px #10245009;
+}
+
+.event-story {
+  overflow: hidden;
+  padding: 0;
+}
+
+.event-story img {
   display: block;
   width: 100%;
-  max-height: 280px;
+  aspect-ratio: 2.2;
   object-fit: cover;
-  border-radius: 0.6rem;
-  margin-bottom: 1rem;
+}
+
+.event-story > div, .event-prediction {
+  padding: clamp(1rem, 2vw, 1.75rem);
+}
+
+.event-detail-grid :is(h2, h3) {
+  font-size: 1.25rem;
+  font-weight: bold;
+  margin: 0 0 .75rem;
+}
+
+.event-story p, .event-prediction > p:not(.line), #stake-help {
+  color: var(--secondary);
+  line-height: 1.55;
+}
+
+.event-story p, .event-prediction > p:last-child {
+  margin-bottom: 0;
+}
+
+/* delezi skupnosti so loceni od osebne izbire */
+.event-prediction .line {
+  margin: .6rem 0;
+  color: var(--secondary);
+  font-weight: bold;
+}
+
+.event-prediction .line span:first-child {
+  color: var(--primary);
+}
+
+.event-prediction .line b {
+  font-size: 1.45rem;
+  margin-left: .25rem;
+}
+
+.event-prediction .bar {
+  background: color-mix(in srgb, var(--secondary) 40%, var(--surface));
+}
+
+.event-prediction h3 {
+  border-top: 1px solid var(--border);
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
 }
 
 .event-prediction form {
   display: grid;
-  gap: 0.6rem;
+  gap: .6rem;
 }
 
-.event-prediction .bar {
-  margin-bottom: 1rem;
+.event-prediction .choices {
+  margin: 0 0 .5rem;
+  gap: .75rem;
 }
 
-@media (max-width: 760px) {
+.event-prediction .choices label {
+  cursor: pointer;
+  text-align: center;
+  font-weight: bold;
+  padding: .8rem;
+  accent-color: var(--primary);
+  transition: background .2s, border-color .2s;
+}
+
+.event-prediction .choices label:is(:hover, :focus-within, :has(:checked)) {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--subtle);
+}
+
+#event-stake {
+  width: 100%;
+  padding: .65rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  background: var(--background);
+  color: var(--text);
+  font-weight: bold;
+}
+
+.event-wallet {
+  margin: .5rem 0;
+  font-size: .95rem;
+}
+
+.event-wallet strong {
+  margin-left: auto;
+  color: var(--primary);
+}
+
+@media (max-width: 800px) {
   .event-detail-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .event-detail header {
+    margin: 1rem 0;
+  }
+
+  .event-facts span {
+    flex-wrap: wrap;
+    gap: .35rem;
+  }
+
+  .event-story img {
+    max-height: 210px;
   }
 }
 
