@@ -2,6 +2,7 @@
 
 from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
+
 from flask import current_app
 
 from app.database import db
@@ -13,6 +14,7 @@ from app.models import (
     Event,
     Prediction,
 )
+
 
 ZACETNE_TEDENSKE_TOCKE = 1000
 CASOVNI_PAS = ZoneInfo("Europe/Ljubljana")
@@ -73,7 +75,9 @@ def sprememba_stanja(
         return 0
 
     if status == STANJE_ZAKLJUCEN and result in (DA, NE):
-        return dobicek_napovedi(answer, stake, status, result)
+        return dobicek_napovedi(
+            answer, stake, status, result
+        )
 
     return -stake
 
@@ -156,6 +160,7 @@ def tedenske_tocke(
         + tedenski_dobicek(user_id, cas)
     )
 
+
 def _obdobje_sezone(
     cas: datetime,
 ) -> tuple[datetime, datetime, int]:
@@ -168,7 +173,9 @@ def _obdobje_sezone(
     )
 
     if zacetni_datum.weekday() != 0:
-        raise ValueError("Sezona se mora začeti v ponedeljek.")
+        raise ValueError(
+            "Sezona se mora začeti v ponedeljek."
+        )
 
     lokalni_datum = cas.astimezone(CASOVNI_PAS).date()
 

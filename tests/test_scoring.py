@@ -251,3 +251,155 @@ def test_skupni_rezultat_sezone(igra):
     assert sezonske_tocke(
         student.id, drugi_teden
     ) == 1500
+
+def test_ponovno_stanje_po_negativnem_stanju(igra):
+    student, _, _ = igra
+
+    prvi_dogodek = dodaj_napoved(
+        igra, "DA", 500, "closed", "DA"
+    )
+
+    dodaj_napoved(
+        igra, "DA", 500, "closed", "NE"
+    )
+
+    dodaj_napoved(
+        igra, "DA", 450, "closed", "NE"
+    )
+
+    cakajoci_dogodek = dodaj_napoved(
+        igra, "DA", 500, "open", None
+    )
+
+    assert stanje_tock(student.id, TESTNI_CAS) == 50
+
+    prvi_dogodek.result = "NE"
+    db.session.commit()
+
+    assert stanje_tock(student.id, TESTNI_CAS) == -950
+
+    cakajoci_dogodek.status = "closed"
+    cakajoci_dogodek.result = "DA"
+    db.session.commit()
+
+    assert stanje_tock(student.id, TESTNI_CAS) == 50
+
+
+def test_locevanje_tock_studentov(igra):
+    student, admin, kategorija = igra
+
+    drugi_student = User(
+        email="marko@student.um.si",
+        username="marko",
+        password_hash="x",
+        faculty=student.faculty,
+    )
+
+    db.session.add(drugi_student)
+    db.session.commit()
+
+    druga_igra = (
+        drugi_student, admin, kategorija
+    )
+
+    dodaj_napoved(
+        igra, "DA", 300, "closed", "DA"
+    )
+
+    dodaj_napoved(
+        druga_igra, "NE", 200, "closed", "DA"
+    )
+
+    assert stanje_tock(student.id, TESTNI_CAS) == 1300
+
+    assert stanje_tock(
+        drugi_student.id, TESTNI_CAS
+    ) == 800
+
+    assert tedenski_dobicek(
+        student.id, TESTNI_CAS
+    ) == 300
+
+    assert tedenski_dobicek(
+        drugi_student.id, TESTNI_CAS
+    ) == -200
+
+
+def test_pozni_vnos_izida_prejsnjega_tedna(igra):
+    student, _, _ = igra
+
+    dogodek = dodaj_napoved(
+        igra, "DA", 200, "open", None
+    )
+
+    naslednji_teden = TESTNI_CAS + timedelta(days=7)
+
+    assert stanje_tock(student.id, TESTNI_CAS) == 800
+
+    assert tedenski_dobicek(
+        student.id, TESTNI_CAS
+    ) == 0
+
+    assert stanje_tock(
+        student.id, naslednji_teden
+    ) == 1000
+
+    dogodek.status = "closed"
+    dogodek.result = "DA"
+    db.session.commit()
+
+    assert stanje_tock(student.id, TESTNI_CAS) == 1200
+
+    assert tedenski_dobicek(
+        student.id, TESTNI_CAS
+    ) == 200
+
+    assert stanje_tock(
+        student.id, naslednji_teden
+    ) == 1000
+
+    assert tedenski_dobicek(
+        student.id, naslednji_teden
+    ) == 0
+
+    assert skupni_rezultat_sezone(
+        student.id, naslednji_teden
+    ) == 200
+
+    assert sezonske_tocke(
+        student.id, naslednji_teden
+    ) == 2200
+
+
+def test_napovedi_na_mejah_tedna(igra):
+    student, _, _ = igra
+
+    zacetek, konec = meje_tedna(TESTNI_CAS)
+
+    dodaj_napoved(
+        igra, "DA", 100, "closed", "DA",
+        zacetek - timedelta(seconds=1),
+    )
+
+    dodaj_napoved(
+        igra, "DA", 200, "closed", "DA",
+        zacetek,
+    )
+
+    dodaj_napoved(
+        igra, "DA", 300, "closed", "DA",
+        konec - timedelta(seconds=1),
+    )
+
+    dodaj_napoved(
+        igra, "DA", 400, "closed", "DA",
+        konec,
+    )
+
+    assert stanje_tock(student.id, TESTNI_CAS) == 1500
+
+    assert tedenski_dobicek(
+        student.id, TESTNI_CAS
+    ) == 500
+
+    assert stanje_tock(student.id, konec) == 1400
