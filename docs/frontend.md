@@ -16,7 +16,7 @@ Predogled uporablja testne podatke. Prijava, registracija, ponastavitev gesla in
 
 Na strani dogodka po nalaganju skripte event-detail.js in prijavi pokliči
 `connectPrediction(stanje, oddaj)`. Začetno stanje je celo število s strežnika.
-Brez povezave ostane poskusni način na `/dogodki/1?predogled=dogodek` v razvojnem okolju.
+Brez povezave ostane poskusni način na `/dogodki/5?predogled=dogodek` v razvojnem okolju.
 
 Funkcija `oddaj(eventId, { answer, stake })` naj pošlje izbiro in vložek na
 `PUT /api/events/<eventId>/prediction`. Uporabi prave ID-je dogodkov iz API-ja.
@@ -28,3 +28,7 @@ Vmesnik pričakuje naslednje rezultate povezovalne funkcije (ne neposrednega odg
 
 Preveri, da se ob uspehu posodobijo navigacija, uporabniški meni in mobilni prikaz.
 Ob zavrnitvi mora okno ostati odprto brez spremembe točk ali obvestila o uspehu.
+
+Na strani `/dogodki/1?predogled=dogodek` je napoved že oddana. Ob ponovnem
+odpiranju dogodka naj zadnji element podatkov dogodka vsebuje uporabnikovo
+napoved z vrednostma `answer` in `stake` oziroma `None`, če še ni sodeloval.

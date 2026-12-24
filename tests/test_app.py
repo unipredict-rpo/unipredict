@@ -38,7 +38,7 @@ def test_podrobnosti_dogodka_so_javne(client):
 
 
 def test_predogled_napovedi_samo_v_razvojnem_nacinu(client):
-    pot = "/dogodki/1?predogled=dogodek"
+    pot = "/dogodki/5?predogled=dogodek"
     assert b'id="event-prediction-form"' not in client.get(pot).data
 
     client.application.debug = True
@@ -61,3 +61,13 @@ def test_zaprti_dogodki_ne_prikazejo_obrazca(client, event_id, status, message):
     assert message in stran
     assert 'id="event-prediction-form"' not in stran
     assert "data-login>Prijavi se" not in stran
+
+
+def test_oddana_napoved_je_vidna_samo_v_predogledu(client):
+    client.application.debug = True
+    stran = client.get("/dogodki/1?predogled=dogodek").get_data(as_text=True)
+    assert "Sodeluješ" in stran
+    assert "Tvoja izbira<strong>NE</strong>" in stran
+    assert "Vložek<strong>100 TUM</strong>" in stran
+    assert 'id="event-prediction-form"' not in stran
+    assert "Tvoja izbira" not in client.get("/dogodki/1").get_data(as_text=True)

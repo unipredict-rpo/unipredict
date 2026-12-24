@@ -2103,3 +2103,12 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
 #event-prediction-form[hidden] {
   display: none;
 }
+
+.event-prediction .preview-pick + p {
+  margin-top: 1rem;
+}
+
+.event-prediction > p.joined-confirmation:last-child {
+  color: var(--primary);
+  font-weight: bold;
+}

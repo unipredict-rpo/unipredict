@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% set detail_page = true %}
 {% set preview = config.DEBUG and request.args.get('predogled') == 'dogodek' %}
-{% set category, question, count, yes_percent, joined = event %}
+{% set category, question, count, yes_percent, prediction = event %}
 {% set labels = {
   'open': 'Odprto za napovedi',
   'waiting': 'Čaka na izid',

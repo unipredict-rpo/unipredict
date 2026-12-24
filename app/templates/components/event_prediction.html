@@ -7,6 +7,12 @@
   <div class="bar" aria-hidden="true"><div style="width: {{ yes_percent }}%"></div></div>
 
   <h3>{{ "Tvoja napoved" if details.state == "open" else "Stanje dogodka" }}</h3>
+  {% if not guest and prediction %}
+    <div class="preview-pick">
+      <div>Tvoja izbira<strong>{{ prediction.answer }}</strong></div>
+      <div>Vložek<strong>{{ prediction.stake }} TUM</strong></div>
+    </div>
+  {% endif %}
   {% if details.state == "cancelled" %}
     <p>Dogodek je razveljavljen. Oddaja napovedi ni mogoča.</p>
   {% elif details.state == "resolved" %}
@@ -14,6 +20,8 @@
     {% if details.source %}<p>{{ details.source }}</p>{% endif %}
   {% elif details.state == "waiting" %}
     <p>Rok za napoved je potekel. Čaka na izid.</p>
+  {% elif not guest and prediction %}
+    <p class="joined-confirmation"><i data-lucide="check"></i> Sodeluješ</p>
   {% elif guest %}
     <p>Za oddajo napovedi se prijavi.</p>
     <button type="button" class="btn btn-primary" data-login>Prijavi se</button>
