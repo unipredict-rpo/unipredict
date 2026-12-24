@@ -71,7 +71,7 @@
   </div>
 
   <div class="prediction-grid">
-    {% for category, question, count, yes_percent, joined in predictions %}
+    {% for category, question, count, yes_percent, joined, criterion in predictions %}
       <article class="prediction-tile" data-category="{{ category }}" data-count="{{ count }}">
         <img src="{{ url_for('static', filename='images/izpit.webp') }}" alt="">
         <div>

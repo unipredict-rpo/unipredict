@@ -41,7 +41,7 @@ def create_app(database_url=None):
             abort(404)
         event = FEATURED_EVENT if event_id == 0 else DEMO_EVENTS[event_id - 1]
         return render_template(
-            "event_detail.html", event=event, featured=event_id == 0,
+            "event_detail.html", event=event,
             details=demo_event_details(event_id),
         )
 

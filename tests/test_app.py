@@ -93,3 +93,15 @@ def test_kategorije_dogodkov(client):
     assert {event[0] for event in [FEATURED_EVENT, *DEMO_EVENTS]} == set(KATEGORIJE)
     for category in KATEGORIJE:
         assert f'data-label="{category}"' in stran
+
+
+def test_podatki_vseh_dogodkov(client):
+    from app.demo_events import DEMO_EVENTS, FEATURED_EVENT, demo_event_details
+
+    for event_id, event in enumerate([FEATURED_EVENT, *DEMO_EVENTS]):
+        stran = client.get(f"/dogodki/{event_id}").get_data(as_text=True)
+        details = demo_event_details(event_id)
+        assert event[-1] in stran
+        assert details["local_deadline"] <= details["local_start"]
+        assert f'data-deadline datetime="{details["deadline"]}"' in stran
+        assert f'datetime="{details["starts_at"]}"' in stran

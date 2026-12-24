@@ -1,5 +1,5 @@
 // rok je zapisan s casovnim pasom, zato ga primerjamo v milisekundah
-const eventDeadline = Date.parse(document.querySelector(".event-facts time").dateTime);
+const eventDeadline = Date.parse(document.querySelector("[data-deadline]").dateTime);
 let deadlineTimer;
 
 function checkDeadline() {
