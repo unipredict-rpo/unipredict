@@ -1,0 +1,22 @@
+name: Testi
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  testi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prenesi kodo
+        uses: actions/checkout@v7
+
+      - name: Zgradi Docker sliko
+        run: docker build -t unipredict .
+
+      - name: Poženi teste
+        run: docker run --rm unipredict python -m pytest
