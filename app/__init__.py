@@ -31,7 +31,7 @@ def create_app(database_url=None):
     @app.get("/")
     def index():
         return render_template(
-            "index.html", predictions=DEMO_EVENTS,
+            "index.html", predictions=DEMO_EVENTS, featured=demo_event_details(0),
             event_details=[demo_event_details(i) for i in range(1, len(DEMO_EVENTS) + 1)],
         )
 

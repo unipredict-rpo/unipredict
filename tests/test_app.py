@@ -73,16 +73,36 @@ def test_oddana_napoved_je_vidna_samo_v_predogledu(client):
     assert "Tvoja izbira" not in client.get("/dogodki/1").get_data(as_text=True)
 
 
-def test_iztek_roka_na_meji(monkeypatch, client):
-    from datetime import datetime, timezone
-    from app.demo_events import DEMO_DETAILS, demo_event_details
+def test_iztek_roka_na_meji(client):
+    from datetime import datetime, timedelta
+    from app.demo_events import event_state
 
-    rok = "2027-02-26T17:00:00+00:00"
-    monkeypatch.setitem(DEMO_DETAILS, 5, (rok, "open", None, None))
-    assert demo_event_details(5, datetime(2027, 2, 26, 16, 59, 59, tzinfo=timezone.utc))["state"] == "open"
-    assert demo_event_details(5, datetime.fromisoformat(rok))["state"] == "waiting"
+    rok = datetime.fromisoformat("2027-02-26T17:00:00+00:00")
+    assert event_state(rok, "open", None, rok - timedelta(seconds=1)) == "open"
+    assert event_state(rok, "open", None, rok) == "waiting"
     assert b"event-deadline.js" in client.get("/dogodki/5").data
     assert b"event-deadline.js" not in client.get("/dogodki/4").data
+
+
+def test_ponedeljek_po_lokalnem_casu():
+    from datetime import datetime, timedelta
+    from app.demo_events import event_state
+
+    for utc in ["2026-12-27T23:00:00+00:00", "2027-03-28T22:00:00+00:00"]:
+        monday = datetime.fromisoformat(utc)
+        before = monday - timedelta(seconds=1)
+        assert event_state(monday, "open", None, before) == "upcoming"
+        assert event_state(monday + timedelta(hours=1), "open", None, monday) == "open"
+        assert event_state(before, "open", None, before - timedelta(seconds=1)) == "open"
+
+
+def test_prihodnji_teden_brez_oddaje(client):
+    client.application.debug = True
+    for path in ["/dogodki/11", "/dogodki/11?predogled=dogodek"]:
+        stran = client.get(path).get_data(as_text=True)
+        assert "Prihodnji teden" in stran
+        assert 'id="event-prediction-form"' not in stran
+        assert "Za oddajo napovedi se prijavi." not in stran
 
 
 def test_kategorije_dogodkov(client):

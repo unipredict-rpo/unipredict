@@ -13,7 +13,7 @@
 <section class="featured" aria-labelledby="question">
   <div class="event-photo">
     <h2>Zimsko izpitno obdobje</h2>
-    <p>Januar 2027</p>
+    <p>{{ featured.local_start.strftime('%d. %m. %Y') }}</p>
   </div>
 
   <div class="event-info">
@@ -25,7 +25,7 @@
     <p>Napovej uspešnost študentov vseh fakultet.</p>
     <div class="event-meta">
       <span><i data-lucide="users"></i> 412 udeležencev</span>
-      <time datetime="2027-02-19"><i data-lucide="calendar"></i> 19. feb. 2027</time>
+      <time datetime="{{ featured.deadline }}"><i data-lucide="calendar"></i> {{ featured.local_deadline.strftime('%d. %m. %Y') }}</time>
     </div>
 
     <div class="event-actions">
@@ -72,12 +72,15 @@
 
   <div class="prediction-grid">
     {% for category, question, count, yes_percent, joined, criterion in predictions %}
+      {% set detail = event_details[loop.index0] %}
       <article class="prediction-tile" data-category="{{ category }}" data-count="{{ count }}">
         <img src="{{ url_for('static', filename='images/izpit.webp') }}" alt="">
         <div>
           <div class="tile-heading">
             <strong class="tile-category">{{ category }}</strong>
-            {% if joined and not guest %}
+            {% if detail.state == "upcoming" %}
+              <strong class="tile-joined">Prihodnji teden</strong>
+            {% elif joined and not guest %}
               <strong class="tile-joined"><i data-lucide="check"></i> Sodeluješ</strong>
             {% endif %}
           </div>
@@ -95,7 +98,6 @@
 
           <div class="event-meta">
             <span><i data-lucide="users"></i> {{ count }} udeležencev</span>
-            {% set detail = event_details[loop.index0] %}
             <time datetime="{{ detail.deadline }}"><i data-lucide="calendar"></i> {{ detail.local_deadline.strftime('%d. %m. %Y') }}</time>
           </div>
         </div>

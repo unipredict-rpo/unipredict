@@ -22,6 +22,8 @@
   {% elif details.state == "resolved" %}
     <p>Izid: <strong>{{ details.result }}</strong></p>
     {% if details.source %}<p>{{ details.source }}</p>{% endif %}
+  {% elif details.state == "upcoming" %}
+    <p>Napoved lahko oddaš v tednu, v katerem poteče rok. Preveri znova v ponedeljek.</p>
   {% elif details.state == "waiting" %}
     <p>Rok za napoved je potekel. Čaka na izid.</p>
   {% elif not guest and prediction %}

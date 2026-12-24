@@ -52,42 +52,52 @@ DEMO_EVENTS = [
      "DA, če študentski svet do začetka dogodka objavi vabilo na izmenjavo učbenikov. Sicer NE."),
 ]
 
-# primeri vseh prikazov do povezave z api-jem
-DEMO_DETAILS = {
-    0: ("2027-02-19T17:00:00+00:00", STANJE_ODPRT, None, None),
-    2: ("2026-12-22T17:00:00+00:00", STANJE_ODPRT, None, None),
-    3: ("2026-12-20T17:00:00+00:00", STANJE_ZAKLJUCEN, DA, "Testni vir: obvestilo knjižnice"),
-    4: ("2026-12-21T17:00:00+00:00", STANJE_RAZVELJAVLJEN, None, None),
-}
-
 LOCAL_TIME = ZoneInfo("Europe/Ljubljana")
 
 
+def event_state(deadline, status, result, now):
+    """Teden napovedi določa rok v lokalnem času."""
+    if status == STANJE_RAZVELJAVLJEN:
+        return "cancelled"
+    if result:
+        return "resolved"
+    if status == STANJE_ZAKLJUCEN or now >= deadline:
+        return "waiting"
+    if deadline.astimezone(LOCAL_TIME).isocalendar()[:2] != now.astimezone(LOCAL_TIME).isocalendar()[:2]:
+        return "upcoming"
+    return "open"
+
+
 def demo_event_details(event_id, now=None):
-    """Pripravi rok, stanje in izid za prikaz na strani."""
-    deadline, status, result, source = DEMO_DETAILS.get(
-        event_id, ("2027-02-26T17:00:00+00:00", STANJE_ODPRT, None, None)
-    )
-    deadline = datetime.fromisoformat(deadline)
+    """Pripravi testne termine glede na ponedeljek tekočega tedna."""
     if now is None:
         now = datetime.now(timezone.utc)
-
-    if status == STANJE_RAZVELJAVLJEN:
-        state = "cancelled"
-    elif result:
-        state = "resolved"
-    elif status == STANJE_ZAKLJUCEN or now >= deadline:
-        state = "waiting"
-    else:
-        state = "open"
-
+    local = now.astimezone(LOCAL_TIME)
+    monday = local.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=local.weekday())
+    sunday = monday + timedelta(days=6)
+    # dan glede na ponedeljek, ura roka, stanje, izid in vir
+    examples = {
+        2: (-1, 19, STANJE_ODPRT, None, None),
+        3: (-3, 12, STANJE_ZAKLJUCEN, DA, "Testni vir: obvestilo knjižnice"),
+        4: (-2, 9, STANJE_RAZVELJAVLJEN, None, None),
+        11: (8, 15, STANJE_ODPRT, None, None),
+        19: (9, 11, STANJE_ODPRT, None, None),
+    }
+    day, hour, status, result, source = examples.get(
+        event_id, (4 + event_id % 3, 12 + event_id % 9, STANJE_ODPRT, None, None)
+    )
+    local_deadline = monday + timedelta(days=day, hours=hour)
+    # odprta primera za preizkus obrazca in ze oddane napovedi
+    if event_id in (1, 5):
+        local_deadline = sunday.replace(hour=23, minute=59, second=59, microsecond=999999)
+    deadline = local_deadline.astimezone(timezone.utc)
     starts_at = deadline + timedelta(minutes=30)
     return {
-        "starts_at": starts_at.isoformat(),
+        "starts_at": starts_at.isoformat().replace("+00:00", "Z"),
         "local_start": starts_at.astimezone(LOCAL_TIME),
-        "deadline": deadline.isoformat(),
-        "local_deadline": deadline.astimezone(LOCAL_TIME),
-        "state": state,
+        "deadline": deadline.isoformat().replace("+00:00", "Z"),
+        "local_deadline": local_deadline,
+        "state": event_state(deadline, status, result, now),
         "result": result,
         "source": source,
     }
