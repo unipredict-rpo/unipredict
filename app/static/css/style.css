@@ -1919,8 +1919,15 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
   color: var(--error);
 }
 
-/* kratka potrditev pod zgornjo vrstico */
-.prediction-notice:not(:empty) {
+/* obvestilo sledi vidnosti zgornje vrstice */
+.header-hidden .topbar:not(:focus-within, :has(.prediction-search.open)) ~ .layout .prediction-notice button {
+  top: .75rem;
+}
+
+.prediction-notice button {
+  transition: top 180ms ease;
+  overflow: hidden;
+  cursor: pointer;
   position: fixed;
   top: calc(var(--header-height) + .75rem);
   right: 1rem;
@@ -1933,5 +1940,18 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
   border-radius: .75rem;
   box-shadow: 0 6px 24px #10245030;
   font-weight: bold;
-  pointer-events: none;
+}
+
+.prediction-notice button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--primary);
+  transform-origin: left;
+  animation: notice-countdown var(--notice-duration) linear forwards;
+}
+
+@keyframes notice-countdown {
+  to { transform: scaleX(0); }
 }
