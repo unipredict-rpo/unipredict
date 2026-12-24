@@ -3,11 +3,19 @@
   <p class="line">DA {{ yes_percent }} % <span>NE {{ 100 - yes_percent }} %</span></p>
   <div class="bar" aria-hidden="true"><div style="width: {{ yes_percent }}%"></div></div>
 
-  {% if guest %}
+  {% if details.state == "cancelled" %}
+    <p>Dogodek je razveljavljen. Oddaja napovedi ni mogoča.</p>
+  {% elif details.state == "resolved" %}
+    <p>Izid: <strong>{{ details.result }}</strong></p>
+    {% if details.source %}<p>{{ details.source }}</p>{% endif %}
+  {% elif details.state == "waiting" %}
+    <p>Rok za napoved je potekel. Čaka na izid.</p>
+  {% elif guest %}
     <p>Za oddajo napovedi se prijavi.</p>
     <button type="button" class="btn btn-primary" data-login>Prijavi se</button>
   {% else %}
-    <form id="event-prediction-form">
+    {% set preview_balance = 1250 %}
+    <form id="event-prediction-form" data-balance="{{ preview_balance }}">
       <fieldset class="choices">
         <legend>Izberi odgovor</legend>
         {% for option in ["DA", "NE"] %}
@@ -15,13 +23,15 @@
         {% endfor %}
       </fieldset>
       <label for="event-stake">Vložek (TUM)</label>
-      <input id="event-stake" name="stake" type="number" min="50" max="500" step="50" value="50" required>
+      <input id="event-stake" name="stake" type="number" min="50" max="500" step="50" value="50" aria-describedby="stake-help" required>
+      <small id="stake-help">Od 50 do 500 TUM v korakih po 50.</small>
       <p>Razpoložljive točke: 1.250 TUM (predogled)</p>
       <button type="submit" class="btn btn-primary">Predogled napovedi</button>
     </form>
     <dialog id="event-prediction-preview" aria-labelledby="prediction-preview-title">
       <h2 id="prediction-preview-title">Predogled napovedi</h2>
       <p id="prediction-preview-summary"></p>
+      <p id="prediction-preview-balance"></p>
       <p>Napoved ni poslana in točke niso odštete.</p>
       <form method="dialog"><button class="btn btn-primary">Zapri</button></form>
     </dialog>

@@ -1745,3 +1745,29 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* stanje dogodka ob kategoriji */
+.event-detail-labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.event-status {
+  padding: 0.3rem 0.7rem;
+  border-radius: 1rem;
+  background: var(--subtle);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: bold;
+}
+
+.event-status--open,
+.event-status--resolved {
+  color: var(--success);
+}
+
+.event-status--cancelled {
+  color: var(--error);
+}

@@ -94,7 +94,8 @@
 
           <div class="event-meta">
             <span><i data-lucide="users"></i> {{ count }} udeležencev</span>
-            <time datetime="2027-02-26"><i data-lucide="calendar"></i> 26. feb. 2027</time>
+            {% set detail = event_details[loop.index0] %}
+            <time datetime="{{ detail.deadline }}"><i data-lucide="calendar"></i> {{ detail.local_deadline.strftime('%d. %m. %Y') }}</time>
           </div>
         </div>
       </article>

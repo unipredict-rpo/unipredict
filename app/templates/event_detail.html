@@ -2,7 +2,12 @@
 {% set detail_page = true %}
 {% set preview = config.DEBUG and request.args.get('predogled') == 'dogodek' %}
 {% set category, question, count, yes_percent, joined = event %}
-{% set deadline = '2027-02-19' if featured else '2027-02-26' %}
+{% set labels = {
+  'open': 'Odprto za napovedi',
+  'waiting': 'Čaka na izid',
+  'resolved': 'Izid objavljen',
+  'cancelled': 'Razveljavljeno'
+} %}
 
 {% block title %}Podrobnosti dogodka{% endblock %}
 {% block content %}
@@ -10,10 +15,13 @@
   <a href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi">← Vse napovedi</a>
 
   <header>
-    <strong>{{ category }}</strong>
+    <div class="event-detail-labels">
+      <strong>{{ category }}</strong>
+      <span class="event-status event-status--{{ details.state }}">{{ labels[details.state] }}</span>
+    </div>
     <h1 id="event-title">{{ question }}</h1>
     <p>{{ count }} udeležencev · Rok za napoved:
-      <time datetime="{{ deadline }}">{{ '19.' if featured else '26.' }} feb. 2027</time>
+      <time datetime="{{ details.deadline }}">{{ details.local_deadline.strftime('%d. %m. %Y ob %H:%M') }}</time>
     </p>
   </header>
 

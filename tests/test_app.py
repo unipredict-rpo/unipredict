@@ -45,3 +45,19 @@ def test_predogled_napovedi_samo_v_razvojnem_nacinu(client):
     stran = client.get(pot).get_data(as_text=True)
     assert 'id="event-prediction-form"' in stran
     assert 'min="50" max="500" step="50"' in stran
+
+
+@pytest.mark.parametrize(("event_id", "status", "message"), [
+    (2, "waiting", "Rok za napoved je potekel."),
+    (3, "resolved", "Testni vir: obvestilo knjižnice"),
+    (4, "cancelled", "Dogodek je razveljavljen."),
+])
+def test_zaprti_dogodki_ne_prikazejo_obrazca(client, event_id, status, message):
+    client.application.debug = True
+    response = client.get(f"/dogodki/{event_id}?predogled=dogodek")
+    assert response.status_code == 200
+    stran = response.get_data(as_text=True)
+    assert f"event-status--{status}" in stran
+    assert message in stran
+    assert 'id="event-prediction-form"' not in stran
+    assert "data-login>Prijavi se" not in stran
