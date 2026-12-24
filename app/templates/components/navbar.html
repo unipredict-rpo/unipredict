@@ -7,10 +7,10 @@
 
 <header class="topbar">
   <button class="mobile" data-menu aria-label="Odpri meni" aria-expanded="false"><i data-lucide="panel-left"></i></button>
-  <a href="{{ '?predogled=domov' if preview else '/' }}"><img class="brand" src="/static/images/logo.png" alt="UniPredict"></a>
+  <a href="{{ url_for('index', predogled='domov' if preview else none) }}"><img class="brand" src="/static/images/logo.png" alt="UniPredict"></a>
   <div class="account">
-    {% if profile_page %}
-      <a class="prediction-search" href="?predogled=domov#iskanje" aria-label="Išči napovedi">
+    {% if profile_page or detail_page %}
+      <a class="prediction-search" href="{{ url_for('index', predogled='domov' if preview else none) }}#iskanje" aria-label="Išči napovedi">
         <i data-lucide="search"></i>
       </a>
     {% else %}
@@ -75,8 +75,8 @@
   </div>
 
   <div class="account-options">
-    <a href="?predogled=profil"><i data-lucide="user"></i> Moj profil</a>
-    <a href="?predogled=profil&amp;tab=nastavitve"><i data-lucide="settings"></i> Nastavitve</a>
+    <a href="/?predogled=profil"><i data-lucide="user"></i> Moj profil</a>
+    <a href="/?predogled=profil&amp;tab=nastavitve"><i data-lucide="settings"></i> Nastavitve</a>
     {% for label, icon in [
 
       ("Moje napovedi", "chart-no-axes-column")

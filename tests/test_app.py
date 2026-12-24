@@ -26,3 +26,22 @@ def test_health(client):
 def test_health_brez_baze():
     client = create_app("sqlite:////ni/take/mape/baza.db").test_client()
     assert client.get("/api/health").status_code == 503
+
+
+def test_podrobnosti_dogodka_so_javne(client):
+    stran = client.get("/dogodki/1").get_data(as_text=True)
+    assert "Ali bo FERI zmagal na košarkarskem turnirju?" in stran
+    assert "Za oddajo napovedi se prijavi." in stran
+    assert "data-auto-open" not in stran
+    assert 'id="event-prediction-form"' not in stran
+    assert client.get("/dogodki/999").status_code == 404
+
+
+def test_predogled_napovedi_samo_v_razvojnem_nacinu(client):
+    pot = "/dogodki/1?predogled=dogodek"
+    assert b'id="event-prediction-form"' not in client.get(pot).data
+
+    client.application.debug = True
+    stran = client.get(pot).get_data(as_text=True)
+    assert 'id="event-prediction-form"' in stran
+    assert 'min="50" max="500" step="50"' in stran

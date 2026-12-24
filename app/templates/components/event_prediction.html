@@ -1,0 +1,30 @@
+<section class="card event-prediction" aria-labelledby="prediction-title">
+  <h2 id="prediction-title">Tvoja napoved</h2>
+  <p class="line">DA {{ yes_percent }} % <span>NE {{ 100 - yes_percent }} %</span></p>
+  <div class="bar" aria-hidden="true"><div style="width: {{ yes_percent }}%"></div></div>
+
+  {% if guest %}
+    <p>Za oddajo napovedi se prijavi.</p>
+    <button type="button" class="btn btn-primary" data-login>Prijavi se</button>
+  {% else %}
+    <form id="event-prediction-form">
+      <fieldset class="choices">
+        <legend>Izberi odgovor</legend>
+        {% for option in ["DA", "NE"] %}
+          <label><input type="radio" name="answer" value="{{ option }}" required> {{ option }}</label>
+        {% endfor %}
+      </fieldset>
+      <label for="event-stake">Vložek (TUM)</label>
+      <input id="event-stake" name="stake" type="number" min="50" max="500" step="50" value="50" required>
+      <p>Razpoložljive točke: 1.250 TUM (predogled)</p>
+      <button type="submit" class="btn btn-primary">Predogled napovedi</button>
+    </form>
+    <dialog id="event-prediction-preview" aria-labelledby="prediction-preview-title">
+      <h2 id="prediction-preview-title">Predogled napovedi</h2>
+      <p id="prediction-preview-summary"></p>
+      <p>Napoved ni poslana in točke niso odštete.</p>
+      <form method="dialog"><button class="btn btn-primary">Zapri</button></form>
+    </dialog>
+    <script src="{{ url_for('static', filename='js/event-detail.js') }}" defer></script>
+  {% endif %}
+</section>

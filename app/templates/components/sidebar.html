@@ -2,11 +2,11 @@
 <nav class="sidebar" aria-label="Glavna navigacija">
   <button data-menu aria-label="Meni" aria-expanded="false"><i data-lucide="panel-left"></i><span>Meni</span></button>
   <div class="mobile">{{ "Gost" if guest else "Študent · 1.250 TUM" }}</div>
-  <a href="{{ '?predogled=domov' if profile_page else '#domov' }}" aria-label="Domov"
-     {% if not profile_page %}aria-current="page"{% endif %}><i data-lucide="house"></i><span>Domov</span></a>
+  <a href="{{ url_for('index', predogled='domov' if preview else none) if profile_page or detail_page else '#domov' }}" aria-label="Domov"
+     {% if not profile_page and not detail_page %}aria-current="page"{% endif %}><i data-lucide="house"></i><span>Domov</span></a>
   {% for name, icon in [("Moje napovedi","chart-no-axes-column"),("Lestvica","trophy"),("Moj profil","user")] %}
     {% if preview and name == "Moj profil" %}
-      <a href="?predogled=profil" aria-label="Moj profil" {% if profile_page %}aria-current="page"{% endif %}>
+      <a href="/?predogled=profil" aria-label="Moj profil" {% if profile_page %}aria-current="page"{% endif %}>
         <i data-lucide="user"></i><span>Moj profil</span>
       </a>
     {% else %}

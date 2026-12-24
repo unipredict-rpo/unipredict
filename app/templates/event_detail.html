@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% set detail_page = true %}
+{% set preview = config.DEBUG and request.args.get('predogled') == 'dogodek' %}
+{% set category, question, count, yes_percent, joined = event %}
+{% set deadline = '2027-02-19' if featured else '2027-02-26' %}
+
+{% block title %}Podrobnosti dogodka{% endblock %}
+{% block content %}
+<section class="page event-detail" aria-labelledby="event-title">
+  <a href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi">← Vse napovedi</a>
+
+  <header>
+    <strong>{{ category }}</strong>
+    <h1 id="event-title">{{ question }}</h1>
+    <p>{{ count }} udeležencev · Rok za napoved:
+      <time datetime="{{ deadline }}">{{ '19.' if featured else '26.' }} feb. 2027</time>
+    </p>
+  </header>
+
+  <div class="event-detail-grid">
+    <section class="card">
+      <img src="{{ url_for('static', filename='images/izpit.webp') }}" alt="">
+      <h2>Kriterij za izid</h2>
+      {% if featured %}
+        <p>DA, če uradni podatki Univerze v Mariboru pokažejo, da je več kot 70 % študentov uspešno opravilo zimsko izpitno obdobje. Sicer je izid NE.</p>
+      {% else %}
+        <p>Kriterij in uradni vir bosta prikazana po povezavi z API-jem.</p>
+      {% endif %}
+    </section>
+    {% include "components/event_prediction.html" %}
+  </div>
+</section>
+{% endblock %}

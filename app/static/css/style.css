@@ -1467,17 +1467,17 @@ body:has(#account:popover-open) .profile .lucide-chevron-down {
   }
 }
 
-/* celotna kartica odpre prijavo tudi po menjavi strani */
+/* celotna kartica vodi na podrobnosti dogodka */
 .prediction-tile {
   position: relative;
 }
 
-.tile-login {
-  text-align: left;
-  font: inherit;
+.tile-link {
+  color: inherit;
+  text-decoration: none;
 }
 
-.tile-login::after {
+.tile-link::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1708,4 +1708,40 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
   margin: 0 0.5rem 0.9rem;
   color: var(--secondary);
   font-size: 0.95rem;
+}
+
+/* podrobnosti dogodka in obrazec za napoved */
+.event-detail header {
+  margin-top: 1.2rem;
+}
+
+.event-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.event-detail-grid img {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.event-prediction form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.event-prediction .bar {
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 760px) {
+  .event-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
