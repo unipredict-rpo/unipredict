@@ -34,6 +34,7 @@ function connectPrediction(balance, submit) {
 // prikazemo izbiro in vlozek
 predictionForm.addEventListener("submit", event => {
   event.preventDefault();
+  if (!checkDeadline() || predictionForm.hidden) return;
   const { answer, stake } = predictionForm.elements;
   const balance = Number(predictionForm.dataset.balance);
   const amount = stake.valueAsNumber;
@@ -97,7 +98,7 @@ function cancelHold() {
 }
 
 function startHold() {
-  if (confirmButton.disabled || holdTimer !== null || !predictionPreview.open) return;
+  if (confirmButton.disabled || holdTimer !== null || !predictionPreview.open || !checkDeadline()) return;
   confirmButton.classList.add("holding");
   holdTimer = setTimeout(confirmPrediction, holdDuration);
 }
@@ -145,7 +146,7 @@ predictionPreview.addEventListener("cancel", event => {
 
 async function confirmPrediction() {
   cancelHold();
-  if (!predictionPreview.open || confirmButton.disabled) return;
+  if (!predictionPreview.open || confirmButton.disabled || !checkDeadline()) return;
   const { answer, stake } = predictionForm.elements;
   const question = document.querySelector("#event-title").textContent;
   const payload = { answer: answer.value, stake: stake.valueAsNumber };
@@ -180,6 +181,7 @@ async function confirmPrediction() {
     } finally {
       confirmButton.disabled = cancelButton.disabled = false;
       confirmButton.textContent = label;
+      if (!predictionError.hidden) checkDeadline();
     }
   }
 

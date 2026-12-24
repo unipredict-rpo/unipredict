@@ -32,3 +32,7 @@ Ob zavrnitvi mora okno ostati odprto brez spremembe točk ali obvestila o uspehu
 Na strani `/dogodki/1?predogled=dogodek` je napoved že oddana. Ob ponovnem
 odpiranju dogodka naj zadnji element podatkov dogodka vsebuje uporabnikovo
 napoved z vrednostma `answer` in `stake` oziroma `None`, če še ni sodeloval.
+
+Na odprti strani ob izteku roka izgine obrazec za oddajo ali poziv k prijavi.
+Če je predogled odprt, se zapre tudi med držanjem gumba. Že poslano zahtevo
+dokonča strežnik, ki mora rok vedno preveriti tudi sam.

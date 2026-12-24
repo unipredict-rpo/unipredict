@@ -7,6 +7,10 @@
   <div class="bar" aria-hidden="true"><div style="width: {{ yes_percent }}%"></div></div>
 
   <h3>{{ "Tvoja napoved" if details.state == "open" else "Stanje dogodka" }}</h3>
+  {% if details.state == "open" %}
+    <p id="deadline-message" role="status" hidden>Rok za napoved je potekel. Čaka na izid.</p>
+    <script src="{{ url_for('static', filename='js/event-deadline.js') }}" defer></script>
+  {% endif %}
   {% if not guest and prediction %}
     <div class="preview-pick">
       <div>Tvoja izbira<strong>{{ prediction.answer }}</strong></div>
@@ -23,11 +27,11 @@
   {% elif not guest and prediction %}
     <p class="joined-confirmation"><i data-lucide="check"></i> Sodeluješ</p>
   {% elif guest %}
-    <p>Za oddajo napovedi se prijavi.</p>
-    <button type="button" class="btn btn-primary" data-login>Prijavi se</button>
+    <p data-until-deadline>Za oddajo napovedi se prijavi.</p>
+    <button type="button" class="btn btn-primary" data-until-deadline data-login>Prijavi se</button>
   {% else %}
     {% set preview_balance = 1250 %}
-    <form id="event-prediction-form" data-balance="{{ preview_balance }}" data-event-id="{{ request.view_args.event_id }}">
+    <form id="event-prediction-form" data-until-deadline data-balance="{{ preview_balance }}" data-event-id="{{ request.view_args.event_id }}">
       <fieldset class="choices">
         <legend>Izberi odgovor</legend>
         {% for option in ["DA", "NE"] %}
