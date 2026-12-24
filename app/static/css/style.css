@@ -1966,6 +1966,7 @@ body:has(#auth[open]) :is(.topbar, .sidebar, main) {
   font-weight: bold;
   cursor: pointer;
   touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }

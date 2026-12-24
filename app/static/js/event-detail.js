@@ -56,6 +56,14 @@ function startHold() {
   holdTimer = setTimeout(confirmPrediction, holdDuration);
 }
 
+// dolg dotik na gumbu naj ne odpre menija brskalnika
+confirmButton.addEventListener("touchstart", event => {
+  if (event.cancelable && event.touches.length === 1) event.preventDefault();
+}, { passive: false });
+confirmButton.addEventListener("contextmenu", event => {
+  if (event.pointerType === "touch" || holdTimer !== null) event.preventDefault();
+});
+
 // predcasna sprostitev ali premik iz gumba prekine potrditev
 confirmButton.addEventListener("pointerdown", event => {
   if (event.isPrimary && event.button === 0) startHold();
