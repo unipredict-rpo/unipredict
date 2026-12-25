@@ -2,13 +2,14 @@
 
 import os
 
-from flask import Flask, render_template
+from flask import Flask, abort, render_template
 
 from app import models  # noqa: F401  (Alembic mora videti vse tabele)
 from app.api import api
 from app.database import db, migrate
 from app.database.zacetni_podatki import seed_ukaz
 from app.services.auth import init_auth
+from app.demo_events import DEMO_EVENTS, FEATURED_EVENT, demo_event_details
 
 
 def create_app(database_url=None):
@@ -29,6 +30,19 @@ def create_app(database_url=None):
 
     @app.get("/")
     def index():
-        return render_template("index.html")
+        return render_template(
+            "index.html", predictions=DEMO_EVENTS, featured=demo_event_details(0),
+            event_details=[demo_event_details(i) for i in range(1, len(DEMO_EVENTS) + 1)],
+        )
+
+    @app.get("/dogodki/<int:event_id>")
+    def event_detail(event_id):
+        if event_id > len(DEMO_EVENTS):
+            abort(404)
+        event = FEATURED_EVENT if event_id == 0 else DEMO_EVENTS[event_id - 1]
+        return render_template(
+            "event_detail.html", event=event,
+            details=demo_event_details(event_id),
+        )
 
     return app

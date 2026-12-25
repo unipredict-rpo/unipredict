@@ -13,25 +13,23 @@
 <section class="featured" aria-labelledby="question">
   <div class="event-photo">
     <h2>Zimsko izpitno obdobje</h2>
-    <p>Januar 2027</p>
+    <p>{{ featured.local_start.strftime('%d. %m. %Y') }}</p>
   </div>
 
   <div class="event-info">
     <div class="category">
-      <strong><i data-lucide="graduation-cap"></i> Izpiti</strong>
+      <strong><i data-lucide="graduation-cap"></i> Fakulteta</strong>
       <span><i data-lucide="landmark"></i> Univerza v Mariboru</span>
     </div>
     <h1 id="question">Ali bo <strong>več kot 70 %</strong> študentov uspešno opravilo zimsko izpitno obdobje?</h1>
     <p>Napovej uspešnost študentov vseh fakultet.</p>
     <div class="event-meta">
       <span><i data-lucide="users"></i> 412 udeležencev</span>
-      <time datetime="2027-02-19"><i data-lucide="calendar"></i> 19. feb. 2027</time>
+      <time datetime="{{ featured.deadline }}"><i data-lucide="calendar"></i> {{ featured.local_deadline.strftime('%d. %m. %Y') }}</time>
     </div>
 
     <div class="event-actions">
-      <button type="button" class="btn btn-primary" {% if guest %}data-login{% else %}disabled{% endif %}>
-        Poglej napoved
-      </button>
+      <a class="btn btn-primary" href="{{ url_for('event_detail', event_id=0, predogled='dogodek' if preview else none) }}">Poglej napoved</a>
       {% if not guest %}<strong><i data-lucide="check"></i> Sodeluješ</strong>{% endif %}
     </div>
   </div>
@@ -51,10 +49,11 @@
     <div class="prediction-filters" role="group" aria-label="Kategorije">
       {% for name, icon in [
         ("Vse", "graduation-cap"),
-        ("Izpiti", "notebook"),
+        ("Fakulteta", "landmark"),
+        ("Študentsko življenje", "book-open"),
         ("Šport", "volleyball"),
-        ("Študentsko življenje", "landmark"),
-        ("Dogodki", "calendar")
+        ("Vreme", "cloud-sun"),
+        ("Kultura", "theater")
       ] %}
         <button type="button" data-category="{{ name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
           <i data-lucide="{{ icon }}"></i>
@@ -71,47 +70,22 @@
     </select>
   </div>
 
-  {# testni dogodki od najnovejsega do najstarejsega #}
-  {% set predictions = [
-    ("Šport", "Ali bo FERI zmagal na košarkarskem turnirju?", 128, 64, true),
-    ("Dogodki", "Ali bo študentski koncert razprodan?", 156, 78, false),
-    ("Študentsko življenje", "Ali bo knjižnica podaljšala odpiralni čas?", 92, 43, false),
-    ("Dogodki", "Ali bo na študentskem sejmu več kot 1.000 obiskovalcev?", 204, 57, true),
-    ("Izpiti", "Ali bo pri linearni algebri razpisan dodatni rok?", 178, 55, false),
-    ("Šport", "Ali bo ekipa UM osvojila pokal v odbojki?", 115, 62, true),
-    ("Študentsko življenje", "Ali bodo v menzi ponudili nov veganski meni?", 83, 72, false),
-    ("Izpiti", "Ali bo prvi rok iz programiranja opravila več kot polovica študentov?", 212, 61, false),
-    ("Dogodki", "Ali bo na hekatonu sodelovalo vsaj 20 ekip?", 147, 68, true),
-    ("Šport", "Ali bo na študentskem teku več kot 300 tekačev?", 93, 38, false),
-    ("Izpiti", "Ali bodo rezultati iz računalniških arhitektur objavljeni do petka?", 135, 44, false),
-    ("Študentsko življenje", "Ali bo čitalnica odprta tudi ob nedeljah?", 162, 59, true),
-    ("Dogodki", "Ali bo delavnica robotike zapolnila vsa mesta?", 74, 81, false),
-    ("Izpiti", "Ali bo povprečna ocena pri operacijskih sistemih višja od 7?", 201, 49, true),
-    ("Šport", "Ali bo finale v futsalu odločeno po kazenskih strelih?", 87, 32, false),
-    ("Študentsko življenje", "Ali bodo ob fakulteti postavili nova stojala za kolesa?", 102, 67, false),
-    ("Dogodki", "Ali bo na kariernem sejmu več kot 40 podjetij?", 235, 76, true),
-    ("Šport", "Ali bo na šahovskem turnirju zmagal študent FERI?", 69, 41, false),
-    ("Izpiti", "Ali bo na zadnjem izpitnem roku več kot 50 prijavljenih?", 119, 53, false),
-    ("Študentsko življenje", "Ali bo študentski svet organiziral izmenjavo učbenikov?", 151, 84, true)
-  ] %}
-
   <div class="prediction-grid">
-    {% for category, question, count, yes_percent, joined in predictions %}
+    {% for category, question, count, yes_percent, joined, criterion in predictions %}
+      {% set detail = event_details[loop.index0] %}
       <article class="prediction-tile" data-category="{{ category }}" data-count="{{ count }}">
         <img src="{{ url_for('static', filename='images/izpit.webp') }}" alt="">
         <div>
           <div class="tile-heading">
             <strong class="tile-category">{{ category }}</strong>
-            {% if joined and not guest %}
+            {% if detail.state == "upcoming" %}
+              <strong class="tile-joined">Prihodnji teden</strong>
+            {% elif joined and not guest %}
               <strong class="tile-joined"><i data-lucide="check"></i> Sodeluješ</strong>
             {% endif %}
           </div>
           <h3>
-            {% if guest %}
-              <button class="tile-login" data-login>{{ question }}</button>
-            {% else %}
-              {{ question }}
-            {% endif %}
+            <a class="tile-link" href="{{ url_for('event_detail', event_id=loop.index, predogled='dogodek' if preview else none) }}">{{ question }}</a>
           </h3>
 
           <div class="tile-results">
@@ -124,7 +98,7 @@
 
           <div class="event-meta">
             <span><i data-lucide="users"></i> {{ count }} udeležencev</span>
-            <time datetime="2027-02-26"><i data-lucide="calendar"></i> 26. feb. 2027</time>
+            <time datetime="{{ detail.deadline }}"><i data-lucide="calendar"></i> {{ detail.local_deadline.strftime('%d. %m. %Y') }}</time>
           </div>
         </div>
       </article>
