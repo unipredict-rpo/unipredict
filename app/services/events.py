@@ -98,9 +98,12 @@ def update_event(event_id, data):
     rok = polja.get("deadline", v_utc(dogodek.deadline))
     nov_rok = rok != v_utc(dogodek.deadline)
     novo_vprasanje = polja.get("question", dogodek.question) != dogodek.question
-    if (nov_rok or novo_vprasanje) and _ima_napovedi(event_id):
-        raise EventError("Po prvi napovedi vprašanja in roka ni mogoče spremeniti.", 409)
-    _preveri_roke(rok, polja.get("starts_at", v_utc(dogodek.starts_at)), nov_rok)
+    zacetek = polja.get("starts_at", v_utc(dogodek.starts_at))
+    nov_zacetek = zacetek != v_utc(dogodek.starts_at)
+    if (nov_rok or novo_vprasanje or nov_zacetek) and _ima_napovedi(event_id):
+        raise EventError(
+            "Po prvi napovedi vprašanja, roka in začetka ni mogoče spremeniti.", 409)
+    _preveri_roke(rok, zacetek, nov_rok)
 
     for ime, vrednost in polja.items():
         setattr(dogodek, ime, vrednost)

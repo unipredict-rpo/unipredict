@@ -51,5 +51,6 @@ def test_po_prvi_napovedi():
     db.session.commit()
     napaka(409, update_event, dogodek_id, {"question": "Drugo?"})
     napaka(409, update_event, dogodek_id, {"deadline": "2099-01-01T11:00:00Z"})
+    napaka(409, update_event, dogodek_id, {"starts_at": "2099-01-01T14:00:00Z"})
     napaka(409, delete_event, dogodek_id)
     assert update_event(dogodek_id, {"criterion": "Uradni ARSO"}).criterion == "Uradni ARSO"
