@@ -5,14 +5,12 @@ from zoneinfo import ZoneInfo
 
 from flask import current_app
 
-from app.database import db
+from app.database.poizvedbe import list_user_predictions_between
 from app.models import (
     DA,
     NE,
     STANJE_RAZVELJAVLJEN,
     STANJE_ZAKLJUCEN,
-    Event,
-    Prediction,
 )
 
 
@@ -87,23 +85,20 @@ def _napovedi_v_obdobju(
     zacetek: datetime,
     konec: datetime,
 ):
-    """Pridobi napovedi študenta za izbrano obdobje."""
-    poizvedba = (
-        db.select(
-            Prediction.answer,
-            Prediction.stake,
-            Event.status,
-            Event.result,
-        )
-        .join(Event, Prediction.event_id == Event.id)
-        .where(
-            Prediction.user_id == user_id,
-            Event.deadline >= zacetek,
-            Event.deadline < konec,
-        )
+    """Pridobi podatke napovedi za izračun točk."""
+    napovedi = list_user_predictions_between(
+        user_id, zacetek, konec
     )
 
-    return db.session.execute(poizvedba).all()
+    return [
+        (
+            napoved.answer,
+            napoved.stake,
+            napoved.event.status,
+            napoved.event.result,
+        )
+        for napoved in napovedi
+    ]
 
 
 def stanje_tock(
