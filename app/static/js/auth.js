@@ -133,4 +133,4 @@ function resetSignup() {
   signupButton.disabled = true;
 }
 
-authDialog.showModal();
+if (authDialog.hasAttribute("data-auto-open")) authDialog.showModal();

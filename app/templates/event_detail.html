@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% set detail_page = true %}
+{% set preview = config.DEBUG and request.args.get('predogled') == 'dogodek' %}
+{% set category, question, count, yes_percent, prediction, criterion = event %}
+{% set labels = {
+  'open': 'Odprto za napovedi',
+  'upcoming': 'Prihodnji teden',
+  'waiting': 'Čaka na izid',
+  'resolved': 'Izid objavljen',
+  'cancelled': 'Razveljavljeno'
+} %}
+
+{% block title %}Podrobnosti dogodka{% endblock %}
+{% block content %}
+<section class="page event-detail" aria-labelledby="event-title">
+  <a class="event-back" href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi"><i data-lucide="arrow-left"></i> Vse napovedi</a>
+
+  <header>
+    <div class="event-detail-labels">
+      <strong><i data-lucide="tag"></i> {{ category }}</strong>
+      <span class="event-status event-status--{{ details.state }}">{{ labels[details.state] }}</span>
+    </div>
+    <h1 id="event-title">{{ question }}</h1>
+    <div class="event-facts">
+      <span><i data-lucide="users"></i> {{ count }} udeležencev</span>
+      <span><i data-lucide="clock"></i> Rok za napoved:
+        <time data-deadline datetime="{{ details.deadline }}">{{ details.local_deadline.strftime('%d. %m. %Y ob %H:%M') }}</time>
+      </span>
+      <span><i data-lucide="calendar"></i> Začetek dogodka:
+        <time datetime="{{ details.starts_at }}">{{ details.local_start.strftime('%d. %m. %Y ob %H:%M') }}</time>
+      </span>
+    </div>
+  </header>
+
+  <div class="event-detail-grid">
+    <section class="card event-story">
+      <img src="{{ url_for('static', filename='images/izpit.webp') }}" alt="">
+      <div>
+        <h2><i data-lucide="clipboard-check"></i> Kriterij za izid</h2>
+        <p>{{ criterion }}</p>
+      </div>
+    </section>
+    {% include "components/event_prediction.html" %}
+  </div>
+</section>
+{% endblock %}

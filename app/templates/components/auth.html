@@ -1,4 +1,4 @@
-<dialog id="auth" aria-labelledby="auth-title">
+<dialog id="auth" {% if not detail_page %}data-auto-open{% endif %} aria-labelledby="auth-title">
   <button class="auth-close" aria-label="Zapri prijavo" autofocus>
     <i data-lucide="x"></i>
   </button>
@@ -80,6 +80,6 @@
     </section>
   {% endfor %}
   {% if config.DEBUG %}
-    <a class="d-block text-center mt-3" href="?predogled=profil">Predogled profila</a>
+    <a class="d-block text-center mt-3" href="/?predogled=profil">Predogled profila</a>
   {% endif %}
 </dialog>

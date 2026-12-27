@@ -139,6 +139,20 @@ if (predict) {
 const alertsPanel = find("#alerts");
 const alertCount = find(".alert-count");
 
+// novo obvestilo dodamo na vrh in obnovimo stevec po branju
+function addNotification(message) {
+  const item = document.createElement("li");
+  item.textContent = message;
+  const list = alertsPanel.querySelector(".alert-list");
+  list.prepend(item);
+  list.scrollTop = 0;
+
+  const bell = find(".alert-bell");
+  alertCount.textContent = alertCount.isConnected ? Number(alertCount.textContent) + 1 : 1;
+  bell.append(alertCount);
+  bell.setAttribute("aria-label", "Obvestila, neprebrano: " + alertCount.textContent);
+}
+
 if (alertCount) {
   const bell = find(".alert-bell");
   bell.setAttribute("aria-label", "Obvestila, neprebrano: " + alertCount.textContent);
