@@ -21,6 +21,13 @@ Projekt zaženeš po navodilih v [README](README.md).
    git pull
    git switch -c feature/23-prijava
    ```
+   
+   Po `git pull` posodobi še okolje. Ukaza sta varna tudi, če se paketi in tabele niso spremenili:
+
+   ```bash
+   docker compose up --build -d
+   docker compose exec web flask --app app db upgrade
+   ```
 
 3. Delaj v majhnih korakih in sproti shranjuj:
 
@@ -37,8 +44,8 @@ Projekt zaženeš po navodilih v [README](README.md).
    docker compose exec web python -m pytest
    ```
 
-5. Na GitHubu odpri pull request. V opis napiši `Closes #23`, izberi pregledovalca in nalogo premakni v **Pregled**.
-6. Ko je potrjen, ga združi avtor z **Merge pull request**. GitHub vejo izbriše sam, naloga pa gre v **Končano**. Če ga avtor ne združi v enem dnevu, ga lahko združi Domen ali Radovan in to sporoči na Discordu.
+5. Na GitHubu odpri pull request. V opis napiši `Closes #23`, izberi pregledovalca in nalogo premakni v **Pregled**. GitHub sam zažene preizkus `testi`. Če ne uspe, napako popravi v isti veji in znova naredi `git push`.
+6. Ko je potrjen in je preizkus `testi` uspešen, ga združi avtor z **Merge pull request**. GitHub vejo izbriše sam, naloga pa gre v **Končano**. Če ga avtor ne združi v enem dnevu, ga lahko združi Domen ali Radovan in to sporoči na Discordu.
 
 ## Sporočila commitov
 
