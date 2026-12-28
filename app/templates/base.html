@@ -18,7 +18,7 @@
     {% endif %}
   </head>
   <body id="domov">
-    {% set guest = not preview and not signed_in|default(false) %}
+    {% set guest = not preview and not current_user.is_authenticated %}
     {% include "components/navbar.html" %}
 
     <div class="layout">
@@ -30,6 +30,7 @@
         <small id="storage-error" role="alert" hidden>Brskalnik ni shranil nastavitev.</small>
       </main>
     </div>
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
     {% if guest %}
       {% include "components/auth.html" %}
       <script defer src="{{ url_for('static', filename='js/auth.js') }}"></script>

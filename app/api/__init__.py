@@ -4,11 +4,15 @@
 from datetime import datetime, timezone
 
 from flask import Blueprint, jsonify, request
+from flask_login import login_required
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+from flask_wtf.csrf import generate_csrf
 
 from app.database import db
-from app.models import VLOGA_STUDENT, STANJE_ODPRT, DA, NE
+from app.models import STANJE_ODPRT, DA, NE
+from app.services.auth import register_user, sign_in, sign_out, user_payload
+from app.database.poizvedbe import get_faculties
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -22,6 +26,26 @@ def health():
         return jsonify(status="error", database="unavailable"), 503
     return jsonify(status="ok", database="ok")
 
+@api.get("/auth/csrf")
+def csrf_token():
+    return jsonify(csrf_token=generate_csrf()), 200
+
+@api.post("/auth/register")
+def register():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify(error="Neveljavni JSON podatki."), 400
+
+    user = register_user(
+        data.get("email"),
+        data.get("username"),
+        data.get("password"),
+        data.get("faculty_id")
+    )
+
+    return jsonify(user_payload(user)), 200
+
 
 @api.post("/auth/login")
 def login():
@@ -33,16 +57,29 @@ def login():
     email = data.get("email")
     password = data.get("password")
 
-    if not email or not password:
-        return jsonify(error="Manjka email ali geslo."), 400
+    user = sign_in(email, password)
 
-    return jsonify(
-        id=1,
-        username="student",
-        email=email,
-        role=VLOGA_STUDENT,
-        faculty_id=1
-    ), 200
+    return jsonify(user_payload(user)), 200
+
+@api.post("/auth/logout")
+@login_required
+def logout():
+    sign_out()
+
+    return jsonify(message="Uspešna odjava."), 200
+
+@api.get("/faculties")
+def faculties():
+    seznam = get_faculties()
+
+    return jsonify([
+        {
+            "id": fakulteta.id,
+            "name": fakulteta.name,
+            "short_name": fakulteta.short_name
+        }
+        for fakulteta in seznam
+    ]), 200
 
 
 @api.get("/events")
