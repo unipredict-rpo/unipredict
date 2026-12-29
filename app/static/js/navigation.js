@@ -176,3 +176,19 @@ function nicknameError(value) {
   }
   return "";
 }
+
+const logoutButton = document.querySelector("#logout-button");
+
+if (logoutButton) {
+  logoutButton.onclick = async () => {
+    logoutButton.disabled = true;
+
+    try {
+      await authRequest("/api/auth/logout", {});
+      window.location.href = "/";
+    } catch (error) {
+      alert(error.message);
+      logoutButton.disabled = false;
+    }
+  };
+}

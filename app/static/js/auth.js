@@ -1,5 +1,30 @@
 const authDialog = document.querySelector("#auth");
 
+const login = authDialog.querySelector("#login");
+const loginButton = login.querySelector(".btn-primary");
+const loginStatus = login.querySelector("#login-status");
+
+loginButton.onclick = async () => {
+  const email = login.querySelector("#login-email").value;
+  const password = login.querySelector("#login-1").value;
+
+  loginStatus.textContent = "";
+  loginButton.disabled = true;
+
+  try {
+    await authRequest("/api/auth/login", {
+      email: email,
+      password: password
+    });
+
+    window.location.reload();
+  } catch (error) {
+    loginStatus.textContent = error.message;
+  } finally {
+    loginButton.disabled = false;
+  }
+};
+
 // prijava, registracija in ponastavitev gesla si delijo isto okno
 function showAuthMode(mode) {
   for (const section of authDialog.querySelectorAll("section")) {
@@ -53,6 +78,7 @@ authDialog.onclose = () => {
   for (const button of authDialog.querySelectorAll('.password [aria-pressed="true"]')) {
     button.click();
   }
+  loginStatus.textContent = "";
   resetSignup();
   showAuthMode("login");
 };
@@ -63,6 +89,32 @@ const signupButton = signup.querySelector(".btn-primary");
 const signupStatus = signup.querySelector("#signup-status");
 const password = signup.querySelector("#signup-1");
 const confirmation = signup.querySelector("#signup-2");
+
+let signupPending = false;
+
+async function loadFaculties() {
+  const faculty = signup.querySelector("#faculty");
+
+  try {
+    const response = await fetch("/api/faculties");
+
+    if (!response.ok) {
+      throw new Error("Pridobivanje fakultet ni uspelo.");
+    }
+
+    const faculties = await response.json();
+
+    for (const item of faculties) {
+      const option = document.createElement("option");
+      option.value = item.id;
+      option.textContent = item.short_name + " - " + item.name;
+      faculty.appendChild(option);
+    }
+
+  } catch (error) {
+    signupStatus.textContent = "Pridobivanje fakultet ni uspelo.";
+  }
+}
 
 // prazno sporocilo pomeni, da je vrednost veljavna
 function fieldError(field) {
@@ -100,7 +152,7 @@ function validateSignup() {
   if (match) message.textContent = "✓ Gesli se ujemata.";
   else if (!confirmation.dataset.checked) message.textContent = "";
 
-  signupButton.disabled = !valid;
+  signupButton.disabled = !valid || signupPending;
 }
 
 for (const field of fields) {
@@ -114,10 +166,46 @@ for (const field of fields) {
   };
 }
 
-// v predogledu podatkov ne posiljamo na streznik
-signupButton.onclick = () => {
-  signupStatus.textContent = "Vnos je veljaven. To je predogled, račun ni ustvarjen.";
-  signupStatus.scrollIntoView({ block: "nearest" });
+signupButton.onclick = async () => {
+  validateSignup();
+  if (signupButton.disabled) return;
+
+  const email = signup.querySelector("#signup-email").value;
+  const username = signup.querySelector("#nickname").value;
+  const facultyId = Number(signup.querySelector("#faculty").value);
+
+  signupStatus.textContent = "";
+  signupPending = true;
+  signupButton.disabled = true;
+
+  try {
+    await authRequest("/api/auth/register", {
+      email: email,
+      username: username,
+      password: password.value,
+      faculty_id: facultyId
+    });
+
+    login.querySelector("#login-email").value = email;
+    login.querySelector("#login-1").value = "";
+
+    for (const field of fields) {
+      field.value = "";
+    }
+
+    resetSignup();
+    showAuthMode("login");
+
+    loginStatus.textContent =
+      "Registracija je uspešna. Sedaj se lahko prijaviš.";
+
+  } catch (error) {
+    signupStatus.textContent = error.message;
+    signupStatus.scrollIntoView({ block: "nearest" });
+  } finally {
+    signupPending = false;
+    validateSignup();
+  }
 };
 
 function resetSignup() {
@@ -132,5 +220,7 @@ function resetSignup() {
   signupStatus.textContent = "";
   signupButton.disabled = true;
 }
+
+loadFaculties();
 
 if (authDialog.hasAttribute("data-auto-open")) authDialog.showModal();
