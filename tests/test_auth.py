@@ -200,3 +200,18 @@ def test_session_expiration(client, monkeypatch):
     )
 
     assert client.get("/_test/me").status_code == 401
+
+def test_student_na_lestvici(client):
+    login_student(client)
+    assert 'href="/lestvica"' in client.get("/").get_data(as_text=True)
+    stran = client.get("/lestvica").get_data(as_text=True)
+    assert "<strong>ana</strong>" in stran
+    assert "<small>TF</small>" in stran
+    assert "Tvoja uvrstitev" in stran
+
+
+def test_admin_brez_osebne_uvrstitve(client):
+    post(client, "login", {"email": "admin@unipredict.local", "password": GESLO})
+    stran = client.get("/lestvica").get_data(as_text=True)
+    assert "LukaK" in stran
+    assert "Tvoja uvrstitev" not in stran

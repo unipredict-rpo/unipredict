@@ -1,0 +1,151 @@
+.rankings h1 {
+  margin: 0 0 .25rem;
+}
+
+.rankings > p, .rank-heading span, .rank-summary small {
+  color: var(--secondary);
+}
+
+.rank-summary, .rank-person, .rank-heading, .rank-heading span {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+}
+
+.rank-summary {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  background: var(--subtle);
+  border-radius: .75rem;
+  flex-wrap: wrap;
+  font-size: 1.2rem;
+}
+
+.rank-summary > * {
+  flex: auto;
+  text-align: center;
+}
+
+.rank-summary > * + * {
+  border-left: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+}
+
+.rank-summary b, .rank-summary .rank-points {
+  font-size: 1.7rem;
+  color: var(--primary);
+}
+
+.rank-summary .rank-person {
+  justify-content: center;
+  text-align: left;
+}
+
+.rank-summary small {
+  display: block;
+  font-size: .9rem;
+}
+
+.rank-avatar, .rank-place {
+  display: inline-grid;
+  place-items: center;
+  width: 2.3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-weight: bold;
+}
+
+.rank-avatar {
+  background: var(--subtle);
+  color: var(--primary);
+  font-size: .85rem;
+}
+
+.rank-summary .rank-avatar, .rank-me .rank-avatar {
+  background: var(--button);
+  color: white;
+}
+
+.rank-summary .rank-avatar {
+  width: 3rem;
+  font-size: 1rem;
+}
+
+.rank-heading {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  margin: 1.5rem 0 1rem;
+}
+
+.rank-heading h2 {
+  margin: 0;
+  padding: .7rem 1rem;
+  font-size: 1.15rem;
+  color: var(--primary);
+  border-bottom: 3px solid currentColor;
+}
+
+.rank-table {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-table table {
+  width: 100%;
+  white-space: nowrap;
+  color: inherit;
+  border-collapse: collapse;
+}
+
+.rank-table :is(th, td) {
+  padding: .65rem 1.25rem;
+  text-align: left;
+}
+
+.rank-table thead {
+  background: var(--background);
+  color: var(--secondary);
+  font-size: .9rem;
+}
+
+.rank-table tr > :first-child {
+  text-align: center;
+  width: 10%;
+}
+
+.rank-table tr > :last-child {
+  text-align: right;
+}
+
+.rank-table tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+.rank-table tbody tr:hover {
+  background: var(--background);
+}
+
+.rank-table .rank-me, .rank-table .rank-me:hover {
+  background: var(--subtle);
+  box-shadow: inset 4px 0 var(--primary);
+}
+
+.rank-me small, .rank-points {
+  color: var(--primary);
+}
+
+.rank-profit {
+  display: inline-block;
+  min-width: 4rem;
+  text-align: right;
+  font-size: .95rem;
+  color: var(--secondary);
+}
+
+.rank-profit.positive { color: var(--success); }
+.rank-profit.negative { color: var(--error); }
+.place-1 { background: #fff0bd; color: #855000; }
+.place-2 { background: #e4e9f0; color: #46546a; }
+.place-3 { background: #ffe0c8; color: #914418; }

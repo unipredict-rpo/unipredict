@@ -2,7 +2,10 @@
 
 import os
 
-from flask import Flask, abort, render_template
+from flask import Flask, abort, redirect, render_template, request, url_for
+from flask_login import current_user
+
+from app.demo_rankings import student_rankings
 
 from app import models  # noqa: F401  (Alembic mora videti vse tabele)
 from app.api import api
@@ -45,5 +48,13 @@ def create_app(database_url=None):
             "event_detail.html", event=event,
             details=demo_event_details(event_id),
         )
+
+    @app.get("/lestvica")
+    def leaderboard():
+        preview = app.debug and request.args.get("predogled") == "lestvica"
+        if not current_user.is_authenticated and not preview:
+            return redirect(url_for("index"))
+        rows, personal = student_rankings(current_user)
+        return render_template("leaderboard.html", rows=rows, personal=personal, preview=preview)
 
     return app

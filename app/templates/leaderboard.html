@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% set leaderboard_page = true %}
+{% block title %}Lestvica{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/leaderboard.css') }}">
+{% endblock %}
+
+{% macro points(row) -%}
+  <strong class="rank-points">{{ "{:,}".format(row.points).replace(",", ".") }} TUM</strong>
+  <span class="rank-profit {{ 'positive' if row.profit > 0 else 'negative' if row.profit < 0 else '' }}">({{ "+" if row.profit > 0 }}{{ row.profit }})</span>
+{%- endmacro %}
+
+{% block content %}
+<section class="page rankings" aria-labelledby="rank-title">
+  <h1 id="rank-title">Lestvica</h1>
+  <p>Tedenska uvrstitev študentov po dobičku. V oklepaju je prikazan dobiček ali izguba.</p>
+  {% if personal %}
+    <div class="rank-summary">
+      <strong>Tvoja uvrstitev</strong>
+      <b>#{{ personal.rank }}</b>
+      <div class="rank-person">
+        <span class="rank-avatar" aria-hidden="true">{{ personal.username[:2]|upper }}</span>
+        <div><strong>{{ personal.username }}</strong><small>{{ personal.faculty_short_name }}</small></div>
+      </div>
+      <div>{{ points(personal) }}</div>
+    </div>
+  {% endif %}
+  <div class="rank-heading">
+    <h2>Študenti</h2>
+    <span><i data-lucide="calendar-days"></i> Ta teden</span>
+  </div>
+  <div class="rank-table">
+    <table aria-label="Tedenska lestvica študentov">
+      <thead><tr><th scope="col">Mesto</th><th scope="col">Študent</th><th scope="col">Fakulteta</th><th scope="col">Točke (dobiček)</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr {% if row is sameas personal %}class="rank-me"{% endif %}>
+            <td><span class="rank-place place-{{ row.rank }}">{{ row.rank }}</span></td>
+            <th scope="row">
+              <div class="rank-person">
+                <span class="rank-avatar" aria-hidden="true">{{ row.username[:2]|upper }}</span>
+                {{ row.username }}
+                {% if row is sameas personal %}<small>Ti</small>{% endif %}
+              </div>
+            </th>
+            <td>{{ row.faculty_short_name }}</td>
+            <td>{{ points(row) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4">Za ta teden še ni rezultatov.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

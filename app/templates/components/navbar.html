@@ -12,7 +12,7 @@
   <button class="mobile" data-menu aria-label="Odpri meni" aria-expanded="false"><i data-lucide="panel-left"></i></button>
   <a href="{{ url_for('index', predogled='domov' if preview else none) }}"><img class="brand" src="/static/images/logo.png" alt="UniPredict"></a>
   <div class="account">
-    {% if profile_page or detail_page %}
+    {% if profile_page or detail_page or leaderboard_page %}
       <a class="prediction-search" href="{{ url_for('index', predogled='domov' if preview else none) }}#iskanje" aria-label="Išči napovedi">
         <i data-lucide="search"></i>
       </a>

@@ -125,3 +125,17 @@ def test_podatki_vseh_dogodkov(client):
         assert details["local_deadline"] <= details["local_start"]
         assert f'data-deadline datetime="{details["deadline"]}"' in stran
         assert f'datetime="{details["starts_at"]}"' in stran
+
+
+def test_lestvica_gost_in_predogled(client):
+    assert client.get("/lestvica").status_code == 302
+    assert client.get("/lestvica?predogled=lestvica").status_code == 302
+    client.application.debug = True
+    stran = client.get("/lestvica?predogled=lestvica").get_data(as_text=True)
+    assert "Tvoja uvrstitev" in stran
+    assert stran.count('class="rank-me"') == 1
+    assert stran.count('place-5"') == 2
+    assert 'place-6"' not in stran
+    assert 'place-7"' in stran
+    assert 'aria-label="Lestvica"' in stran
+    assert 'href="/?predogled=domov#iskanje"' in stran
