@@ -230,3 +230,10 @@ def sezonske_tocke(
         ZACETNE_TEDENSKE_TOCKE * stevilo_tednov
         + skupni_rezultat_sezone(user_id, cas)
     )
+
+
+def meje_sezone(
+    cas: datetime,
+) -> tuple[datetime, datetime, int]:
+    """Vrne meje sezone in število začetih tednov."""
+    return _obdobje_sezone(cas)
