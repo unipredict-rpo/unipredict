@@ -149,3 +149,149 @@
 .place-1 { background: #fff0bd; color: #855000; }
 .place-2 { background: #e4e9f0; color: #46546a; }
 .place-3 { background: #ffe0c8; color: #914418; }
+
+.rank-identity span {
+  display: none;
+}
+
+/* na telefonu sta uvrstitev in povzetek v dveh vrsticah */
+@media (max-width: 800px) {
+  .rankings > p {
+    font-size: .875rem;
+  }
+
+  .rank-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(6.5rem, 42%);
+    gap: .65rem 0;
+    font-size: 1rem;
+    padding: .75rem;
+    margin: 1rem 0;
+  }
+
+  .rank-summary::before {
+    content: "";
+    grid-area: 2 / 1 / 3 / -1;
+    border-top: 1px solid color-mix(in srgb, var(--secondary) 25%, transparent);
+  }
+
+  .rank-summary > strong,
+  .rank-summary .rank-person {
+    text-align: left;
+    justify-content: start;
+    border: 0;
+  }
+
+  .rank-summary b {
+    font-size: 1.45rem;
+  }
+
+  .rank-summary .rank-points {
+    font-size: 1.05rem;
+  }
+
+  .rank-heading {
+    margin: .75rem 0;
+    font-size: .875rem;
+  }
+
+  .rank-heading h2 {
+    padding: .6rem;
+    font-size: 1rem;
+  }
+
+  .rank-person {
+    gap: .5rem;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .rank-avatar, .rank-summary .rank-avatar {
+    width: 2.2rem;
+    flex-shrink: 0;
+    font-size: .8rem;
+  }
+
+  .rank-table table {
+    table-layout: fixed;
+    font-size: .925rem;
+  }
+
+  .rank-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .rank-table tbody tr {
+    display: grid;
+    grid-template-columns: 2.7rem minmax(0, 1fr) 6.75rem;
+    align-items: center;
+  }
+
+  .rank-table td[colspan] {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+
+  .rank-table tr:first-child {
+    border-top: 0;
+  }
+
+  .rank-table :is(th, td) {
+    padding: .7rem .25rem;
+  }
+
+  .rank-table tr > :first-child {
+    width: 2.7rem;
+  }
+
+  .rank-place {
+    width: 1.85rem;
+  }
+
+  .rank-table th[scope="row"] {
+    white-space: normal;
+  }
+
+  .rank-table tr > :nth-child(3) {
+    display: none;
+  }
+
+  .rank-table tr > :last-child:not([colspan]) {
+    width: 6.75rem;
+    padding-right: .7rem;
+  }
+
+  .rank-identity span,
+  .rank-profit {
+    display: block;
+    font-size: .8rem;
+    font-weight: normal;
+  }
+
+  .rank-identity span {
+    color: var(--secondary);
+  }
+
+  .rank-summary .rank-profit {
+    text-align: center;
+  }
+}
+
+@media (max-width: 370px) {
+  .rankings.page {
+    padding-inline: .6rem;
+  }
+
+  .rank-table .rank-avatar {
+    width: 1.75rem;
+    font-size: .7rem;
+  }
+
+  .rank-person {
+    gap: .3rem;
+  }
+}

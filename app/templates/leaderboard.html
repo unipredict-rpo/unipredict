@@ -39,8 +39,11 @@
             <th scope="row">
               <div class="rank-person">
                 <span class="rank-avatar" aria-hidden="true">{{ row.username[:2]|upper }}</span>
-                {{ row.username }}
-                {% if row is sameas personal %}<small>Ti</small>{% endif %}
+                <div class="rank-identity">
+                  {{ row.username }}
+                  {% if row is sameas personal %}<small>Ti</small>{% endif %}
+                  <span>{{ row.faculty_short_name }}</span>
+                </div>
               </div>
             </th>
             <td>{{ row.faculty_short_name }}</td>
