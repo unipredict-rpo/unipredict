@@ -69,5 +69,13 @@ Spremembe kode so vidne takoj. Po spremembi `requirements.txt` ali `Dockerfile` 
 | `app/api` | REST API |
 | `app/services` | pravila igre, uporabniki in točke |
 | `app/models`, `app/database` | tabele in povezava z bazo |
+| `migrations` | spremembe tabel (migracije) |
 | `tests` | testi |
 | `docs` | dokumentacija |
+| `.github/workflows` | samodejni testi na GitHubu |
+
+## Več informacij
+
+- [Kako delamo](CONTRIBUTING.md): veje, commiti in pregled kode
+- [Navodila za razvijalce](https://github.com/unipredict-rpo/unipredict/wiki/Navodila-za-razvijalce): kje je kaj v kodi, testi in spremembe baze
+- [Wiki](https://github.com/unipredict-rpo/unipredict/wiki): pravila igre, načrt dela in odločitve
