@@ -1,6 +1,3 @@
-{% set username = current_user.username if current_user.is_authenticated else "drag1sa" %}
-{% set faculty = current_user.user.faculty if current_user.is_authenticated else none %}
-
 {# testna obvestila od najnovejsega do najstarejsega #}
 {% set alerts = [
   "Za pravilno napoved si prejel 100 TUM",
@@ -69,7 +66,7 @@
     <span class="avatar" data-profile-avatar aria-hidden="true"><span>{{ username[:2] | upper }}</span><img alt="" hidden></span>
     <div>
       <b data-profile-name>{{ username }}</b>
-      <small><span data-profile-nickname>@{{ username }}</span>{% if faculty %} · {{ faculty.short_name }}{% elif not current_user.is_authenticated %} · FERI{% endif %}</small>
+      {% if faculty_label %}<small>{{ faculty_label }}</small>{% endif %}
     </div>
   </div>
   <div class="account-balance">

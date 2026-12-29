@@ -5,7 +5,7 @@ import os
 from flask import Flask, abort, redirect, render_template, request, url_for
 from flask_login import current_user
 
-from app.demo_rankings import student_rankings
+from app.demo_rankings import DEMO_FACULTY, DEMO_USERNAME, student_rankings
 
 from app import models  # noqa: F401  (Alembic mora videti vse tabele)
 from app.api import api
@@ -32,10 +32,20 @@ def create_app(database_url=None):
     app.cli.add_command(seed_ukaz)
     app.register_blueprint(api)
 
+    @app.context_processor
+    def display_user():
+        if not current_user.is_authenticated:
+            return dict(username=DEMO_USERNAME, faculty_label=DEMO_FACULTY)
+        faculty = current_user.user.faculty
+        return dict(username=current_user.username, faculty_label=faculty.short_name if faculty else "")
+
     @app.get("/")
     def index():
+        personal = None
+        if request.args.get("predogled") == "profil" and (app.debug or current_user.is_authenticated):
+            _, personal = student_rankings(current_user)
         return render_template(
-            "index.html", predictions=DEMO_EVENTS, featured=demo_event_details(0),
+            "index.html", personal=personal, predictions=DEMO_EVENTS, featured=demo_event_details(0),
             event_details=[demo_event_details(i) for i in range(1, len(DEMO_EVENTS) + 1)],
         )
 

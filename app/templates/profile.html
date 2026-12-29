@@ -12,10 +12,10 @@
   <div id="profile-overview" {% if settings_page %}hidden{% endif %}>
 
   <div class="profile-summary">
-    <span class="avatar" id="profile-avatar" aria-hidden="true"><span>DS</span><img alt="" hidden></span>
+    <span class="avatar" id="profile-avatar" aria-hidden="true"><span>{{ username[:2]|upper }}</span><img alt="" hidden></span>
     <div>
-      <h2 id="profile-name">Dragiša Savić</h2>
-      <b>FERI</b>
+      <h2 id="profile-name">{{ username }}</h2>
+      <b>{{ faculty_label }}</b>
       <p id="profile-program">Računalništvo in informacijske tehnologije</p>
       <small>Član od decembra 2026</small>
     </div>
@@ -27,7 +27,7 @@
   <dl class="profile-stats">
     {% for label, value in [
       ("Stanje", "1.250 TUM"),
-      ("Mesto na lestvici", "24."),
+      ("Mesto na lestvici", (personal.rank ~ ".") if personal else "—"),
       ("Uspešnost", "67 %"),
       ("Vse napovedi", "18")
     ] %}
@@ -107,21 +107,18 @@
     <small>Predogled. Uporabi testne podatke.</small>
 
     <div class="edit-avatar">
-      <span class="avatar" aria-hidden="true"><span>DS</span><img alt="" hidden></span>
+      <span class="avatar" aria-hidden="true"><span>{{ username[:2]|upper }}</span><img alt="" hidden></span>
       <label>Profilna slika
         <input id="edit-photo" type="file" accept="image/jpeg,image/png,image/webp">
       </label>
     </div>
     <p id="photo-error" role="status"></p>
 
-    <label>Ime in priimek
-      <input name="fullName" required maxlength="80" autofocus>
-    </label>
     <label>Vzdevek
-      <input name="nickname" required minlength="3" maxlength="20">
+      <input name="nickname" autofocus required minlength="3" maxlength="20">
     </label>
     <label>E-poštni naslov
-      <input type="email" name="email" required maxlength="255">
+      <input type="email" name="email" value="{{ current_user.email if current_user.is_authenticated else username ~ '@student.um.si' }}" required maxlength="255">
     </label>
     <label>Študijski program
       <input name="program" required maxlength="120">

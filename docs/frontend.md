@@ -8,7 +8,7 @@ Predogled uporablja testne podatke. Prijava, registracija, ponastavitev gesla in
 
 1. Zapri prijavno okno in kot gost preizkusi iskanje, kategorije, razvrščanje in prehod med stranmi. Klik na napoved odpre javne podrobnosti. Za oddajo je potrebna prijava.
 2. V registraciji in urejanju profila preizkusi vzdevka `Živa_7` in `ana-1`. Prvi je veljaven, drugi pa ne. Vzdevek mora imeti od 3 do 20 znakov. Dovoljene so črke, številke in podčrtaj.
-3. V predogledu spremeni ime in shrani. Preveri ime in začetnice na profilu, v zgornji vrstici in v uporabniškem meniju. Poskusi še naložiti testno profilno sliko.
+3. V predogledu spremeni vzdevek in shrani. Preveri vzdevek in prvi dve črki na profilu, v zgornji vrstici in v uporabniškem meniju. Poskusi še naložiti testno profilno sliko.
 4. Preklopi med »Pregled« in »Nastavitve«. Preveri temo, izbire za obvestila in pomikanje znotraj zgodovine točk.
 5. Ponovi osnovni preizkus na ozkem zaslonu in v temni temi.
 

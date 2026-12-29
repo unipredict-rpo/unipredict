@@ -215,3 +215,14 @@ def test_admin_brez_osebne_uvrstitve(client):
     stran = client.get("/lestvica").get_data(as_text=True)
     assert "LukaK" in stran
     assert "Tvoja uvrstitev" not in stran
+
+
+def test_profil_uporablja_vzdevek_in_uvrstitev(client):
+    login_student(client)
+    stran = client.get("/?predogled=profil").get_data(as_text=True)
+    assert '<h2 id="profile-name">ana</h2>' in stran
+    assert '<b>TF</b>' in stran
+    assert '<dd>5.</dd>' in stran
+    assert 'name="fullName"' not in stran
+    assert 'name="nickname"' in stran
+    assert 'data-profile-nickname' not in stran

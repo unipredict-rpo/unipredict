@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
 {# lokalni predogled uporablja samo testne podatke #}
-{% set preview = config.DEBUG and request.args.get('predogled') in ['profil', 'domov'] %}
-{% set profile_page = preview and request.args.get('predogled') == 'profil' %}
+{% set preview = not current_user.is_authenticated and config.DEBUG and request.args.get('predogled') in ['profil', 'domov'] %}
+{% set profile_page = (preview or current_user.is_authenticated) and request.args.get('predogled') == 'profil' %}
 
 {% block title %}{{ "Moj profil" if profile_page else "Domov" }}{% endblock %}
 

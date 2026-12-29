@@ -3,6 +3,10 @@
 from app.models import VLOGA_STUDENT
 
 
+DEMO_USERNAME = "drag1sa"
+DEMO_FACULTY = "FERI"
+
+
 def student_rankings(user):
     """Vrne vrstice lestvice in uvrstitev trenutnega študenta."""
     students = [
@@ -18,7 +22,7 @@ def student_rankings(user):
     # administrator samo pregleduje lestvico
     personal = None
     if not user.is_authenticated:
-        personal = ("drag1sa", "FERI", 250)
+        personal = (DEMO_USERNAME, DEMO_FACULTY, 250)
     elif user.role == VLOGA_STUDENT:
         faculty = user.user.faculty
         personal = (user.username, faculty.short_name if faculty else "—", 250)

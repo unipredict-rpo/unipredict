@@ -10,7 +10,7 @@
          {% if leaderboard_page %}aria-current="page"{% endif %}>
         <i data-lucide="trophy"></i><span>Lestvica</span>
       </a>
-    {% elif preview and name == "Moj profil" %}
+    {% elif not guest and name == "Moj profil" %}
       <a href="/?predogled=profil" aria-label="Moj profil" {% if profile_page %}aria-current="page"{% endif %}>
         <i data-lucide="user"></i><span>Moj profil</span>
       </a>

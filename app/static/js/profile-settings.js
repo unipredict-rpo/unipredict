@@ -22,3 +22,8 @@ for (const input of document.querySelectorAll("[data-notification]")) {
   } catch {}
   input.onchange = () => save(key, input.checked);
 }
+
+// uporabimo isto odjavo kot v zgornjem meniju
+document.querySelector("#settings-logout")?.addEventListener("click", () => {
+  document.querySelector("#logout-button").click();
+});
