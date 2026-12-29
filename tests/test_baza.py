@@ -61,8 +61,10 @@ def test_privzete_vrednosti(app):
     assert dogodek.created_at is not None
 
 def test_enkraten_email(app):
-    ustvari_studenta("ana")
-    db.session.add(User(email="ana@student.um.si", username="druga", password_hash="x"))
+    ana = ustvari_studenta("ana")
+    db.session.add(
+        User(email="ana@student.um.si", username="druga", password_hash="x", faculty=ana.faculty)
+    )
     with pytest.raises(IntegrityError):
         db.session.commit()
 
