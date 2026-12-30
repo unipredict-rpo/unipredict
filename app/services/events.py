@@ -1,9 +1,12 @@
-"""Ustvarjanje, urejanje in brisanje dogodkov."""
+"""Ustvarjanje, urejanje, brisanje, izidi in razveljavitev dogodkov."""
 
 from datetime import datetime, timezone
 
 from app.database import db
-from app.models import STANJE_ODPRT, Category, Event, Prediction, zdaj
+from app.models import (
+    DA, NE, STANJE_ODPRT, STANJE_RAZVELJAVLJEN, STANJE_ZAKLJUCEN,
+    Category, Event, Prediction, zdaj,
+)
 
 POLJA = {"question", "criterion", "category_id", "deadline", "starts_at"}
 
@@ -119,6 +122,39 @@ def delete_event(event_id):
     db.session.commit()
 
 
+def set_result(event_id, data, cas=None):
+    """Vnese ali popravi izid. Parameter cas je namenjen testom."""
+    if not isinstance(data, dict) or set(data) != {"result", "result_source"}:
+        raise EventError("Podati je treba izid in vir.")
+    if data["result"] not in (DA, NE):
+        raise EventError("Izid mora biti DA ali NE.")
+    vir = _besedilo(data["result_source"], "result_source",
+                    Event.result_source.type.length or 2000)
+
+    dogodek = _zakleni(event_id)
+    if dogodek.status == STANJE_RAZVELJAVLJEN:
+        raise EventError("Razveljavljenemu dogodku ni mogoče vnesti izida.", 409)
+    if (cas or zdaj()) < v_utc(dogodek.deadline):
+        raise EventError("Izid je mogoče vnesti šele po roku za napoved.", 409)
+
+    dogodek.status = STANJE_ZAKLJUCEN
+    dogodek.result = data["result"]
+    dogodek.result_source = vir
+    db.session.commit()
+    return dogodek
+
+
+def cancel_event(event_id):
+    """Razveljavi odprt dogodek. Točke se povrnejo same, ker se računajo sproti."""
+    dogodek = _zakleni(event_id)
+    if dogodek.status != STANJE_ODPRT:
+        raise EventError("Razveljaviti je mogoče samo dogodek brez izida, "
+                         "ki še ni razveljavljen.", 409)
+    dogodek.status = STANJE_RAZVELJAVLJEN
+    db.session.commit()
+    return dogodek
+
+
 def event_payload(dogodek):
     def zapis(cas):
         return v_utc(cas).isoformat().replace("+00:00", "Z")
@@ -131,4 +167,6 @@ def event_payload(dogodek):
         "deadline": zapis(dogodek.deadline),
         "starts_at": zapis(dogodek.starts_at),
         "status": dogodek.status,
+        "result": dogodek.result,
+        "result_source": dogodek.result_source,
     }
