@@ -64,7 +64,8 @@ def create_app(database_url=None):
         preview = app.debug and request.args.get("predogled") == "lestvica"
         if not current_user.is_authenticated and not preview:
             return redirect(url_for("index"))
-        rows, personal = student_rankings(current_user)
-        return render_template("leaderboard.html", rows=rows, personal=personal, preview=preview)
+        period = "season" if request.args.get("period") == "season" else "week"
+        rows, personal = student_rankings(current_user, period)
+        return render_template("leaderboard.html", rows=rows, personal=personal, preview=preview, period=period)
 
     return app

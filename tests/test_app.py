@@ -139,3 +139,18 @@ def test_lestvica_gost_in_predogled(client):
     assert 'place-7"' in stran
     assert 'aria-label="Lestvica"' in stran
     assert 'href="/?predogled=domov#iskanje"' in stran
+
+
+def test_sezonska_lestvica(client):
+    url = "/lestvica?predogled=lestvica&period=season"
+    assert client.get(url).status_code == 302
+    client.application.debug = True
+    season = client.get(url).get_data(as_text=True)
+    assert "Sezonska lestvica študentov" in season
+    assert "2.750 TUM" in season and "(+750)" in season
+    assert "<b>#2</b>" in season
+    assert season.index("SaraNovak") < season.index("LukaK")
+    assert 'class="rank-me"' in season
+    assert "period=week&amp;predogled=lestvica" in season
+    week = client.get(url.replace("season", "unknown")).get_data(as_text=True)
+    assert "Tedenska lestvica študentov" in week and "<b>#5</b>" in week

@@ -2,11 +2,11 @@
   margin: 0 0 .25rem;
 }
 
-.rankings > p, .rank-heading span, .rank-summary small {
+.rankings > p, .rank-summary small {
   color: var(--secondary);
 }
 
-.rank-summary, .rank-person, .rank-heading, .rank-heading span {
+.rank-summary, .rank-person, .rank-heading {
   display: flex;
   align-items: center;
   gap: .8rem;
@@ -82,6 +82,34 @@
   font-size: 1.15rem;
   color: var(--primary);
   border-bottom: 3px solid currentColor;
+}
+
+.rank-period {
+  display: flex;
+  padding: .2rem;
+  border: 1px solid var(--border);
+  border-radius: .65rem;
+  background: var(--surface);
+  margin-bottom: .4rem;
+}
+
+.rank-period a {
+  padding: .5rem 1rem;
+  border-radius: .45rem;
+  color: var(--secondary);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rank-period a:hover {
+  background: var(--subtle);
+  color: var(--primary);
+}
+
+.rank-period a[aria-current] {
+  background: var(--button);
+  color: white;
 }
 
 .rank-table {
