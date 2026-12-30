@@ -1,11 +1,16 @@
 <div class="scrim" hidden></div>
 <nav class="sidebar" aria-label="Glavna navigacija">
   <button data-menu aria-label="Meni" aria-expanded="false"><i data-lucide="panel-left"></i><span>Meni</span></button>
-  <div class="mobile">{% if guest %}Gost{% else %}Študent · <span data-tum>1.250 TUM</span>{% endif %}</div>
-  <a href="{{ url_for('index', predogled='domov' if preview else none) if profile_page or detail_page or leaderboard_page else '#domov' }}" aria-label="Domov"
-     {% if not profile_page and not detail_page and not leaderboard_page %}aria-current="page"{% endif %}><i data-lucide="house"></i><span>Domov</span></a>
-  {% for name, icon in [("Moje napovedi","chart-no-axes-column"),("Lestvica","trophy"),("Moj profil","user")] %}
-    {% if not guest and name == "Lestvica" %}
+  <div class="mobile">{% if guest %}Gost{% elif is_admin %}Administrator{% else %}Študent · <span data-tum>1.250 TUM</span>{% endif %}</div>
+  <a href="{{ url_for('index', predogled='domov' if preview else none) if profile_page or detail_page or leaderboard_page or admin_page else '#domov' }}" aria-label="Domov"
+     {% if not profile_page and not detail_page and not leaderboard_page and not admin_page %}aria-current="page"{% endif %}><i data-lucide="house"></i><span>Domov</span></a>
+  {% for name, icon in [("Moje napovedi","chart-no-axes-column"),("Lestvica","trophy"),("Moj profil","user")] if not is_admin or name != "Moj profil" %}
+    {% if is_admin and name == "Moje napovedi" %}
+      <a href="{{ url_for('administration') }}" aria-label="Administracija"
+         {% if admin_page %}aria-current="page"{% endif %}>
+        <i data-lucide="shield-check"></i><span>Administracija</span>
+      </a>
+    {% elif not guest and name == "Lestvica" %}
       <a href="{{ url_for('leaderboard', predogled='lestvica' if preview else none) }}" aria-label="Lestvica"
          {% if leaderboard_page %}aria-current="page"{% endif %}>
         <i data-lucide="trophy"></i><span>Lestvica</span>
@@ -34,6 +39,12 @@
     <p>Klikni lupo in vpiši del vprašanja ali kategorijo, na primer »šport«.
       Iščeš lahko tudi brez šumnikov. Če ni zadetkov, izberi kategorijo »Vse«.</p>
   </details>
+  {% if is_admin %}
+  <details name="help-topic">
+    <summary>Kako upravljam dogodke?</summary>
+    <p>V meniju Administracija ustvari ali uredi dogodek. Po roku izberi izid DA ali NE in dodaj vir. Dogodek z napovedmi lahko razveljaviš samo pred objavo izida.</p>
+  </details>
+  {% else %}
   <details name="help-topic">
     <summary>Kaj pomenita odstotka DA in NE?</summary>
     <p>Če piše »DA 64 %«, je 64 % sodelujočih izbralo DA, preostalih 36 % pa NE.
@@ -55,4 +66,5 @@
     <p>TUM so virtualne točke brez denarne vrednosti. Uporabiš jih za napovedi.
       S pravilno napovedjo točke pridobiš, z napačno pa izgubiš vložek.</p>
   </details>
+  {% endif %}
 </div>

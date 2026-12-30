@@ -9,7 +9,7 @@
   <button class="mobile" data-menu aria-label="Odpri meni" aria-expanded="false"><i data-lucide="panel-left"></i></button>
   <a href="{{ url_for('index', predogled='domov' if preview else none) }}"><img class="brand" src="/static/images/logo.png" alt="UniPredict"></a>
   <div class="account">
-    {% if profile_page or detail_page or leaderboard_page %}
+    {% if profile_page or detail_page or leaderboard_page or admin_page %}
       <a class="prediction-search" href="{{ url_for('index', predogled='domov' if preview else none) }}#iskanje" aria-label="Išči napovedi">
         <i data-lucide="search"></i>
       </a>
@@ -34,6 +34,9 @@
         <span>Prijava</span>
       </button>
     {% else %}
+    {% if is_admin %}
+    <a href="{{ url_for('administration') }}" aria-label="Upravljanje dogodkov"><i data-lucide="shield-check"></i></a>
+    {% else %}
     <span class="points"><i data-lucide="coins"></i> <span data-tum>1.250 TUM</span></span>
     <button class="alert-bell" popovertarget="alerts" aria-label="Obvestila">
       <i data-lucide="bell"></i>
@@ -41,6 +44,7 @@
         <span class="alert-count">{{ alerts | length }}</span>
       {% endif %}
     </button>
+    {% endif %}
     <button class="profile" popovertarget="account" aria-label="Uporabniški meni">
       <span class="avatar" data-profile-avatar aria-hidden="true"><span>{{ username[:2] | upper }}</span><img alt="" hidden></span>
       <span data-profile-name>{{ username }}</span>
@@ -50,6 +54,7 @@
   </div>
 </header>
 {% if not guest %}
+{% if not is_admin %}
 <div popover id="alerts" aria-labelledby="alerts-title">
   <h2 id="alerts-title">Obvestila</h2>
   <ul class="alert-list" tabindex="0" aria-labelledby="alerts-title">
@@ -60,6 +65,7 @@
     {% endfor %}
   </ul>
 </div>
+{% endif %}
 <div popover id="account" aria-label="Uporabniški meni">
   {# testni podatki do povezave s prijavo #}
   <div class="account-summary">
@@ -69,29 +75,30 @@
       {% if faculty_label %}<small>{{ faculty_label }}</small>{% endif %}
     </div>
   </div>
+  {% if not is_admin %}
   <div class="account-balance">
     <i data-lucide="coins"></i> Stanje
     <strong data-tum>1.250 TUM</strong>
   </div>
 
+  {% endif %}
   <div class="account-options">
+    {% if is_admin %}
+    <a href="{{ url_for('administration') }}"><i data-lucide="shield-check"></i> Administracija</a>
+    {% else %}
     <a href="/?predogled=profil"><i data-lucide="user"></i> Moj profil</a>
     <a href="/?predogled=profil&amp;tab=nastavitve"><i data-lucide="settings"></i> Nastavitve</a>
-    {% for label, icon in [
-
-      ("Moje napovedi", "chart-no-axes-column")
-    ] %}
-      <button disabled title="Še ni na voljo">
-        <i data-lucide="{{ icon }}"></i> {{ label }}
-      </button>
-    {% endfor %}
+    <button disabled title="Še ni na voljo">
+      <i data-lucide="chart-no-axes-column"></i> Moje napovedi
+    </button>
+    {% endif %}
     <button id="account-theme" role="switch" aria-checked="false">
       <i data-lucide="moon"></i> Temna tema
       <span class="theme-switch" aria-hidden="true"></span>
     </button>
   </div>
 
-  {% if preview %}
+  {% if preview and not current_user.is_authenticated %}
     <a class="logout" href="/"><i data-lucide="log-out"></i> Odjava</a>
   {% else %}
     <button class="logout" id="logout-button">

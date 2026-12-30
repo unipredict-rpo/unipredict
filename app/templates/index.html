@@ -29,8 +29,8 @@
     </div>
 
     <div class="event-actions">
-      <a class="btn btn-primary" href="{{ url_for('event_detail', event_id=0, predogled='dogodek' if preview else none) }}">Poglej napoved</a>
-      {% if not guest %}<strong><i data-lucide="check"></i> Sodeluješ</strong>{% endif %}
+      <a class="btn btn-primary" href="{{ url_for('event_detail', event_id=0, predogled='dogodek' if preview else none) }}">{{ 'Poglej dogodek' if is_admin else 'Poglej napoved' }}</a>
+      {% if not guest and not is_admin %}<strong><i data-lucide="check"></i> Sodeluješ</strong>{% endif %}
     </div>
   </div>
 
@@ -80,7 +80,7 @@
             <strong class="tile-category">{{ category }}</strong>
             {% if detail.state == "upcoming" %}
               <strong class="tile-joined">Prihodnji teden</strong>
-            {% elif joined and not guest %}
+            {% elif joined and not guest and not is_admin %}
               <strong class="tile-joined"><i data-lucide="check"></i> Sodeluješ</strong>
             {% endif %}
           </div>

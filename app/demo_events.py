@@ -101,3 +101,18 @@ def demo_event_details(event_id, now=None):
         "result": result,
         "source": source,
     }
+
+
+def demo_admin_events():
+    """Enaki primeri kot na začetni strani, brez osebne napovedi."""
+    events = []
+    for event_id, event in enumerate([FEATURED_EVENT, *DEMO_EVENTS]):
+        category, question, count, _, _, criterion = event
+        details = demo_event_details(event_id)
+        events.append(dict(
+            id=event_id, question=question, category=category, criterion=criterion,
+            count=count, deadline=details["deadline"], starts_at=details["starts_at"],
+            result=details["result"], result_source=details["source"],
+            cancelled=details["state"] == "cancelled",
+        ))
+    return events

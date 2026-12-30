@@ -10,9 +10,9 @@ from app.demo_rankings import DEMO_FACULTY, DEMO_USERNAME, faculty_rankings, stu
 from app import models  # noqa: F401  (Alembic mora videti vse tabele)
 from app.api import api
 from app.database import db, migrate
-from app.database.zacetni_podatki import seed_ukaz
-from app.services.auth import init_auth
-from app.demo_events import DEMO_EVENTS, FEATURED_EVENT, demo_event_details
+from app.database.zacetni_podatki import KATEGORIJE, seed_ukaz
+from app.services.auth import admin_required, init_auth
+from app.demo_events import DEMO_EVENTS, FEATURED_EVENT, demo_admin_events, demo_event_details
 
 
 def create_app(database_url=None):
@@ -32,15 +32,21 @@ def create_app(database_url=None):
     app.cli.add_command(seed_ukaz)
     app.register_blueprint(api)
 
+    def is_admin():
+        return current_user.is_authenticated and current_user.role == models.VLOGA_ADMIN
+
     @app.context_processor
     def display_user():
         if not current_user.is_authenticated:
             return dict(username=DEMO_USERNAME, faculty_label=DEMO_FACULTY)
         faculty = current_user.user.faculty
-        return dict(username=current_user.username, faculty_label=faculty.short_name if faculty else "")
+        return dict(username=current_user.username, is_admin=is_admin(),
+                    faculty_label=faculty.short_name if faculty else "")
 
     @app.get("/")
     def index():
+        if is_admin() and request.args.get("predogled") == "profil":
+            return redirect(url_for("administration"))
         personal = None
         if request.args.get("predogled") == "profil" and (app.debug or current_user.is_authenticated):
             _, personal = student_rankings(current_user)
@@ -57,6 +63,13 @@ def create_app(database_url=None):
         return render_template(
             "event_detail.html", event=event,
             details=demo_event_details(event_id),
+        )
+
+    @app.get("/administracija")
+    @admin_required
+    def administration():
+        return render_template(
+            "administration.html", events=demo_admin_events(), categories=KATEGORIJE,
         )
 
     @app.get("/lestvica")

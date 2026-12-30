@@ -226,3 +226,28 @@ def test_profil_uporablja_vzdevek_in_uvrstitev(client):
     assert 'name="fullName"' not in stran
     assert 'name="nickname"' in stran
     assert 'data-profile-nickname' not in stran
+
+
+def test_administracija_ni_predogled_za_goste_ali_studente(client):
+    client.application.debug = True
+    pot = "/administracija?predogled=administracija"
+    assert client.get(pot).status_code == 401
+    login_student(client)
+    assert client.get(pot).status_code == 403
+    assert 'href="/administracija"' not in client.get("/").get_data(as_text=True)
+    assert 'id="event-prediction-form"' in client.get("/dogodki/5").get_data(as_text=True)
+
+
+def test_administracija_in_podrobnosti_brez_oddaje(client):
+    post(client, "login", {"email": "admin@unipredict.local", "password": GESLO})
+    stran = client.get("/administracija").get_data(as_text=True)
+    assert 'id="admin-events"' in stran and 'id="new-event"' in stran
+    assert 'id="result-fields"' in stran and 'name="result_source"' in stran
+    assert "Sodeluješ" not in client.get("/").get_data(as_text=True)
+    for event_id, label in [(5, "Uredi dogodek"), (2, "Vnesi izid"), (3, "Popravi izid"), (4, "razveljavljen")]:
+        stran = client.get(f"/dogodki/{event_id}").get_data(as_text=True)
+        assert label in stran
+        assert 'aria-label="Administracija"' in stran
+        assert 'id="event-prediction-form"' not in stran
+        assert "data-tum" not in stran
+        assert ("action=cancel" in stran) == (event_id in (5, 2))

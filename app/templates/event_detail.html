@@ -40,7 +40,30 @@
         <p>{{ criterion }}</p>
       </div>
     </section>
-    {% include "components/event_prediction.html" %}
+    {% if is_admin %}
+      <section class="card event-prediction">
+        <h2>Administracija</h2>
+        {% if details.state == 'cancelled' %}
+          <p>Dogodek je razveljavljen.</p>
+        {% else %}
+          {% if details.result %}
+            <p>Izid: <strong>{{ details.result }}</strong> · {{ details.source }}</p>
+          {% elif details.state == 'waiting' %}
+            <p>Rok je potekel. Za objavo izida dodaj vir ali pojasnilo.</p>
+          {% elif count %}
+            <p>Po prvi napovedi so vprašanje, rok in začetek zaklenjeni.</p>
+          {% endif %}
+          <a class="btn btn-primary" href="{{ url_for('administration', event=request.view_args.event_id) }}">
+            {{ 'Popravi izid' if details.result else 'Vnesi izid' if details.state == 'waiting' else 'Uredi dogodek' }}
+          </a>
+          {% if not details.result %}
+            <a class="btn text-danger mt-2" href="{{ url_for('administration', event=request.view_args.event_id, action='cancel') }}">Razveljavi dogodek</a>
+          {% endif %}
+        {% endif %}
+      </section>
+    {% else %}
+      {% include "components/event_prediction.html" %}
+    {% endif %}
   </div>
 </section>
 {% endblock %}
