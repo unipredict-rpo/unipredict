@@ -213,7 +213,42 @@
 }
 
 /* na telefonu sta uvrstitev in povzetek v dveh vrsticah */
+.faculty-table abbr {
+  text-decoration: none;
+}
+
+.faculty-table th .faculty-count {
+  display: none;
+}
+
 @media (max-width: 800px) {
+  .rank-tabs a {
+    flex: 1;
+    text-align: center;
+    padding: .7rem .25rem;
+    font-size: 1rem;
+  }
+
+  .rank-season {
+    justify-content: end;
+  }
+
+  .rank-season svg {
+    width: 1rem;
+  }
+
+  .faculty-table th small {
+    display: none;
+  }
+
+  .faculty-table th .faculty-count {
+    display: block;
+  }
+
+  .faculty-table .rank-profit {
+    font-size: .875rem;
+  }
+
   .rankings > p {
     font-size: .875rem;
   }
@@ -255,12 +290,6 @@
     gap: .5rem;
     border-bottom: 0;
     font-size: .875rem;
-  }
-
-  .rank-tabs a {
-    padding: .4rem 0;
-    border-bottom: 0;
-    font-size: 1rem;
   }
 
   .rank-period {

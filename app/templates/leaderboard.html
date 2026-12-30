@@ -68,7 +68,11 @@
         {% for row in rows %}
           <tr {% if row is sameas personal %}class="rank-me"{% endif %}>
             <td><span class="rank-place place-{{ row.rank }}">{{ row.rank }}</span></td>
-            <th scope="row">{{ row.faculty_short_name }}<small>{{ row.faculty_name }}</small></th>
+            <th scope="row">
+              <abbr title="{{ row.faculty_name }}">{{ row.faculty_short_name }}</abbr>
+              <small>{{ row.faculty_name }}</small>
+              <small class="faculty-count">Aktivni: {{ row.active_students }}</small>
+            </th>
             <td>{{ row.active_students }}</td>
             <td>{{ average(row) }}</td>
           </tr>
