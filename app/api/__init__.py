@@ -1,18 +1,41 @@
-
 """REST API. Vse poti se začnejo z /api."""
 
-from datetime import datetime, timezone
-
 from flask import Blueprint, jsonify, request
-from flask_login import login_required
+from flask_login import login_required, current_user
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from flask_wtf.csrf import generate_csrf
 
 from app.database import db
-from app.models import STANJE_ODPRT, DA, NE
-from app.services.auth import register_user, sign_in, sign_out, user_payload
-from app.database.poizvedbe import get_faculties
+from app.services.auth import (
+    register_user,
+    sign_in,
+    sign_out,
+    user_payload,
+    admin_required
+)
+from app.database.poizvedbe import (
+    get_faculties,
+    get_event,
+    get_prediction,
+    list_events,
+    prediction_counts,
+    yes_percent
+)
+from app.services.events import (
+    event_payload,
+    v_utc,
+    create_event,
+    update_event,
+    delete_event,
+    EventError
+)
+from app.services.predictions import (
+    submit_prediction,
+    prediction_payload,
+    PredictionError
+)
+from app.services.scoring import stanje_tock
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -26,9 +49,11 @@ def health():
         return jsonify(status="error", database="unavailable"), 503
     return jsonify(status="ok", database="ok")
 
+
 @api.get("/auth/csrf")
 def csrf_token():
     return jsonify(csrf_token=generate_csrf()), 200
+
 
 @api.post("/auth/register")
 def register():
@@ -61,12 +86,14 @@ def login():
 
     return jsonify(user_payload(user)), 200
 
+
 @api.post("/auth/logout")
 @login_required
 def logout():
     sign_out()
 
     return jsonify(message="Uspešna odjava."), 200
+
 
 @api.get("/faculties")
 def faculties():
@@ -82,70 +109,156 @@ def faculties():
     ]), 200
 
 
+def podatki_dogodka(dogodek, stevec):
+    podatki = event_payload(dogodek)
+
+    podatki["category_name"] = dogodek.category.name
+    podatki["created_at"] = (
+        v_utc(dogodek.created_at)
+        .isoformat()
+        .replace("+00:00", "Z")
+    )
+    podatki["yes_percent"] = yes_percent(stevec)
+
+    return podatki
+
+
 @api.get("/events")
 def events():
     category = request.args.get("category")
-
-    events = [
-        {
-            "id": 1,
-            "question": "Ali bo jutri deževalo?",
-            "criterion": "Uradni podatki ARSO.",
-            "category_id": 1,
-            "category_name": "Vreme",
-            "deadline": "2027-02-19T12:00:00Z",
-            "starts_at": "2027-02-19T14:00:00Z",
-            "created_at": "2026-12-18T10:00:00Z",
-            "status": STANJE_ODPRT,
-            "yes_percent": 60
-        },
-        {
-            "id": 2,
-            "question": "Ali bo Slovenija zmagala?",
-            "criterion": "Uradni rezultat tekme.",
-            "category_id": 2,
-            "category_name": "Šport",
-            "deadline": "2027-02-20T20:00:00Z",
-            "starts_at": "2027-02-20T20:45:00Z",
-            "created_at": "2026-12-19T10:00:00Z",
-            "status": STANJE_ODPRT,
-            "yes_percent": 75
-        }
-    ]
+    category_id = None
 
     if category:
-        events = [
-            event for event in events
-            if str(event["category_id"]) == category
-        ]
+        try:
+            category_id = int(category)
+        except ValueError:
+            return jsonify(error="Neveljavna kategorija."), 400
 
-    return jsonify(events), 200
+        if not 0 < category_id <= 2147483647:
+            return jsonify(error="Neveljavna kategorija."), 400
+
+    seznam = list_events(category_id=category_id)
+
+    stevci = prediction_counts([
+        dogodek.id for dogodek in seznam
+    ])
+
+    rezultat = []
+
+    for dogodek in seznam:
+        rezultat.append(
+            podatki_dogodka(dogodek, stevci[dogodek.id])
+        )
+
+    return jsonify(rezultat), 200
+
+
+@api.get("/events/<int:event_id>")
+def event_detail(event_id):
+    if not 0 < event_id <= 2147483647:
+        return jsonify(error="Dogodek ne obstaja."), 404
+
+    dogodek = get_event(event_id)
+
+    if dogodek is None:
+        return jsonify(error="Dogodek ne obstaja."), 404
+
+    stevci = prediction_counts([dogodek.id])
+    podatki = podatki_dogodka(dogodek, stevci[dogodek.id])
+
+    podatki["result"] = dogodek.result
+    podatki["result_source"] = dogodek.result_source
+    podatki["my_prediction"] = None
+    podatki["balance"] = None
+
+    if current_user.is_authenticated and current_user.role == "student":
+        napoved = get_prediction(current_user.id, event_id)
+
+        if napoved is not None:
+            podatki["my_prediction"] = prediction_payload(napoved)
+
+        podatki["balance"] = stanje_tock(current_user.id)
+
+    return jsonify(podatki), 200
+
+
+@api.post("/events")
+@admin_required
+def add_event():
+    data = request.get_json(silent=True)
+
+    try:
+        dogodek = create_event(data, current_user.id)
+    except EventError as error:
+        db.session.rollback()
+        return jsonify(error=str(error)), error.status_code
+
+    stevci = prediction_counts([dogodek.id])
+
+    return jsonify(
+        podatki_dogodka(dogodek, stevci[dogodek.id])
+    ), 201
+
+
+@api.patch("/events/<int:event_id>")
+@admin_required
+def edit_event(event_id):
+    if not 0 < event_id <= 2147483647:
+        return jsonify(error="Dogodek ne obstaja."), 404
+
+    data = request.get_json(silent=True)
+
+    try:
+        dogodek = update_event(event_id, data)
+    except EventError as error:
+        db.session.rollback()
+        return jsonify(error=str(error)), error.status_code
+
+    stevci = prediction_counts([dogodek.id])
+
+    return jsonify(
+        podatki_dogodka(dogodek, stevci[dogodek.id])
+    ), 200
+
+
+@api.delete("/events/<int:event_id>")
+@admin_required
+def remove_event(event_id):
+    if not 0 < event_id <= 2147483647:
+        return jsonify(error="Dogodek ne obstaja."), 404
+
+    try:
+        delete_event(event_id)
+    except EventError as error:
+        db.session.rollback()
+        return jsonify(error=str(error)), error.status_code
+
+    return jsonify(message="Dogodek je uspešno izbrisan."), 200
 
 
 @api.put("/events/<int:event_id>/prediction")
+@login_required
 def prediction(event_id):
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
         return jsonify(error="Neveljavni JSON podatki."), 400
 
-    answer = data.get("answer")
-    stake = data.get("stake")
-
-    if event_id not in [1, 2]:
+    if not 0 < event_id <= 2147483647:
         return jsonify(error="Dogodek ne obstaja."), 404
 
-    if answer not in [DA, NE]:
-        return jsonify(error="Napoved mora biti DA ali NE."), 400
+    try:
+        napoved = submit_prediction(
+            current_user.id,
+            event_id,
+            data.get("answer"),
+            data.get("stake")
+        )
+    except PredictionError as error:
+        db.session.rollback()
+        return jsonify(error=str(error)), error.status_code
 
-    if type(stake) is not int or stake < 50 or stake > 500 or stake % 50 != 0:
-        return jsonify(error="Neveljavno število točk."), 400
+    podatki = prediction_payload(napoved)
+    podatki["balance"] = stanje_tock(current_user.id)
 
-    return jsonify(
-        id=1,
-        user_id=1,
-        event_id=event_id,
-        answer=answer,
-        stake=stake,
-        created_at=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-    ), 200
+    return jsonify(podatki), 200
