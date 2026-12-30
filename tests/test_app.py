@@ -154,3 +154,17 @@ def test_sezonska_lestvica(client):
     assert "period=week&amp;predogled=lestvica" in season
     week = client.get(url.replace("season", "unknown")).get_data(as_text=True)
     assert "Tedenska lestvica študentov" in week and "<b>#5</b>" in week
+
+
+def test_lestvica_fakultet(client):
+    url = "/lestvica?predogled=lestvica&group=faculties&period=week"
+    assert client.get(url).status_code == 302
+    client.application.debug = True
+    page = client.get(url).get_data(as_text=True)
+    assert "Sezonska lestvica fakultet" in page
+    assert "Tvoja fakulteta" in page and "<b>#2</b>" in page
+    assert page.count('class="rank-me"') == 1
+    assert "+287,50 TUM" in page and "-62,50 TUM" in page
+    assert page.count('place-3"') == 2 and 'place-4"' not in page
+    assert "Ta teden" not in page
+    assert "group=students&amp;period=week&amp;predogled=lestvica" in page

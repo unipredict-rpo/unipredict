@@ -5,7 +5,7 @@ import os
 from flask import Flask, abort, redirect, render_template, request, url_for
 from flask_login import current_user
 
-from app.demo_rankings import DEMO_FACULTY, DEMO_USERNAME, student_rankings
+from app.demo_rankings import DEMO_FACULTY, DEMO_USERNAME, faculty_rankings, student_rankings
 
 from app import models  # noqa: F401  (Alembic mora videti vse tabele)
 from app.api import api
@@ -65,7 +65,14 @@ def create_app(database_url=None):
         if not current_user.is_authenticated and not preview:
             return redirect(url_for("index"))
         period = "season" if request.args.get("period") == "season" else "week"
-        rows, personal = student_rankings(current_user, period)
-        return render_template("leaderboard.html", rows=rows, personal=personal, preview=preview, period=period)
+        faculties = request.args.get("group") == "faculties"
+        if faculties:
+            rows, personal = faculty_rankings(current_user)
+        else:
+            rows, personal = student_rankings(current_user, period)
+        return render_template(
+            "leaderboard.html", rows=rows, personal=personal,
+            preview=preview, period=period, faculties=faculties,
+        )
 
     return app

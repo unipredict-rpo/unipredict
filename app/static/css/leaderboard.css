@@ -76,12 +76,42 @@
   margin: 1.5rem 0 1rem;
 }
 
-.rank-heading h2 {
+.rank-tabs, .rank-season {
+  display: flex;
+  align-items: center;
+}
+
+.rank-season {
+  gap: .5rem;
+  color: var(--secondary);
+}
+
+.faculty-table th[scope="row"] {
+  white-space: normal;
+}
+
+.faculty-table th small {
+  display: block;
+  color: var(--secondary);
+  font-weight: normal;
+}
+
+.rank-tabs a {
+  text-decoration: none;
+  font-weight: bold;
+  color: var(--secondary);
+  border-bottom: 3px solid transparent;
+}
+
+.rank-tabs a:hover, .rank-tabs a[aria-current] {
+  color: var(--primary);
+  border-bottom-color: currentColor;
+}
+
+.rank-tabs a {
   margin: 0;
   padding: .7rem 1rem;
   font-size: 1.15rem;
-  color: var(--primary);
-  border-bottom: 3px solid currentColor;
 }
 
 .rank-period {
@@ -227,7 +257,7 @@
     font-size: .875rem;
   }
 
-  .rank-heading h2 {
+  .rank-tabs a {
     padding: .4rem 0;
     border-bottom: 0;
     font-size: 1rem;
