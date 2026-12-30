@@ -220,12 +220,29 @@
 
   .rank-heading {
     margin: .75rem 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .5rem;
+    border-bottom: 0;
     font-size: .875rem;
   }
 
   .rank-heading h2 {
-    padding: .6rem;
+    padding: .4rem 0;
+    border-bottom: 0;
     font-size: 1rem;
+  }
+
+  .rank-period {
+    margin: 0;
+  }
+
+  .rank-period a {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding-inline: .25rem;
   }
 
   .rank-person {
