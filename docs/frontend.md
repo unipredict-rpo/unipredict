@@ -50,3 +50,22 @@ dokonča strežnik, ki mora rok vedno preveriti tudi sam.
 V testnem prikazu se termini določijo glede na tekoči teden v časovnem pasu
 `Europe/Ljubljana`. Teden določa rok za oddajo, tudi če se dogodek začne v naslednjem tednu.
 Časi v atributih `datetime` so v UTC. Končno veljavnost oddaje preveri strežnik.
+
+## Administracija (naloga 3.7)
+
+Prijavi se z začetnim skrbniškim računom in odpri **Administracija** v stranskem
+meniju ali na strani dogodka. Pot `/administracija` preveri vlogo na strežniku.
+Gost dobi odgovor 401, študent 403. Administrator nima obrazca za oddajo napovedi.
+
+Do povezave z API-jem se spremembe izvajajo samo v pomnilniku odprte strani.
+Ponovno nalaganje obnovi testne primere. Podatki v bazi in točke se ne spremenijo.
+
+1. Ustvari dogodek s prihodnjim rokom. Rok je lahko enak začetku, ne sme pa biti poznejši. Novi dogodek brez napovedi uredi ali izbriši.
+2. Preveri dogodek 1. Zaradi napovedi so vprašanje, rok in začetek zaklenjeni. Izbris ni na voljo. Preizkusi preklic in potrditev razveljavitve.
+3. Pri dogodku 2 po roku izberi DA ali NE in dodaj vir ali pojasnilo. Pri dogodku 3 popravi izid. Pri dogodku 4 (razveljavljen) ni dejanj.
+4. Na telefonu preizkusi še iskanje, filtre in obrazce v temni temi.
+
+Pri povezavi z API-jem zamenjaj testni seznam in funkcijo `saveDemoAction` v
+`administration.js`. Uporabi prave ID-je dogodkov in kategorij, čase v UTC
+ter žeton CSRF. Po potrditvi znova preberi podatke. Ob napaki naj obrazec
+ostane odprt. Pravice, rok in dovoljene spremembe mora preveriti tudi strežnik.
