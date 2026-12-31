@@ -27,6 +27,8 @@
         <div class="rank-person"><i data-lucide="landmark"></i><strong>{{ personal.faculty_short_name }}</strong></div>
         <div>{{ average(personal) }}</div>
       </div>
+    {% elif rows and not is_admin and faculty_label %}
+      <p class="rank-notice">Tvoja fakulteta ({{ faculty_label }}) v tej sezoni še ni uvrščena.</p>
     {% endif %}
   {% else %}
   <p>{{ label }} uvrstitev študentov po dobičku. V oklepaju je prikazan dobiček ali izguba.</p>
@@ -40,6 +42,9 @@
       </div>
       <div>{{ points(personal) }}</div>
     </div>
+  {% endif %}
+  {% if not is_admin and rows and not prediction_stats.history %}
+    <p class="rank-notice">Nisi še oddal nobene napovedi. Na lestvici imaš začetne točke.</p>
   {% endif %}
   {% endif %}
   <div class="rank-heading">

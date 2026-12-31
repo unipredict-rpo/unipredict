@@ -210,11 +210,20 @@ def test_student_na_lestvici(client):
     assert "Tvoja uvrstitev" in stran
 
 
+def test_neuvrscena_fakulteta(client):
+    login_student(client)
+    stran = client.get("/lestvica?group=faculties").get_data(as_text=True)
+    assert "Tvoja fakulteta (TF) v tej sezoni še ni uvrščena." in stran
+    assert "FERI" in stran and 'class="rank-me"' not in stran
+
+
 def test_admin_brez_osebne_uvrstitve(client):
     post(client, "login", {"email": "admin@unipredict.local", "password": GESLO})
     stran = client.get("/lestvica").get_data(as_text=True)
     assert "LukaK" in stran
-    assert "Tvoja uvrstitev" not in stran
+    assert "Tvoja uvrstitev" not in stran and "rank-notice" not in stran
+    fakultete = client.get("/lestvica?group=faculties").get_data(as_text=True)
+    assert "Tvoja fakulteta" not in fakultete and "rank-notice" not in fakultete
 
 
 def test_profil_uporablja_vzdevek_in_uvrstitev(client):

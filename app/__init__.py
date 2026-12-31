@@ -2,7 +2,7 @@
 
 import os
 
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import Flask, abort, g, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from app.demo_rankings import DEMO_FACULTY, DEMO_USERNAME, faculty_rankings, student_rankings
@@ -37,12 +37,18 @@ def create_app(database_url=None):
     def is_admin():
         return current_user.is_authenticated and current_user.role == models.VLOGA_ADMIN
 
+    def student_stats():
+        # isti podatki za lestvico, profil in meni v trenutni zahtevi
+        if "prediction_stats" not in g:
+            g.prediction_stats = demo_prediction_stats()
+        return g.prediction_stats
+
     @app.context_processor
     def student_preview():
         preview = app.debug and request.args.get("predogled") in {"domov", "profil", "dogodek", "lestvica", "napovedi"}
         if is_admin() or not (current_user.is_authenticated or preview):
             return {}
-        stats = demo_prediction_stats()
+        stats = student_stats()
         return dict(prediction_stats=stats, balance_text=f"{stats['available_points']:,} TUM".replace(",", "."))
 
     @app.context_processor
@@ -59,7 +65,7 @@ def create_app(database_url=None):
             return redirect(url_for("administration"))
         personal = None
         if request.args.get("predogled") == "profil" and (app.debug or current_user.is_authenticated):
-            _, personal = student_rankings(current_user)
+            _, personal = student_rankings(current_user, student_stats())
         return render_template(
             "index.html", personal=personal, predictions=DEMO_EVENTS, featured=demo_event_details(0),
             event_details=[demo_event_details(i) for i in range(1, len(DEMO_EVENTS) + 1)],
@@ -101,7 +107,8 @@ def create_app(database_url=None):
         if faculties:
             rows, personal = faculty_rankings(current_user)
         else:
-            rows, personal = student_rankings(current_user, period)
+            stats = None if is_admin() else student_stats()
+            rows, personal = student_rankings(current_user, stats, period)
         return render_template(
             "leaderboard.html", rows=rows, personal=personal,
             preview=preview, period=period, faculties=faculties,

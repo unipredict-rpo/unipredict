@@ -43,6 +43,7 @@
     {% endfor %}
   </dl>
 
+  {% if prediction_stats.history %}
   <div class="profile-overview">
     <section class="profile-panel">
       <h2>Pregled uspešnosti</h2>
@@ -97,6 +98,12 @@
       </ul>
     </section>
   </div>
+  {% else %}
+  <div class="profile-panel p-4 text-center">
+    <p>Nisi še oddal nobene napovedi. Po prvi napovedi bo tu prikazana zgodovina točk.</p>
+    <a class="btn btn-primary" href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi">Poglej dogodke</a>
+  </div>
+  {% endif %}
   </div>
 </section>
 <dialog id="profile-edit" aria-labelledby="profile-edit-title">

@@ -6,6 +6,12 @@
   color: var(--secondary);
 }
 
+.rank-notice {
+  padding: .85rem 1rem;
+  background: var(--subtle);
+  border-radius: .75rem;
+}
+
 .rank-summary, .rank-person, .rank-heading {
   display: flex;
   align-items: center;
@@ -177,6 +183,14 @@
   text-align: right;
 }
 
+.rank-table tbody td[colspan] {
+  grid-column: 1 / -1;
+  width: auto;
+  white-space: normal;
+  text-align: center;
+  color: var(--secondary);
+}
+
 .rank-table tbody tr {
   border-top: 1px solid var(--border);
 }
@@ -333,11 +347,6 @@
     display: grid;
     grid-template-columns: 2.7rem minmax(0, 1fr) 6.75rem;
     align-items: center;
-  }
-
-  .rank-table td[colspan] {
-    grid-column: 1 / -1;
-    width: auto;
   }
 
   .rank-table tr:first-child {

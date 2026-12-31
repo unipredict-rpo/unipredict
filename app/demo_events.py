@@ -131,6 +131,7 @@ def demo_prediction_stats(now=None):
     now = now or datetime.now(timezone.utc)
     start, end = meje_tedna(now)
     available = ZACETNE_TEDENSKE_TOCKE
+    week_profit = 0
     history = []
     changes = []
     for event_id, event in enumerate([FEATURED_EVENT, *DEMO_EVENTS]):
@@ -140,8 +141,10 @@ def demo_prediction_stats(now=None):
         details = demo_event_details(event_id, now)
         deadline = details["local_deadline"]
         args = (prediction["answer"], prediction["stake"], details["status"], details["result"])
+        profit = dobicek_napovedi(*args)
         if start <= deadline < end:
             available += sprememba_stanja(*args)
+            week_profit += profit
         state = details["state"]
         if state == "resolved":
             state = "correct" if prediction["answer"] == details["result"] else "wrong"
@@ -155,7 +158,7 @@ def demo_prediction_stats(now=None):
         history.append(dict(
             event_id=event_id, question=question, category=category, **prediction,
             state=state, active=state in ("open", "waiting", "upcoming"),
-            profit=dobicek_napovedi(*args), submitted_at=submitted,
+            profit=profit, submitted_at=submitted,
         ))
 
     history.sort(key=lambda row: row["submitted_at"], reverse=True)
@@ -167,5 +170,5 @@ def demo_prediction_stats(now=None):
         total_predictions=len(history), active=active,
         finished=len(history) - active, available_points=available,
         success_label=f"{100 * correct / len(resolved):.0f} %" if resolved else "—",
-        profit=sum(row["profit"] for row in resolved),
+        week_profit=week_profit, profit=sum(row["profit"] for row in resolved),
     )

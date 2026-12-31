@@ -207,3 +207,30 @@ def test_prazna_zgodovina(monkeypatch, client):
     stran = client.get("/moje-napovedi?predogled=napovedi").get_data(as_text=True)
     assert "Nisi še oddal nobene napovedi." in stran
     assert "<dt>Uspešnost</dt><dd>—</dd>" in stran
+    assert "my_predictions.js" not in stran and 'class="my-tools"' not in stran
+    assert 'href="/?predogled=domov#napovedi"' in stran
+
+    profil = client.get("/?predogled=profil").get_data(as_text=True)
+    assert "Nisi še oddal nobene napovedi." in profil
+    assert "balance-chart" not in profil and "points-history" not in profil
+    assert "1.000 TUM" in profil
+
+    for period, points in [("week", "1.000"), ("season", "2.000")]:
+        page = client.get(f"/lestvica?predogled=lestvica&period={period}").get_data(as_text=True)
+        assert "Na lestvici imaš začetne točke." in page
+        summary = page.split('class="rank-summary">')[1].split('class="rank-heading">')[0]
+        assert f"{points} TUM" in summary and "(0)" in summary
+
+
+@pytest.mark.parametrize(("query", "message"), [
+    ("period=week", "Za ta teden še ni rezultatov."),
+    ("period=season", "Za to sezono še ni rezultatov."),
+    ("group=faculties", "Za to sezono še ni rezultatov."),
+])
+def test_prazna_lestvica(monkeypatch, client, query, message):
+    client.application.debug = True
+    monkeypatch.setattr("app.student_rankings", lambda user, stats, period: ([], None))
+    monkeypatch.setattr("app.faculty_rankings", lambda user: ([], None))
+    page = client.get(f"/lestvica?predogled=lestvica&{query}").get_data(as_text=True)
+    assert message in page
+    assert "rank-summary" not in page and "rank-notice" not in page

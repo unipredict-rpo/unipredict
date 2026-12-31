@@ -21,6 +21,7 @@
     {% endfor %}
   </dl>
 
+  {% if stats.history %}
   <div class="my-tools" tabindex="-1">
     <div role="group" aria-label="Stanje napovedi">
       {% for key, title, count in [('all','Vse',stats.total_predictions),('active','Aktivne',stats.active),('finished','Zaključene',stats.finished)] %}
@@ -38,13 +39,17 @@
   </div>
 
   {% include "components/predictions_table.html" %}
-  <p class="my-empty" {% if stats.history %}hidden{% endif %}>
-    {{ 'Ni ustreznih napovedi.' if stats.history else 'Nisi še oddal nobene napovedi.' }}
-  </p>
+  <p class="my-empty" hidden>Ni ustreznih napovedi.</p>
   <footer>
     <small role="status" aria-live="polite"></small>
     <nav class="prediction-pages" aria-label="Strani mojih napovedi" hidden></nav>
   </footer>
+  <script defer src="{{ url_for('static', filename='js/my_predictions.js') }}"></script>
+  {% else %}
+  <div class="my-empty">
+    <p>Nisi še oddal nobene napovedi.</p>
+    <a class="btn btn-primary" href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi">Poglej dogodke</a>
+  </div>
+  {% endif %}
 </section>
-<script defer src="{{ url_for('static', filename='js/my_predictions.js') }}"></script>
 {% endblock %}

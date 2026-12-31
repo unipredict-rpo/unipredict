@@ -8,7 +8,7 @@ DEMO_USERNAME = "drag1sa"
 DEMO_FACULTY = "FERI"
 
 
-def student_rankings(user, period="week"):
+def student_rankings(user, stats, period="week"):
     """Vrne vrstice lestvice in uvrstitev trenutnega študenta."""
     # dobicek tega in prejsnjega tedna v predogledu drugega tedna sezone
     students = [
@@ -23,12 +23,13 @@ def student_rankings(user, period="week"):
     ]
     # administrator samo pregleduje lestvico
     personal = None
-    if not user.is_authenticated:
-        personal = (DEMO_USERNAME, DEMO_FACULTY, 250, 500)
-    elif user.role == VLOGA_STUDENT:
-        faculty = user.user.faculty
-        personal = (user.username, faculty.short_name if faculty else "—", 250, 500)
-    if personal:
+    if not user.is_authenticated or user.role == VLOGA_STUDENT:
+        username, faculty = DEMO_USERNAME, DEMO_FACULTY
+        if user.is_authenticated:
+            username = user.username
+            faculty = user.user.faculty.short_name if user.user.faculty else "—"
+        week = stats["week_profit"]
+        personal = (username, faculty, week, stats["profit"] - week)
         students.append(personal)
 
     def profit_for_period(student):
