@@ -69,3 +69,14 @@ Pri povezavi z API-jem zamenjaj testni seznam in funkcijo `saveDemoAction` v
 `administration.js`. Uporabi prave ID-je dogodkov in kategorij, čase v UTC
 ter žeton CSRF. Po potrditvi znova preberi podatke. Ob napaki naj obrazec
 ostane odprt. Pravice, rok in dovoljene spremembe mora preveriti tudi strežnik.
+
+## Moje napovedi (naloga 3.7)
+
+Stran je dostopna študentu iz stranskega menija, uporabniškega menija in profila.
+V razvojnem načinu jo lahko preveriš tudi s [testnimi napovedmi](http://localhost:8000/moje-napovedi?predogled=napovedi).
+Predogled prikazuje že pripravljene primere. Poskusna oddaja ne doda vrstice.
+
+1. Primerjaj število napovedi in uspešnost s profilom. Uspešnost upošteva samo pravilne in napačne napovedi. Skupni izid je neto dobiček, stanje v meniju pa upošteva tudi vložke za tekoči teden.
+2. Preveri »Aktivne« (tudi tiste, ki čakajo na izid) in »Zaključene« (tudi razveljavljene z izidom 0 TUM). Filtri ne spreminjajo osebne statistike.
+3. Poišči »kosarkar«, poskusi iskanje brez zadetkov, zamenjaj vrstni red in preveri drugo stran. Klikni vrstico in primerjaj izbiro in vložek s podrobnostmi.
+4. Preveri kartice na ozkem zaslonu in v temni temi. Pri povezavi s profilnim API-jem nadomesti testno zgodovino iz `demo_prediction_stats` s podatki prijavljenega študenta, urejenimi po času oddaje.

@@ -173,3 +173,220 @@
   background: var(--surface);
   border-radius: .75rem;
 }
+
+@media (max-width: 1100px) {
+  .my-list th, .my-list td {
+    padding: .7rem .55rem;
+  }
+
+  .my-list td a {
+    gap: .65rem;
+  }
+
+  .my-stats div + div {
+    padding-left: 2vw;
+  }
+}
+
+@media (max-width: 940px) {
+  .my-tools {
+    gap: .65rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    border: 0;
+  }
+
+  .my-tools [role=group] {
+    grid-column: 1 / -1;
+    width: 100%;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .my-tools label, .my-tools select {
+    width: 100%;
+    margin: 0;
+  }
+
+  .my-list table, .my-list tbody {
+    display: block;
+  }
+
+  .my-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .my-list tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.5fr;
+    align-items: center;
+    padding: 1rem;
+    row-gap: .9rem;
+  }
+
+  .my-list tr:first-child {
+    border-top: 0;
+  }
+
+  .my-list td:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 0;
+  }
+
+  .my-list img {
+    width: clamp(72px, 22vw, 125px);
+    aspect-ratio: 1.5;
+  }
+
+  .my-list td:not(:first-child) {
+    padding: 0 .65rem;
+    font-size: .9rem;
+  }
+
+  .my-list td:nth-child(2) {
+    padding-left: 0;
+  }
+
+  .my-list td:nth-child(n+3) {
+    border-left: 1px solid var(--border);
+  }
+
+  .my-list td[data-label]::before {
+    display: block;
+    content: attr(data-label);
+    color: var(--secondary);
+    font-size: .8rem;
+  }
+
+  .my-list td:last-child {
+    padding-right: 0;
+    white-space: normal;
+  }
+
+  .my-status {
+    justify-content: center;
+    gap: .35rem;
+    line-height: 1.2;
+  }
+
+  .my-status svg {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  #moje-napovedi header span {
+    display: none;
+  }
+
+  .my-stats {
+    grid-template-columns: 1fr 1fr;
+    margin: .65rem 0;
+  }
+
+  .my-stats div, .my-stats div + div {
+    padding: .55rem 0;
+    border: 0;
+  }
+
+  .my-stats div:nth-child(even) {
+    border-left: 1px solid var(--border);
+    padding-left: 4vw;
+  }
+
+  .my-stats div:nth-child(n+3) {
+    border-top: 1px solid var(--border);
+  }
+
+  .my-stats dt {
+    font-size: .9rem;
+    color: var(--secondary);
+  }
+
+  .my-tools {
+    font-size: .9rem;
+    margin-bottom: .9rem;
+  }
+
+  .my-tools [role=group] {
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  .my-tools button {
+    padding: .75rem .25rem;
+  }
+
+  .my-tools select {
+    min-height: 44px;
+  }
+
+  .my-tools input[type=search] {
+    min-height: 44px;
+    padding-inline: 2.1rem .25rem;
+  }
+
+  .my-tools label svg {
+    left: .6rem;
+  }
+
+  .my-list tr {
+    padding: .8rem;
+    grid-template-columns: 1fr 1fr 1fr minmax(7.9rem, 1.5fr);
+  }
+
+  .my-list td:first-child {
+    font-size: .94rem;
+  }
+
+  .my-list small {
+    font-size: .75rem;
+  }
+
+  .my-list td:not(:first-child) {
+    font-size: .81rem;
+    padding-inline: .4rem;
+  }
+
+  .my-list td[data-label]::before {
+    font-size: .72rem;
+  }
+
+  .my-list td:nth-child(2) { padding-left: 0; }
+  .my-list td:last-child { padding-right: 0; }
+
+  #moje-napovedi footer {
+    flex-wrap: wrap;
+    gap: .65rem;
+    font-size: .9rem;
+  }
+}
+
+@media (max-width: 380px) {
+  #moje-napovedi {
+    padding-inline: .7rem;
+  }
+
+  .my-list tr {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: .65rem;
+  }
+
+  .my-list td:last-child {
+    grid-column: 1 / -1;
+    border: 0;
+    padding: 0;
+  }
+
+  .my-status {
+    justify-content: start;
+  }
+
+  .my-tools button, .my-stats dt {
+    font-size: .81rem;
+  }
+}
