@@ -366,11 +366,7 @@
   }
 }
 
-@media (max-width: 380px) {
-  #moje-napovedi {
-    padding-inline: .7rem;
-  }
-
+@media (max-width: 420px) {
   .my-list tr {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     row-gap: .65rem;
@@ -384,6 +380,12 @@
 
   .my-status {
     justify-content: start;
+  }
+}
+
+@media (max-width: 380px) {
+  #moje-napovedi {
+    padding-inline: .7rem;
   }
 
   .my-tools button, .my-stats dt {
