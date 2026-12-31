@@ -12,7 +12,9 @@ from app.api import api
 from app.database import db, migrate
 from app.database.zacetni_podatki import KATEGORIJE, seed_ukaz
 from app.services.auth import admin_required, init_auth
-from app.demo_events import DEMO_EVENTS, FEATURED_EVENT, demo_admin_events, demo_event_details
+from app.demo_events import (
+    DEMO_EVENTS, FEATURED_EVENT, demo_admin_events, demo_event_details, demo_prediction_stats,
+)
 
 
 def create_app(database_url=None):
@@ -34,6 +36,14 @@ def create_app(database_url=None):
 
     def is_admin():
         return current_user.is_authenticated and current_user.role == models.VLOGA_ADMIN
+
+    @app.context_processor
+    def student_preview():
+        preview = app.debug and request.args.get("predogled") in {"domov", "profil", "dogodek", "lestvica", "napovedi"}
+        if is_admin() or not (current_user.is_authenticated or preview):
+            return {}
+        stats = demo_prediction_stats()
+        return dict(prediction_stats=stats, balance_text=f"{stats['available_points']:,} TUM".replace(",", "."))
 
     @app.context_processor
     def display_user():
@@ -64,6 +74,15 @@ def create_app(database_url=None):
             "event_detail.html", event=event,
             details=demo_event_details(event_id),
         )
+
+    @app.get("/moje-napovedi")
+    def my_predictions():
+        preview = app.debug and not current_user.is_authenticated and request.args.get("predogled") == "napovedi"
+        if not current_user.is_authenticated and not preview:
+            return redirect(url_for("index"))
+        if is_admin():
+            return redirect(url_for("administration"))
+        return render_template("my_predictions.html", preview=preview)
 
     @app.get("/administracija")
     @admin_required

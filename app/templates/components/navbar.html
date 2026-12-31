@@ -9,7 +9,7 @@
   <button class="mobile" data-menu aria-label="Odpri meni" aria-expanded="false"><i data-lucide="panel-left"></i></button>
   <a href="{{ url_for('index', predogled='domov' if preview else none) }}"><img class="brand" src="/static/images/logo.png" alt="UniPredict"></a>
   <div class="account">
-    {% if profile_page or detail_page or leaderboard_page or admin_page %}
+    {% if profile_page or detail_page or leaderboard_page or admin_page or predictions_page %}
       <a class="prediction-search" href="{{ url_for('index', predogled='domov' if preview else none) }}#iskanje" aria-label="Išči napovedi">
         <i data-lucide="search"></i>
       </a>
@@ -37,7 +37,7 @@
     {% if is_admin %}
     <a href="{{ url_for('administration') }}" aria-label="Upravljanje dogodkov"><i data-lucide="shield-check"></i></a>
     {% else %}
-    <span class="points"><i data-lucide="coins"></i> <span data-tum>1.250 TUM</span></span>
+    <span class="points"><i data-lucide="coins"></i> <span data-tum>{{ balance_text }}</span></span>
     <button class="alert-bell" popovertarget="alerts" aria-label="Obvestila">
       <i data-lucide="bell"></i>
       {% if alerts %}
@@ -78,7 +78,7 @@
   {% if not is_admin %}
   <div class="account-balance">
     <i data-lucide="coins"></i> Stanje
-    <strong data-tum>1.250 TUM</strong>
+    <strong data-tum>{{ balance_text }}</strong>
   </div>
 
   {% endif %}
@@ -88,9 +88,9 @@
     {% else %}
     <a href="/?predogled=profil"><i data-lucide="user"></i> Moj profil</a>
     <a href="/?predogled=profil&amp;tab=nastavitve"><i data-lucide="settings"></i> Nastavitve</a>
-    <button disabled title="Še ni na voljo">
+    <a href="{{ url_for('my_predictions', predogled='napovedi' if preview else none) }}">
       <i data-lucide="chart-no-axes-column"></i> Moje napovedi
-    </button>
+    </a>
     {% endif %}
     <button id="account-theme" role="switch" aria-checked="false">
       <i data-lucide="moon"></i> Temna tema

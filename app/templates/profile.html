@@ -26,14 +26,19 @@
 
   <dl class="profile-stats">
     {% for label, value in [
-      ("Stanje", "1.250 TUM"),
+      ("Stanje", balance_text),
       ("Mesto na lestvici", (personal.rank ~ ".") if personal else "—"),
-      ("Uspešnost", "67 %"),
-      ("Vse napovedi", "18")
+      ("Uspešnost", prediction_stats.success_label),
+      ("Vse napovedi", prediction_stats.total_predictions)
     ] %}
       <div>
         <dt>{{ label }}</dt>
-        <dd>{{ value }}</dd>
+        {% if loop.last %}
+          <dd><a href="{{ url_for('my_predictions', predogled='napovedi' if preview else none) }}"
+                 aria-label="Moje napovedi ({{ value }})">{{ value }}</a></dd>
+        {% else %}
+          <dd>{{ value }}</dd>
+        {% endif %}
       </div>
     {% endfor %}
   </dl>
@@ -43,7 +48,7 @@
       <h2>Pregled uspešnosti</h2>
       <figure class="balance-chart">
         <figcaption>Stanje točk</figcaption>
-        {% set balances = [900, 980, 1050, 1120, 1180, 1250] %}
+        {% set balances = [900, 980, 1050, 1120, 1180, prediction_stats.available_points] %}
         <svg viewBox="0 0 600 200" role="img" aria-label="Stanje po tednih v TUM: {{ balances | join(', ') }}">
           <defs>
             <linearGradient id="balance-fill" x2="0" y2="1">
@@ -82,17 +87,10 @@
     <section class="profile-panel">
       <h2>Zgodovina točk</h2>
       <ul class="points-history" id="history" tabindex="0" aria-label="Zgodovina točk">
-        {% for date, change in [
-          ("12. jan. 2027", 150),
-          ("10. jan. 2027", -50),
-          ("5. jan. 2027", 200),
-          ("2. jan. 2027", -50),
-          ("29. dec. 2026", 100),
-          ("27. dec. 2026", -100)
-        ] %}
+        {% for date, label, change in prediction_stats.changes %}
           <li>
-            <span>{{ date }}</span>
-            {{ "Uspešna napoved" if change > 0 else "Oddana napoved" }}
+            <span>{{ date.strftime('%d. %m. %Y') }}</span>
+            {{ label }}
             <b class="{{ 'good' if change > 0 else 'bad' }}">{{ "%+d"|format(change) }} TUM</b>
           </li>
         {% endfor %}

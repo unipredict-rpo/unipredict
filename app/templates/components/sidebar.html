@@ -1,14 +1,19 @@
 <div class="scrim" hidden></div>
 <nav class="sidebar" aria-label="Glavna navigacija">
   <button data-menu aria-label="Meni" aria-expanded="false"><i data-lucide="panel-left"></i><span>Meni</span></button>
-  <div class="mobile">{% if guest %}Gost{% elif is_admin %}Administrator{% else %}Študent · <span data-tum>1.250 TUM</span>{% endif %}</div>
-  <a href="{{ url_for('index', predogled='domov' if preview else none) if profile_page or detail_page or leaderboard_page or admin_page else '#domov' }}" aria-label="Domov"
-     {% if not profile_page and not detail_page and not leaderboard_page and not admin_page %}aria-current="page"{% endif %}><i data-lucide="house"></i><span>Domov</span></a>
+  <div class="mobile">{% if guest %}Gost{% elif is_admin %}Administrator{% else %}Študent · <span data-tum>{{ balance_text }}</span>{% endif %}</div>
+  <a href="{{ url_for('index', predogled='domov' if preview else none) if profile_page or detail_page or leaderboard_page or admin_page or predictions_page else '#domov' }}" aria-label="Domov"
+     {% if not profile_page and not detail_page and not leaderboard_page and not admin_page and not predictions_page %}aria-current="page"{% endif %}><i data-lucide="house"></i><span>Domov</span></a>
   {% for name, icon in [("Moje napovedi","chart-no-axes-column"),("Lestvica","trophy"),("Moj profil","user")] if not is_admin or name != "Moj profil" %}
     {% if is_admin and name == "Moje napovedi" %}
       <a href="{{ url_for('administration') }}" aria-label="Administracija"
          {% if admin_page %}aria-current="page"{% endif %}>
         <i data-lucide="shield-check"></i><span>Administracija</span>
+      </a>
+    {% elif not guest and name == "Moje napovedi" %}
+      <a href="{{ url_for('my_predictions', predogled='napovedi' if preview else none) }}" aria-label="Moje napovedi"
+         {% if predictions_page %}aria-current="page"{% endif %}>
+        <i data-lucide="{{ icon }}"></i><span>{{ name }}</span>
       </a>
     {% elif not guest and name == "Lestvica" %}
       <a href="{{ url_for('leaderboard', predogled='lestvica' if preview else none) }}" aria-label="Lestvica"

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set predictions_page = true %}
+{% block title %}Moje napovedi{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/my_predictions.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set stats = prediction_stats %}
+<section class="page" id="moje-napovedi" aria-labelledby="my-title">
+  <header>
+    <h1 id="my-title">Moje napovedi</h1>
+    <span>Pregled tvojih napovedi</span>
+  </header>
+  <dl class="my-stats">
+    {% for name, value in [
+      ('Aktivne napovedi', stats.active), ('Zaključene napovedi', stats.finished),
+      ('Uspešnost', stats.success_label), ('Skupni izid', ('+' if stats.profit > 0 else '') ~ stats.profit ~ ' TUM')
+    ] %}
+      <div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+
+  <div class="my-tools" tabindex="-1">
+    <div role="group" aria-label="Stanje napovedi">
+      {% for key, title, count in [('all','Vse',stats.total_predictions),('active','Aktivne',stats.active),('finished','Zaključene',stats.finished)] %}
+        <button data-filter="{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ title }} ({{ count }})</button>
+      {% endfor %}
+    </div>
+    <label>
+      <i data-lucide="search"></i>
+      <input type="search" placeholder="Poišči napoved" aria-label="Poišči napoved po vprašanju ali kategoriji">
+    </label>
+    <select aria-label="Razvrsti po času oddaje">
+      <option value="newest">Najnovejše</option>
+      <option value="oldest">Najstarejše</option>
+    </select>
+  </div>
+
+  {% include "components/predictions_table.html" %}
+  <p class="my-empty" {% if stats.history %}hidden{% endif %}>
+    {{ 'Ni ustreznih napovedi.' if stats.history else 'Nisi še oddal nobene napovedi.' }}
+  </p>
+  <footer>
+    <small role="status" aria-live="polite"></small>
+    <nav class="prediction-pages" aria-label="Strani mojih napovedi" hidden></nav>
+  </footer>
+</section>
+<script defer src="{{ url_for('static', filename='js/my_predictions.js') }}"></script>
+{% endblock %}

@@ -168,3 +168,42 @@ def test_lestvica_fakultet(client):
     assert page.count('place-3"') == 2 and 'place-4"' not in page
     assert "Ta teden" not in page
     assert "group=students&amp;period=week&amp;predogled=lestvica" in page
+
+
+def test_moje_napovedi_in_povezava_na_dogodek(client):
+    pot = "/moje-napovedi?predogled=napovedi"
+    assert client.get(pot).status_code == 302
+    client.application.debug = True
+    assert client.get("/moje-napovedi").status_code == 302
+    stran = client.get(pot).get_data(as_text=True)
+    assert 'href="/dogodki/1?nazaj=moje&amp;predogled=dogodek"' in stran
+    assert 'href="/dogodki/5?' not in stran
+    assert "Razveljavljena" in stran and "Čaka na izid" in stran
+    podrobnosti = client.get("/dogodki/1?nazaj=moje&predogled=dogodek").get_data(as_text=True)
+    assert 'class="event-back" href="/moje-napovedi?predogled=napovedi"' in podrobnosti
+
+
+def test_statistika_ne_steje_neodlocenih_in_razveljavljenih_v_uspesnost():
+    from datetime import datetime
+    from app.demo_events import demo_prediction_stats
+
+    stats = demo_prediction_stats(datetime.fromisoformat("2026-12-31T12:00:00+01:00"))
+    assert stats["active"] == 3 and stats["finished"] == 8
+    assert stats["total_predictions"] == 11
+    assert stats["success_label"] == "71 %"  # 5 od 7 znanih izidov
+    assert stats["profit"] == 750
+    assert stats["available_points"] == 1000 + 250 - 50 - 100
+    assert sum(change for _, _, change in stats["changes"]) == 750 - 250
+
+
+def test_prazna_zgodovina(monkeypatch, client):
+    from app import demo_events
+
+    monkeypatch.setattr(demo_events, "DEMO_EVENTS", [])
+    event = list(demo_events.FEATURED_EVENT)
+    event[4] = None
+    monkeypatch.setattr(demo_events, "FEATURED_EVENT", event)
+    client.application.debug = True
+    stran = client.get("/moje-napovedi?predogled=napovedi").get_data(as_text=True)
+    assert "Nisi še oddal nobene napovedi." in stran
+    assert "<dt>Uspešnost</dt><dd>—</dd>" in stran

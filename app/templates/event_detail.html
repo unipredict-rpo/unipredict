@@ -13,8 +13,12 @@
 {% block title %}Podrobnosti dogodka{% endblock %}
 {% block content %}
 <section class="page event-detail" aria-labelledby="event-title">
+  {% if request.args.get('nazaj') == 'moje' and not guest and not is_admin %}
+  <a class="event-back" href="{{ url_for('my_predictions', predogled='napovedi' if preview else none) }}"><i data-lucide="arrow-left"></i> Moje napovedi</a>
+  {% else %}
   <a class="event-back" href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi"><i data-lucide="arrow-left"></i> Vse napovedi</a>
 
+  {% endif %}
   <header>
     <div class="event-detail-labels">
       <strong><i data-lucide="tag"></i> {{ category }}</strong>

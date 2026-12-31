@@ -251,3 +251,17 @@ def test_administracija_in_podrobnosti_brez_oddaje(client):
         assert 'id="event-prediction-form"' not in stran
         assert "data-tum" not in stran
         assert ("action=cancel" in stran) == (event_id in (5, 2))
+
+
+def test_moje_napovedi_samo_za_studenta(client):
+    assert client.get("/moje-napovedi").status_code == 302
+    login_student(client)
+    stran = client.get("/moje-napovedi").get_data(as_text=True)
+    assert 'href="/dogodki/1?nazaj=moje"' in stran
+    profil = client.get("/?predogled=profil").get_data(as_text=True)
+    assert 'href="/moje-napovedi"' in profil
+    for value in ["71 %", "1.100 TUM"]:
+        assert value in stran and value in profil
+    post(client, "logout")
+    post(client, "login", {"email": "admin@unipredict.local", "password": GESLO})
+    assert client.get("/moje-napovedi?predogled=napovedi").location == "/administracija"
