@@ -1,8 +1,17 @@
-# 2.3 – Začetna stran, prijava in profil
+# Uporabniški vmesnik UniPredict
+
+## Začetna stran, prijava in profil (naloga 2.3)
 
 Aplikacijo zaženi po navodilih v [README](../README.md). Začetna stran je na <http://localhost:8000/>. V razvojnem načinu odpri [predogled profila](http://localhost:8000/?predogled=profil) ali [nastavitve profila](http://localhost:8000/?predogled=profil&tab=nastavitve).
 
-Predogled uporablja testne podatke. Prijava, registracija, ponastavitev gesla in trajno shranjevanje profila še niso povezani z API-jem. Spremembe osebnih podatkov veljajo do ponovnega nalaganja strani. Tema in izbire za obvestila se shranijo v brskalniku.
+Prijava, registracija, odjava in seznam fakultet uporabljajo API. Za preizkus prijave
+najprej pripravi bazo in začetne podatke po navodilih v README. Predogled v razvojnem
+načinu ne ustvari uporabniškega računa in ne omogoča dostopa do administracije.
+
+Dogodki, napovedi, točke in lestvici za zdaj uporabljajo testne podatke.
+Ponastavitev gesla in urejanje profila še nista povezana z API-jem. Spremembe
+osebnih podatkov veljajo do ponovnega nalaganja strani. Tema in izbire za obvestila
+se shranijo v brskalniku.
 
 ## Ročni preizkus
 
@@ -51,9 +60,28 @@ V testnem prikazu se termini določijo glede na tekoči teden v časovnem pasu
 `Europe/Ljubljana`. Teden določa rok za oddajo, tudi če se dogodek začne v naslednjem tednu.
 Časi v atributih `datetime` so v UTC. Končno veljavnost oddaje preveri strežnik.
 
+## Lestvici (naloga 3.7)
+
+Prijavi se kot študent in v meniju izberi **Lestvica**. V razvojnem načinu
+lahko brez prijave odpreš [tedensko lestvico](http://localhost:8000/lestvica?predogled=lestvica),
+[sezonsko lestvico](http://localhost:8000/lestvica?predogled=lestvica&period=season)
+ali [lestvico fakultet](http://localhost:8000/lestvica?predogled=lestvica&group=faculties).
+
+1. V tedenskem predogledu si deliš 5. mesto s 1.250 TUM (+250). Naslednje mesto je 7. Razpoložljivo stanje v meniju je 1.100 TUM, ker sta v odprtih napovedih še vložka 50 in 100 TUM.
+2. Izberi »Sezona«. Primer prikazuje drugi teden sezone, 2. mesto in 2.750 TUM (+750). Preklop obdobja ne spremeni razpoložljivega stanja.
+3. Izberi »Fakultete«. Prikazana je samo sezonska lestvica po povprečnem dobičku. V predogledu je FERI druga (+287,50 TUM). Za uvrstitev so potrebni vsaj trije aktivni študenti. Če tvoje fakultete med uvrščenimi ni, se nad lestvico izpiše obvestilo.
+4. Preveri še vrnitev na »Študenti«, izbrano obdobje, prikaz na telefonu in temno temo. Administrator vidi obe lestvici brez osebne uvrstitve.
+5. Brez napovedi ima študent začetne točke in dobiček 0. Na profilu in v »Moje napovedi« se prikaže povezava do dogodkov. Če je celotna lestvica prazna, se v tabeli izpiše obvestilo.
+
+Pri povezavi z API-jem zamenjaj testne vrstice iz `app/demo_rankings.py`.
+Osebno vrstico poišči po `user_id`, fakulteto po `faculty_id`. Za oznako
+lastne vrstice uporabi isti objekt iz seznama. Mesto, točke, dobiček in
+povprečje naj določi strežnik.
+
 ## Administracija (naloga 3.7)
 
-Prijavi se z začetnim skrbniškim računom in odpri **Administracija** v stranskem
+Prijavi se z računom `admin@unipredict.local` in geslom, ki je veljalo ob ustvarjanju
+začetnih podatkov. Odpri **Administracija** v stranskem
 meniju ali na strani dogodka. Pot `/administracija` preveri vlogo na strežniku.
 Gost dobi odgovor 401, študent 403. Administrator nima obrazca za oddajo napovedi.
 
