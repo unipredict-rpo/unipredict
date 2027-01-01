@@ -125,3 +125,112 @@ def test_podatki_vseh_dogodkov(client):
         assert details["local_deadline"] <= details["local_start"]
         assert f'data-deadline datetime="{details["deadline"]}"' in stran
         assert f'datetime="{details["starts_at"]}"' in stran
+
+
+def test_lestvica_gost_in_predogled(client):
+    assert client.get("/lestvica").status_code == 302
+    assert client.get("/lestvica?predogled=lestvica").status_code == 302
+    client.application.debug = True
+    stran = client.get("/lestvica?predogled=lestvica").get_data(as_text=True)
+    assert "Tvoja uvrstitev" in stran
+    assert stran.count('class="rank-me"') == 1
+    assert stran.count('place-5"') == 2
+    assert 'place-6"' not in stran
+    assert 'place-7"' in stran
+    assert 'aria-label="Lestvica"' in stran
+    assert 'href="/?predogled=domov#iskanje"' in stran
+
+
+def test_sezonska_lestvica(client):
+    url = "/lestvica?predogled=lestvica&period=season"
+    assert client.get(url).status_code == 302
+    client.application.debug = True
+    season = client.get(url).get_data(as_text=True)
+    assert "Sezonska lestvica študentov" in season
+    assert "2.750 TUM" in season and "(+750)" in season
+    assert "<b>#2</b>" in season
+    assert season.index("SaraNovak") < season.index("LukaK")
+    assert 'class="rank-me"' in season
+    assert "period=week&amp;predogled=lestvica" in season
+    week = client.get(url.replace("season", "unknown")).get_data(as_text=True)
+    assert "Tedenska lestvica študentov" in week and "<b>#5</b>" in week
+
+
+def test_lestvica_fakultet(client):
+    url = "/lestvica?predogled=lestvica&group=faculties&period=week"
+    assert client.get(url).status_code == 302
+    client.application.debug = True
+    page = client.get(url).get_data(as_text=True)
+    assert "Sezonska lestvica fakultet" in page
+    assert "Tvoja fakulteta" in page and "<b>#2</b>" in page
+    assert page.count('class="rank-me"') == 1
+    assert "+287,50 TUM" in page and "-62,50 TUM" in page
+    assert page.count('place-3"') == 2 and 'place-4"' not in page
+    assert "Ta teden" not in page
+    assert "group=students&amp;period=week&amp;predogled=lestvica" in page
+
+
+def test_moje_napovedi_in_povezava_na_dogodek(client):
+    pot = "/moje-napovedi?predogled=napovedi"
+    assert client.get(pot).status_code == 302
+    client.application.debug = True
+    assert client.get("/moje-napovedi").status_code == 302
+    stran = client.get(pot).get_data(as_text=True)
+    assert 'href="/dogodki/1?nazaj=moje&amp;predogled=dogodek"' in stran
+    assert 'href="/dogodki/5?' not in stran
+    assert "Razveljavljena" in stran and "Čaka na izid" in stran
+    podrobnosti = client.get("/dogodki/1?nazaj=moje&predogled=dogodek").get_data(as_text=True)
+    assert 'class="event-back" href="/moje-napovedi?predogled=napovedi"' in podrobnosti
+
+
+def test_statistika_ne_steje_neodlocenih_in_razveljavljenih_v_uspesnost():
+    from datetime import datetime
+    from app.demo_events import demo_prediction_stats
+
+    stats = demo_prediction_stats(datetime.fromisoformat("2026-12-31T12:00:00+01:00"))
+    assert stats["active"] == 3 and stats["finished"] == 8
+    assert stats["total_predictions"] == 11
+    assert stats["success_label"] == "71 %"  # 5 od 7 znanih izidov
+    assert stats["profit"] == 750
+    assert stats["available_points"] == 1000 + 250 - 50 - 100
+    assert sum(change for _, _, change in stats["changes"]) == 750 - 250
+
+
+def test_prazna_zgodovina(monkeypatch, client):
+    from app import demo_events
+
+    monkeypatch.setattr(demo_events, "DEMO_EVENTS", [])
+    event = list(demo_events.FEATURED_EVENT)
+    event[4] = None
+    monkeypatch.setattr(demo_events, "FEATURED_EVENT", event)
+    client.application.debug = True
+    stran = client.get("/moje-napovedi?predogled=napovedi").get_data(as_text=True)
+    assert "Nisi še oddal nobene napovedi." in stran
+    assert "<dt>Uspešnost</dt><dd>—</dd>" in stran
+    assert "my_predictions.js" not in stran and 'class="my-tools"' not in stran
+    assert 'href="/?predogled=domov#napovedi"' in stran
+
+    profil = client.get("/?predogled=profil").get_data(as_text=True)
+    assert "Nisi še oddal nobene napovedi." in profil
+    assert "balance-chart" not in profil and "points-history" not in profil
+    assert "1.000 TUM" in profil
+
+    for period, points in [("week", "1.000"), ("season", "2.000")]:
+        page = client.get(f"/lestvica?predogled=lestvica&period={period}").get_data(as_text=True)
+        assert "Na lestvici imaš začetne točke." in page
+        summary = page.split('class="rank-summary">')[1].split('class="rank-heading">')[0]
+        assert f"{points} TUM" in summary and "(0)" in summary
+
+
+@pytest.mark.parametrize(("query", "message"), [
+    ("period=week", "Za ta teden še ni rezultatov."),
+    ("period=season", "Za to sezono še ni rezultatov."),
+    ("group=faculties", "Za to sezono še ni rezultatov."),
+])
+def test_prazna_lestvica(monkeypatch, client, query, message):
+    client.application.debug = True
+    monkeypatch.setattr("app.student_rankings", lambda user, stats, period: ([], None))
+    monkeypatch.setattr("app.faculty_rankings", lambda user: ([], None))
+    page = client.get(f"/lestvica?predogled=lestvica&{query}").get_data(as_text=True)
+    assert message in page
+    assert "rank-summary" not in page and "rank-notice" not in page

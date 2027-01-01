@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% set admin_page = true %}
+{% block title %}Administracija{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/administration.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="page admin" aria-labelledby="admin-title">
+  <header>
+    <h1 id="admin-title">Administracija</h1>
+    <button class="btn btn-primary" id="new-event"><i data-lucide="plus"></i> Nov dogodek</button>
+  </header>
+  <p>Testni prikaz · Spremembe veljajo le do ponovnega nalaganja strani.</p>
+  <div class="admin-tools">
+    <div role="group" aria-label="Stanje dogodka">
+      {% for value, title in [('all', 'Vsi'), ('open', 'Odprti'), ('waiting', 'Čakajo na izid'), ('resolved', 'Zaključeni'), ('cancelled', 'Razveljavljeni')] %}
+        <button data-filter="{{ value }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ title }} <span></span></button>
+      {% endfor %}
+    </div>
+    <input id="event-search" type="search" placeholder="Poišči dogodek…" aria-label="Išči po vprašanju ali kategoriji">
+  </div>
+  <p id="admin-message" role="status"></p>
+  <ul id="admin-events" aria-label="Dogodki"></ul>
+  <p id="admin-empty" hidden>Ni dogodkov za izbrane filtre.</p>
+  <noscript>Za upravljanje dogodkov omogoči JavaScript.</noscript>
+</section>
+
+<template id="event-row">
+  <li>
+    <div>
+      <small class="admin-category"></small>
+      <h2></h2>
+      <small>Rok: <time></time> · Napovedi: <span class="admin-count"></span></small>
+    </div>
+    <span class="event-status"></span>
+    <div class="admin-actions"></div>
+  </li>
+</template>
+
+<dialog id="admin-dialog" aria-labelledby="action-title">
+  <form method="dialog">
+    <header>
+      <h2 id="action-title"></h2>
+      <button type="button" aria-label="Zapri" data-close><i data-lucide="x"></i></button>
+    </header>
+    <p id="action-question"></p>
+    <fieldset id="event-fields">
+      <label>Vprašanje<input name="question" maxlength="255" required></label>
+      <label>Kategorija
+        <select name="category" required>
+          <option value="">Izberi kategorijo</option>
+          {% for category in categories %}<option>{{ category }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Kriterij za izid<textarea name="criterion" rows="3" maxlength="2000" required></textarea></label>
+      <div class="admin-dates">
+        <label>Rok za napoved<input type="datetime-local" name="deadline" required></label>
+        <label>Začetek dogodka<input type="datetime-local" name="starts_at" required></label>
+      </div>
+      <small id="date-note"></small>
+    </fieldset>
+    <fieldset id="result-fields">
+      <legend>Izid dogodka</legend>
+      <p id="result-criterion"></p>
+      <div class="admin-choices">
+        {% for value in ['DA', 'NE'] %}
+          <label><input type="radio" name="result" value="{{ value }}" required>{{ value }}</label>
+        {% endfor %}
+      </div>
+      <label>Vir ali kratko pojasnilo<textarea name="result_source" rows="3" maxlength="2000" required></textarea></label>
+    </fieldset>
+    <p id="admin-warning"></p>
+    <p role="alert" id="action-error"></p>
+    <footer>
+      <button type="button" class="btn text-reset" data-close>Prekliči</button>
+      <button type="submit" class="btn btn-primary"></button>
+    </footer>
+  </form>
+</dialog>
+<script type="application/json" id="admin-data">{{ events|tojson }}</script>
+<script defer src="{{ url_for('static', filename='js/administration.js') }}"></script>
+{% endblock %}

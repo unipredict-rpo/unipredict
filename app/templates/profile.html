@@ -12,10 +12,10 @@
   <div id="profile-overview" {% if settings_page %}hidden{% endif %}>
 
   <div class="profile-summary">
-    <span class="avatar" id="profile-avatar" aria-hidden="true"><span>DS</span><img alt="" hidden></span>
+    <span class="avatar" id="profile-avatar" aria-hidden="true"><span>{{ username[:2]|upper }}</span><img alt="" hidden></span>
     <div>
-      <h2 id="profile-name">Dragiša Savić</h2>
-      <b>FERI</b>
+      <h2 id="profile-name">{{ username }}</h2>
+      <b>{{ faculty_label }}</b>
       <p id="profile-program">Računalništvo in informacijske tehnologije</p>
       <small>Član od decembra 2026</small>
     </div>
@@ -26,24 +26,30 @@
 
   <dl class="profile-stats">
     {% for label, value in [
-      ("Stanje", "1.250 TUM"),
-      ("Mesto na lestvici", "24."),
-      ("Uspešnost", "67 %"),
-      ("Vse napovedi", "18")
+      ("Stanje", balance_text),
+      ("Mesto na lestvici", (personal.rank ~ ".") if personal else "—"),
+      ("Uspešnost", prediction_stats.success_label),
+      ("Vse napovedi", prediction_stats.total_predictions)
     ] %}
       <div>
         <dt>{{ label }}</dt>
-        <dd>{{ value }}</dd>
+        {% if loop.last %}
+          <dd><a href="{{ url_for('my_predictions', predogled='napovedi' if preview else none) }}"
+                 aria-label="Moje napovedi ({{ value }})">{{ value }}</a></dd>
+        {% else %}
+          <dd>{{ value }}</dd>
+        {% endif %}
       </div>
     {% endfor %}
   </dl>
 
+  {% if prediction_stats.history %}
   <div class="profile-overview">
     <section class="profile-panel">
       <h2>Pregled uspešnosti</h2>
       <figure class="balance-chart">
         <figcaption>Stanje točk</figcaption>
-        {% set balances = [900, 980, 1050, 1120, 1180, 1250] %}
+        {% set balances = [900, 980, 1050, 1120, 1180, prediction_stats.available_points] %}
         <svg viewBox="0 0 600 200" role="img" aria-label="Stanje po tednih v TUM: {{ balances | join(', ') }}">
           <defs>
             <linearGradient id="balance-fill" x2="0" y2="1">
@@ -82,23 +88,22 @@
     <section class="profile-panel">
       <h2>Zgodovina točk</h2>
       <ul class="points-history" id="history" tabindex="0" aria-label="Zgodovina točk">
-        {% for date, change in [
-          ("12. jan. 2027", 150),
-          ("10. jan. 2027", -50),
-          ("5. jan. 2027", 200),
-          ("2. jan. 2027", -50),
-          ("29. dec. 2026", 100),
-          ("27. dec. 2026", -100)
-        ] %}
+        {% for date, label, change in prediction_stats.changes %}
           <li>
-            <span>{{ date }}</span>
-            {{ "Uspešna napoved" if change > 0 else "Oddana napoved" }}
+            <span>{{ date.strftime('%d. %m. %Y') }}</span>
+            {{ label }}
             <b class="{{ 'good' if change > 0 else 'bad' }}">{{ "%+d"|format(change) }} TUM</b>
           </li>
         {% endfor %}
       </ul>
     </section>
   </div>
+  {% else %}
+  <div class="profile-panel p-4 text-center">
+    <p>Nisi še oddal nobene napovedi. Po prvi napovedi bo tu prikazana zgodovina točk.</p>
+    <a class="btn btn-primary" href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi">Poglej dogodke</a>
+  </div>
+  {% endif %}
   </div>
 </section>
 <dialog id="profile-edit" aria-labelledby="profile-edit-title">
@@ -107,21 +112,18 @@
     <small>Predogled. Uporabi testne podatke.</small>
 
     <div class="edit-avatar">
-      <span class="avatar" aria-hidden="true"><span>DS</span><img alt="" hidden></span>
+      <span class="avatar" aria-hidden="true"><span>{{ username[:2]|upper }}</span><img alt="" hidden></span>
       <label>Profilna slika
         <input id="edit-photo" type="file" accept="image/jpeg,image/png,image/webp">
       </label>
     </div>
     <p id="photo-error" role="status"></p>
 
-    <label>Ime in priimek
-      <input name="fullName" required maxlength="80" autofocus>
-    </label>
     <label>Vzdevek
-      <input name="nickname" required minlength="3" maxlength="20">
+      <input name="nickname" autofocus required minlength="3" maxlength="20">
     </label>
     <label>E-poštni naslov
-      <input type="email" name="email" required maxlength="255">
+      <input type="email" name="email" value="{{ current_user.email if current_user.is_authenticated else username ~ '@student.um.si' }}" required maxlength="255">
     </label>
     <label>Študijski program
       <input name="program" required maxlength="120">

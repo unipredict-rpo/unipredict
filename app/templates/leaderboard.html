@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% set leaderboard_page = true %}
+{% block title %}Lestvica{% endblock %}
+{% block styles %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/leaderboard.css') }}">
+{% endblock %}
+
+{% macro points(row) -%}
+  <strong class="rank-points">{{ "{:,}".format(row.points).replace(",", ".") }} TUM</strong>
+  <span class="rank-profit {{ 'positive' if row.profit > 0 else 'negative' if row.profit < 0 else '' }}">({{ "+" if row.profit > 0 }}{{ row.profit }})</span>
+{%- endmacro %}
+
+{% macro average(row) -%}
+  <strong class="rank-profit {{ 'positive' if row.average_profit > 0 else 'negative' if row.average_profit < 0 else '' }}">{{ '+' if row.average_profit > 0 }}{{ "%.2f"|format(row.average_profit)|replace(".", ",") }} TUM</strong>
+{%- endmacro %}
+
+{% block content %}
+{% set label = "Sezonska" if period == "season" else "Tedenska" %}
+<section class="page rankings" aria-labelledby="rank-title">
+  <h1 id="rank-title">Lestvica</h1>
+  {% if faculties %}
+    <p>Fakultete razvrščamo po povprečnem sezonskem dobičku. Za uvrstitev so potrebni vsaj trije aktivni študenti.</p>
+    {% if personal %}
+      <div class="rank-summary">
+        <strong>Tvoja fakulteta</strong>
+        <b>#{{ personal.rank }}</b>
+        <div class="rank-person"><i data-lucide="landmark"></i><strong>{{ personal.faculty_short_name }}</strong></div>
+        <div>{{ average(personal) }}</div>
+      </div>
+    {% elif rows and not is_admin and faculty_label %}
+      <p class="rank-notice">Tvoja fakulteta ({{ faculty_label }}) v tej sezoni še ni uvrščena.</p>
+    {% endif %}
+  {% else %}
+  <p>{{ label }} uvrstitev študentov po dobičku. V oklepaju je prikazan dobiček ali izguba.</p>
+  {% if personal %}
+    <div class="rank-summary">
+      <strong>Tvoja uvrstitev</strong>
+      <b>#{{ personal.rank }}</b>
+      <div class="rank-person">
+        <span class="rank-avatar" aria-hidden="true">{{ personal.username[:2]|upper }}</span>
+        <div><strong>{{ personal.username }}</strong><small>{{ personal.faculty_short_name }}</small></div>
+      </div>
+      <div>{{ points(personal) }}</div>
+    </div>
+  {% endif %}
+  {% if not is_admin and rows and not prediction_stats.history %}
+    <p class="rank-notice">Nisi še oddal nobene napovedi. Na lestvici imaš začetne točke.</p>
+  {% endif %}
+  {% endif %}
+  <div class="rank-heading">
+    <nav class="rank-tabs" aria-label="Vrsta lestvice">
+      {% for group, title in [('students', 'Študenti'), ('faculties', 'Fakultete')] %}
+        <a href="{{ url_for('leaderboard', group=group, period=period, predogled='lestvica' if preview else none) }}"
+           {% if faculties == (group == 'faculties') %}aria-current="page"{% endif %}>{{ title }}</a>
+      {% endfor %}
+    </nav>
+    {% if faculties %}
+    <span class="rank-season"><i data-lucide="calendar-days"></i> Sezona</span>
+    {% else %}
+    <nav class="rank-period" aria-label="Obdobje lestvice">
+      {% for value, title in [('week', 'Ta teden'), ('season', 'Sezona')] %}
+        <a href="{{ url_for('leaderboard', period=value, predogled='lestvica' if preview else none) }}"
+           {% if period == value %}aria-current="page"{% endif %}>{{ title }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+  </div>
+  <div class="rank-table">
+    {% if faculties %}
+    <table class="faculty-table" aria-label="Sezonska lestvica fakultet">
+      <thead><tr><th scope="col">Mesto</th><th scope="col">Fakulteta</th><th scope="col">Aktivni študenti</th><th scope="col">Povprečni dobiček</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr {% if row is sameas personal %}class="rank-me"{% endif %}>
+            <td><span class="rank-place place-{{ row.rank }}">{{ row.rank }}</span></td>
+            <th scope="row">
+              <abbr title="{{ row.faculty_name }}">{{ row.faculty_short_name }}</abbr>
+              <small>{{ row.faculty_name }}</small>
+              <small class="faculty-count">Aktivni: {{ row.active_students }}</small>
+            </th>
+            <td>{{ row.active_students }}</td>
+            <td>{{ average(row) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4">Za to sezono še ni rezultatov.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <table aria-label="{{ label }} lestvica študentov">
+      <thead><tr><th scope="col">Mesto</th><th scope="col">Študent</th><th scope="col">Fakulteta</th><th scope="col">Točke (dobiček)</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr {% if row is sameas personal %}class="rank-me"{% endif %}>
+            <td><span class="rank-place place-{{ row.rank }}">{{ row.rank }}</span></td>
+            <th scope="row">
+              <div class="rank-person">
+                <span class="rank-avatar" aria-hidden="true">{{ row.username[:2]|upper }}</span>
+                <div class="rank-identity">
+                  {{ row.username }}
+                  {% if row is sameas personal %}<small>Ti</small>{% endif %}
+                  <span>{{ row.faculty_short_name }}</span>
+                </div>
+              </div>
+            </th>
+            <td>{{ row.faculty_short_name }}</td>
+            <td>{{ points(row) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="4">Za {{ 'to sezono' if period == 'season' else 'ta teden' }} še ni rezultatov.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

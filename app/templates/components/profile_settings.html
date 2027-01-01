@@ -39,11 +39,15 @@
     <div class="settings-row settings-appearance">
       <div>
         <b>Študentski e-poštni naslov</b>
-        <div>d•••••@student.um.si</div>
+        <div id="profile-email"></div>
         <small>E-poštni naslov je vezan na študentski račun.</small>
       </div>
       <div class="settings-actions">
-        <a href="/">Odjava</a>
+        {% if preview %}
+          <a href="/">Odjava</a>
+        {% else %}
+          <button type="button" id="settings-logout">Odjava</button>
+        {% endif %}
         <button type="button" disabled>Izbriši račun</button>
       </div>
     </div>

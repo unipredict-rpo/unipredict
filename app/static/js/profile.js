@@ -9,8 +9,13 @@ const currentPassword = document.querySelector("#edit-current-password");
 const newPassword = document.querySelector("#edit-new-password");
 const confirmPassword = document.querySelector("#edit-confirm-password");
 
-let nickname = "drag1sa";
-let email = "ime@student.um.si";
+let email = editForm.elements.email.value;
+
+function showMaskedEmail() {
+  const [local, domain] = email.split("@");
+  document.querySelector("#profile-email").textContent = local[0] + "•••••@" + domain;
+}
+showMaskedEmail();
 let savedPhoto = "";
 let draftPhoto = "";
 
@@ -18,7 +23,7 @@ let draftPhoto = "";
 function updateAvatar(avatar, name, photo) {
   const initials = avatar.querySelector("span");
   const image = avatar.querySelector("img");
-  initials.textContent = name.split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
+  initials.textContent = Array.from(name).slice(0, 2).join("").toUpperCase();
   initials.hidden = Boolean(photo);
   image.hidden = !photo;
   if (photo) image.src = photo;
@@ -26,9 +31,8 @@ function updateAvatar(avatar, name, photo) {
 }
 
 document.querySelector(".edit-profile").onclick = () => {
-  editForm.elements.fullName.value = profileName.textContent;
   editForm.elements.program.value = profileProgram.textContent;
-  editForm.elements.nickname.value = nickname;
+  editForm.elements.nickname.value = profileName.textContent;
   editForm.elements.email.value = email;
   updateAvatar(editDialog.querySelector(".avatar"), profileName.textContent, savedPhoto);
   editDialog.showModal();
@@ -68,17 +72,14 @@ editForm.onsubmit = event => {
   const changingPassword = validateProfilePasswords();
   if (changingPassword) editDialog.querySelector(".edit-password").open = true;
 
-  const name = editForm.elements.fullName.value.trim();
   const program = editForm.elements.program.value.trim();
-  const nextNickname = editForm.elements.nickname.value;
-  editForm.elements.fullName.setCustomValidity(name ? "" : "Vnesi ime in priimek.");
+  const nickname = editForm.elements.nickname.value;
   editForm.elements.program.setCustomValidity(program ? "" : "Vnesi študijski program.");
-  editForm.elements.nickname.setCustomValidity(nicknameError(nextNickname));
+  editForm.elements.nickname.setCustomValidity(nicknameError(nickname));
   if (!editForm.reportValidity()) return;
 
-  profileName.textContent = name;
+  profileName.textContent = nickname;
   profileProgram.textContent = program;
-  nickname = nextNickname;
   email = editForm.elements.email.value;
   if (draftPhoto) {
     if (savedPhoto) URL.revokeObjectURL(savedPhoto);
@@ -86,14 +87,14 @@ editForm.onsubmit = event => {
     draftPhoto = "";
   }
 
-  updateAvatar(document.querySelector("#profile-avatar"), name, savedPhoto);
+  updateAvatar(document.querySelector("#profile-avatar"), nickname, savedPhoto);
   for (const label of document.querySelectorAll("[data-profile-name]")) {
-    label.textContent = name;
+    label.textContent = nickname;
   }
   for (const avatar of document.querySelectorAll("[data-profile-avatar]")) {
-    updateAvatar(avatar, name, savedPhoto);
+    updateAvatar(avatar, nickname, savedPhoto);
   }
-  document.querySelector("[data-profile-nickname]").textContent = "@" + nickname;
+  showMaskedEmail();
   editStatus.textContent = changingPassword
     ? "Profil je posodobljen v predogledu. Geslo računa ni bilo spremenjeno."
     : "Profil je posodobljen v predogledu.";

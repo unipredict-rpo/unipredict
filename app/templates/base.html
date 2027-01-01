@@ -16,6 +16,7 @@
     {% if profile_page %}
       <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
     {% endif %}
+    {% block styles %}{% endblock %}
   </head>
   <body id="domov">
     {% set guest = not preview and not current_user.is_authenticated %}

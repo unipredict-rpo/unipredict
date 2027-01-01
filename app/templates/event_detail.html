@@ -13,8 +13,12 @@
 {% block title %}Podrobnosti dogodka{% endblock %}
 {% block content %}
 <section class="page event-detail" aria-labelledby="event-title">
+  {% if request.args.get('nazaj') == 'moje' and not guest and not is_admin %}
+  <a class="event-back" href="{{ url_for('my_predictions', predogled='napovedi' if preview else none) }}"><i data-lucide="arrow-left"></i> Moje napovedi</a>
+  {% else %}
   <a class="event-back" href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi"><i data-lucide="arrow-left"></i> Vse napovedi</a>
 
+  {% endif %}
   <header>
     <div class="event-detail-labels">
       <strong><i data-lucide="tag"></i> {{ category }}</strong>
@@ -40,7 +44,30 @@
         <p>{{ criterion }}</p>
       </div>
     </section>
-    {% include "components/event_prediction.html" %}
+    {% if is_admin %}
+      <section class="card event-prediction">
+        <h2>Administracija</h2>
+        {% if details.state == 'cancelled' %}
+          <p>Dogodek je razveljavljen.</p>
+        {% else %}
+          {% if details.result %}
+            <p>Izid: <strong>{{ details.result }}</strong> · {{ details.source }}</p>
+          {% elif details.state == 'waiting' %}
+            <p>Rok je potekel. Za objavo izida dodaj vir ali pojasnilo.</p>
+          {% elif count %}
+            <p>Po prvi napovedi so vprašanje, rok in začetek zaklenjeni.</p>
+          {% endif %}
+          <a class="btn btn-primary" href="{{ url_for('administration', event=request.view_args.event_id) }}">
+            {{ 'Popravi izid' if details.result else 'Vnesi izid' if details.state == 'waiting' else 'Uredi dogodek' }}
+          </a>
+          {% if not details.result %}
+            <a class="btn text-danger mt-2" href="{{ url_for('administration', event=request.view_args.event_id, action='cancel') }}">Razveljavi dogodek</a>
+          {% endif %}
+        {% endif %}
+      </section>
+    {% else %}
+      {% include "components/event_prediction.html" %}
+    {% endif %}
   </div>
 </section>
 {% endblock %}

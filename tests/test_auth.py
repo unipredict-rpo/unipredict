@@ -200,3 +200,77 @@ def test_session_expiration(client, monkeypatch):
     )
 
     assert client.get("/_test/me").status_code == 401
+
+def test_student_na_lestvici(client):
+    login_student(client)
+    assert 'href="/lestvica"' in client.get("/").get_data(as_text=True)
+    stran = client.get("/lestvica").get_data(as_text=True)
+    assert "<strong>ana</strong>" in stran
+    assert "<small>TF</small>" in stran
+    assert "Tvoja uvrstitev" in stran
+
+
+def test_neuvrscena_fakulteta(client):
+    login_student(client)
+    stran = client.get("/lestvica?group=faculties").get_data(as_text=True)
+    assert "Tvoja fakulteta (TF) v tej sezoni še ni uvrščena." in stran
+    assert "FERI" in stran and 'class="rank-me"' not in stran
+
+
+def test_admin_brez_osebne_uvrstitve(client):
+    post(client, "login", {"email": "admin@unipredict.local", "password": GESLO})
+    stran = client.get("/lestvica").get_data(as_text=True)
+    assert "LukaK" in stran
+    assert "Tvoja uvrstitev" not in stran and "rank-notice" not in stran
+    fakultete = client.get("/lestvica?group=faculties").get_data(as_text=True)
+    assert "Tvoja fakulteta" not in fakultete and "rank-notice" not in fakultete
+
+
+def test_profil_uporablja_vzdevek_in_uvrstitev(client):
+    login_student(client)
+    stran = client.get("/?predogled=profil").get_data(as_text=True)
+    assert '<h2 id="profile-name">ana</h2>' in stran
+    assert '<b>TF</b>' in stran
+    assert '<dd>5.</dd>' in stran
+    assert 'name="fullName"' not in stran
+    assert 'name="nickname"' in stran
+    assert 'data-profile-nickname' not in stran
+
+
+def test_administracija_ni_predogled_za_goste_ali_studente(client):
+    client.application.debug = True
+    pot = "/administracija?predogled=administracija"
+    assert client.get(pot).status_code == 401
+    login_student(client)
+    assert client.get(pot).status_code == 403
+    assert 'href="/administracija"' not in client.get("/").get_data(as_text=True)
+    assert 'id="event-prediction-form"' in client.get("/dogodki/5").get_data(as_text=True)
+
+
+def test_administracija_in_podrobnosti_brez_oddaje(client):
+    post(client, "login", {"email": "admin@unipredict.local", "password": GESLO})
+    stran = client.get("/administracija").get_data(as_text=True)
+    assert 'id="admin-events"' in stran and 'id="new-event"' in stran
+    assert 'id="result-fields"' in stran and 'name="result_source"' in stran
+    assert "Sodeluješ" not in client.get("/").get_data(as_text=True)
+    for event_id, label in [(5, "Uredi dogodek"), (2, "Vnesi izid"), (3, "Popravi izid"), (4, "razveljavljen")]:
+        stran = client.get(f"/dogodki/{event_id}").get_data(as_text=True)
+        assert label in stran
+        assert 'aria-label="Administracija"' in stran
+        assert 'id="event-prediction-form"' not in stran
+        assert "data-tum" not in stran
+        assert ("action=cancel" in stran) == (event_id in (5, 2))
+
+
+def test_moje_napovedi_samo_za_studenta(client):
+    assert client.get("/moje-napovedi").status_code == 302
+    login_student(client)
+    stran = client.get("/moje-napovedi").get_data(as_text=True)
+    assert 'href="/dogodki/1?nazaj=moje"' in stran
+    profil = client.get("/?predogled=profil").get_data(as_text=True)
+    assert 'href="/moje-napovedi"' in profil
+    for value in ["71 %", "1.100 TUM"]:
+        assert value in stran and value in profil
+    post(client, "logout")
+    post(client, "login", {"email": "admin@unipredict.local", "password": GESLO})
+    assert client.get("/moje-napovedi?predogled=napovedi").location == "/administracija"
