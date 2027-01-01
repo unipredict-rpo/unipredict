@@ -51,6 +51,14 @@ class User(db.Model):
     """Študent ali administrator."""
 
     __tablename__ = "users"
+    __table_args__ = (
+        db.CheckConstraint(f"role IN ('{VLOGA_STUDENT}', '{VLOGA_ADMIN}')", name="vloga"),
+        db.CheckConstraint("length(username) BETWEEN 3 AND 20", name="dolzina_vzdevka"),
+        # Študent mora imeti fakulteto, administrator je nima nujno.
+        db.CheckConstraint(
+            f"role = '{VLOGA_ADMIN}' OR faculty_id IS NOT NULL", name="student_ima_fakulteto"
+        ),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(255), unique=True, nullable=False)
@@ -68,8 +76,22 @@ class Event(db.Model):
     """Vprašanje z odgovorom DA ali NE, ki ga ustvari administrator."""
 
     __tablename__ = "events"
-    # Rok za napoved je najkasneje ob začetku dogodka, lahko tudi enak.
-    __table_args__ = (db.CheckConstraint("deadline <= starts_at", name="rok_pred_zacetkom"),)
+    __table_args__ = (
+        # Rok za napoved je najkasneje ob začetku dogodka, lahko tudi enak.
+        db.CheckConstraint("deadline <= starts_at", name="rok_pred_zacetkom"),
+        db.CheckConstraint(
+            f"status IN ('{STANJE_ODPRT}', '{STANJE_ZAKLJUCEN}', '{STANJE_RAZVELJAVLJEN}')",
+            name="stanje",
+        ),
+        db.CheckConstraint(f"result IS NULL OR result IN ('{DA}', '{NE}')", name="izid"),
+        # Zaključen dogodek ima vedno izid, razveljavljen nikoli.
+        db.CheckConstraint(
+            f"status <> '{STANJE_ZAKLJUCEN}' OR result IS NOT NULL", name="zakljucen_ima_izid"
+        ),
+        db.CheckConstraint(
+            f"status <> '{STANJE_RAZVELJAVLJEN}' OR result IS NULL", name="razveljavljen_brez_izida"
+        ),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     question = db.Column(db.String(255), nullable=False)
@@ -96,8 +118,13 @@ class Prediction(db.Model):
     """Napoved študenta: odgovor DA ali NE in zastavljene točke."""
 
     __tablename__ = "predictions"
-    # En študent ima pri enem dogodku samo eno napoved.
-    __table_args__ = (db.UniqueConstraint("user_id", "event_id"),)
+    __table_args__ = (
+        # En študent ima pri enem dogodku samo eno napoved.
+        db.UniqueConstraint("user_id", "event_id"),
+        db.CheckConstraint(f"answer IN ('{DA}', '{NE}')", name="odgovor"),
+        # Zastavek je od 50 do 500 TUM in deljiv s 50.
+        db.CheckConstraint("stake BETWEEN 50 AND 500 AND stake % 50 = 0", name="zastavek"),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)

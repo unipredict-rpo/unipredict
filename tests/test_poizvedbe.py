@@ -41,7 +41,7 @@ def podatki(app):
     admin = User(email="admin@test.si", username="admin", password_hash="x", role="admin")
     ana = User(email="ana@student.um.si", username="ana", password_hash="x", faculty=feri)
 
-    def dogodek(vprasanje, kategorija, rok, ustvarjen, stanje=STANJE_ODPRT):
+    def dogodek(vprasanje, kategorija, rok, ustvarjen, stanje=STANJE_ODPRT, izid=None):
         return Event(
             question=vprasanje,
             criterion="Kriterij",
@@ -49,17 +49,18 @@ def podatki(app):
             deadline=rok,
             starts_at=rok + timedelta(hours=1),
             status=stanje,
+            result=izid,
             creator=admin,
             created_at=ustvarjen,
         )
 
-    star = dogodek("Star", vreme, ZDAJ - timedelta(days=1), ZDAJ - timedelta(days=5), STANJE_ZAKLJUCEN)
+    star = dogodek("Star", vreme, ZDAJ - timedelta(days=1), ZDAJ - timedelta(days=5), STANJE_ZAKLJUCEN, DA)
     jutri = dogodek("Jutri", sport, ZDAJ + timedelta(days=1), ZDAJ - timedelta(days=2))
     cez_teden = dogodek("Čez teden", vreme, ZDAJ + timedelta(days=7), ZDAJ - timedelta(days=1))
 
     db.session.add_all([feri, epf, vreme, sport, admin, ana, star, jutri, cez_teden])
     db.session.commit()
-    return {"ana": ana, "vreme": vreme, "star": star, "jutri": jutri, "cez_teden": cez_teden}
+    return {"ana": ana, "feri": feri, "vreme": vreme, "star": star, "jutri": jutri, "cez_teden": cez_teden}
 
 
 def test_sifranti_razvrsceni(podatki):
@@ -119,7 +120,7 @@ def test_zgodovina_napovedi(podatki):
 def test_napovedi_v_obdobju_po_roku(podatki):
     ana = podatki["ana"]
     for kljuc in ("star", "jutri", "cez_teden"):
-        db.session.add(Prediction(user=ana, event=podatki[kljuc], answer=DA, stake=10))
+        db.session.add(Prediction(user=ana, event=podatki[kljuc], answer=DA, stake=50))
     db.session.commit()
 
     od, do = ZDAJ - timedelta(days=2), ZDAJ + timedelta(days=2)
@@ -130,11 +131,12 @@ def test_napovedi_v_obdobju_po_roku(podatki):
 def test_stevilo_napovedi_in_delez_da(podatki):
     jutri, cez_teden = podatki["jutri"], podatki["cez_teden"]
     studenti = [
-        User(email=f"s{i}@student.um.si", username=f"s{i}", password_hash="x") for i in range(4)
+        User(email=f"s{i}@student.um.si", username=f"student{i}", password_hash="x", faculty=podatki["feri"])
+        for i in range(4)
     ]
     db.session.add_all(studenti)
     for student, odgovor in zip(studenti, [DA, DA, DA, NE]):
-        db.session.add(Prediction(user=student, event=jutri, answer=odgovor, stake=10))
+        db.session.add(Prediction(user=student, event=jutri, answer=odgovor, stake=50))
     db.session.commit()
 
     stevci = poizvedbe.prediction_counts([jutri.id, cez_teden.id])
