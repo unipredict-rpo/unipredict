@@ -8,6 +8,8 @@
     <a data-profile-tab="settings" href="?predogled=profil&amp;tab=nastavitve" {% if settings_page %}aria-current="page"{% endif %}>Nastavitve</a>
   </nav>
 
+  <p id="profile-load-error" role="alert" hidden></p>
+
   <div id="profile-settings" {% if not settings_page %}hidden{% endif %}>
     {% include "components/profile_settings.html" %}
   </div>
@@ -16,66 +18,70 @@
 
     <div class="profile-summary">
       <span class="avatar" id="profile-avatar" aria-hidden="true">
-        <span>{{ username[:2]|upper }}</span>
+        <span>{{ username[:2]|upper if preview else '' }}</span>
         <img alt="" hidden>
       </span>
 
       <div>
-        <h2 id="profile-name">{{ username }}</h2>
-        <b>{{ faculty_label }}</b>
+        <h2 id="profile-name">{{ username if preview else 'Nalaganje...' }}</h2>
+        <b id="profile-faculty">{{ faculty_label if preview else '' }}</b>
       </div>
 
-      <button type="button" class="edit-profile" aria-haspopup="dialog">
+      <button type="button" class="edit-profile" aria-haspopup="dialog"
+              {% if not preview %}disabled{% endif %}>
         <i data-lucide="pencil"></i> Uredi profil
       </button>
     </div>
 
     {% if preview %}
       {% set success = prediction_stats.success_label %}
-    {% else %}
-      {% set success = (prediction_stats.success_percent ~ " %") if prediction_stats.success_percent is not none else "—" %}
     {% endif %}
 
     <dl class="profile-stats">
-      {% for label, value in [
-        ("Stanje", balance_text),
-        ("Mesto na lestvici", (personal.rank ~ ".") if personal else "—"),
-        ("Uspešnost", success),
-        ("Vse napovedi", prediction_stats.total_predictions)
-      ] %}
-        <div>
-          <dt>{{ label }}</dt>
 
-          {% if loop.last %}
-            <dd>
-              <a href="{{ url_for('my_predictions', predogled='napovedi' if preview else none) }}"
-                 aria-label="Moje napovedi ({{ value }})">
-                {{ value }}
-              </a>
-            </dd>
-          {% else %}
-            <dd>{{ value }}</dd>
-          {% endif %}
-        </div>
-      {% endfor %}
+      <div>
+        <dt>Stanje</dt>
+        <dd id="profile-balance">{{ balance_text if preview else '—' }}</dd>
+      </div>
+
+      <div>
+        <dt>Mesto na lestvici</dt>
+        <dd id="profile-rank">{{ (personal.rank ~ ".") if preview and personal else "—" }}</dd>
+      </div>
+
+      <div>
+        <dt>Uspešnost</dt>
+        <dd id="profile-success">{{ success if preview else '—' }}</dd>
+      </div>
+
+      <div>
+        <dt>Vse napovedi</dt>
+        <dd>
+          <a id="profile-total"
+             href="{{ url_for('my_predictions', predogled='napovedi' if preview else none) }}"
+             aria-label="Moje napovedi">
+            {{ prediction_stats.total_predictions if preview else '—' }}
+          </a>
+        </dd>
+      </div>
+
     </dl>
 
-    {% if prediction_stats.history %}
+    <div class="profile-overview"
+         id="profile-history-panel"
+         {% if not preview or not prediction_stats.history %}hidden{% endif %}>
 
-      <div class="profile-overview">
-        <section class="profile-panel">
-          <h2>Pregled uspešnosti</h2>
+      <section class="profile-panel">
+        <h2>Pregled uspešnosti</h2>
 
-          <figure class="balance-chart">
-            <figcaption>Stanje točk</figcaption>
+        <figure class="balance-chart">
+          <figcaption>Stanje točk</figcaption>
+
+          <div id="profile-chart">
 
             {% if preview %}
-              {% set balances = [900, 980, 1050, 1120, 1180, prediction_stats.available_points] %}
-            {% else %}
-              {% set balances = prediction_stats.weekly_history | map(attribute='available_points') | list %}
-            {% endif %}
 
-            {% if balances %}
+              {% set balances = [900, 980, 1050, 1120, 1180, prediction_stats.available_points] %}
               {% set minimum = [0, balances | min] | min %}
               {% set maximum = [1000, balances | max] | max %}
               {% set razpon = maximum - minimum %}
@@ -96,6 +102,7 @@
                   {% set label = maximum - i * razpon / 6 %}
 
                   <line x1="56" x2="575" y1="{{ y }}" y2="{{ y }}"/>
+
                   <text x="45" y="{{ y + 5 }}" text-anchor="end">
                     {{ label | round | int }}
                   </text>
@@ -130,64 +137,53 @@
                     {{ loop.index }}. teden
                   </text>
                 {% endfor %}
+
               </svg>
 
-            {% else %}
-              <p>Za prikaz grafa še ni podatkov.</p>
             {% endif %}
 
-          </figure>
-        </section>
+          </div>
 
-        <section class="profile-panel">
-          <h2>Zgodovina točk</h2>
+        </figure>
+      </section>
 
-          <ul class="points-history" id="history" tabindex="0" aria-label="Zgodovina točk">
+      <section class="profile-panel">
+        <h2>Zgodovina točk</h2>
 
-            {% if preview %}
+        <ul class="points-history" id="history" tabindex="0" aria-label="Zgodovina točk">
 
-              {% for date, label, change in prediction_stats.changes %}
-                <li>
-                  <span>{{ date.strftime('%d. %m. %Y') }}</span>
-                  {{ label }}
-                  <b class="{{ 'good' if change > 0 else 'bad' }}">
-                    {{ "%+d"|format(change) }} TUM
-                  </b>
-                </li>
-              {% endfor %}
+          {% if preview %}
 
-            {% else %}
+            {% for date, label, change in prediction_stats.changes %}
+              <li>
+                <span>{{ date.strftime('%d. %m. %Y') }}</span>
+                {{ label }}
 
-              {% for item in prediction_stats.history %}
-                <li>
-                  <span>{{ item.created_at[8:10] }}. {{ item.created_at[5:7] }}. {{ item.created_at[:4] }}</span>
+                <b class="{{ 'good' if change > 0 else 'bad' }}">
+                  {{ "%+d"|format(change) }} TUM
+                </b>
+              </li>
+            {% endfor %}
 
-                  {{ item.question }}
+          {% endif %}
 
-                  <b class="{{ 'good' if item.balance_change > 0 else 'bad' if item.balance_change < 0 else '' }}">
-                    {{ "%+d"|format(item.balance_change) }} TUM
-                  </b>
-                </li>
-              {% endfor %}
+        </ul>
+      </section>
 
-            {% endif %}
+    </div>
 
-          </ul>
-        </section>
-      </div>
+    <div class="profile-panel p-4 text-center"
+         id="profile-empty"
+         {% if not preview or prediction_stats.history %}hidden{% endif %}>
 
-    {% else %}
+      <p>Nisi še oddal nobene napovedi. Po prvi napovedi bo tu prikazana zgodovina točk.</p>
 
-      <div class="profile-panel p-4 text-center">
-        <p>Nisi še oddal nobene napovedi. Po prvi napovedi bo tu prikazana zgodovina točk.</p>
+      <a class="btn btn-primary"
+         href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi">
+        Poglej dogodke
+      </a>
 
-        <a class="btn btn-primary"
-           href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi">
-          Poglej dogodke
-        </a>
-      </div>
-
-    {% endif %}
+    </div>
 
   </div>
 </section>
@@ -209,13 +205,13 @@
              required
              minlength="3"
              maxlength="20"
-             value="{{ username }}">
+             value="{{ username if preview else '' }}">
     </label>
 
     <label>E-poštni naslov
       <input type="email"
              name="email"
-             value="{{ current_user.email if current_user.is_authenticated else username ~ '@student.um.si' }}"
+             value="{{ username ~ '@student.um.si' if preview else '' }}"
              readonly>
     </label>
 

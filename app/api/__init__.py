@@ -1,14 +1,17 @@
-
 """REST API. Vse poti se začnejo z /api."""
+
+from datetime import datetime, timezone
 
 from flask import Blueprint, jsonify, request
 from flask_login import login_required, current_user
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from flask_wtf.csrf import generate_csrf
+
 from app.services.statistics import statistika_studenta
 from app.services.auth import student_required
 from app.services.profile import get_profile, update_profile
+from app.demo_events import event_state
 
 from app.database import db
 from app.services.auth import (
@@ -23,6 +26,7 @@ from app.database.poizvedbe import (
     get_event,
     get_prediction,
     list_events,
+    list_user_predictions,
     prediction_counts,
     yes_percent
 )
@@ -57,6 +61,7 @@ def health():
         db.session.execute(text("SELECT 1"))
     except SQLAlchemyError:
         return jsonify(status="error", database="unavailable"), 503
+
     return jsonify(status="ok", database="ok")
 
 
@@ -121,10 +126,25 @@ def faculties():
 
 def podatki_dogodka(dogodek, stevec):
     podatki = event_payload(dogodek)
+
     podatki["category_name"] = dogodek.category.name
-    podatki["created_at"] = v_utc(dogodek.created_at).isoformat().replace("+00:00", "Z")
+
+    podatki["created_at"] = (
+        v_utc(dogodek.created_at)
+        .isoformat()
+        .replace("+00:00", "Z")
+    )
+
     podatki["yes_percent"] = yes_percent(stevec)
     podatki["count"] = stevec["DA"] + stevec["NE"]
+
+    podatki["state"] = event_state(
+        v_utc(dogodek.deadline),
+        dogodek.status,
+        dogodek.result,
+        datetime.now(timezone.utc)
+    )
+
     return podatki
 
 
@@ -148,12 +168,30 @@ def events():
         dogodek.id for dogodek in seznam
     ])
 
+    napovedi = {}
+
+    if current_user.is_authenticated and current_user.role == "student":
+        napovedi = {
+            napoved.event_id: napoved
+            for napoved in list_user_predictions(current_user.id)
+        }
+
     rezultat = []
 
     for dogodek in seznam:
-        rezultat.append(
-            podatki_dogodka(dogodek, stevci[dogodek.id])
+        podatki = podatki_dogodka(
+            dogodek, stevci[dogodek.id]
         )
+
+        napoved = napovedi.get(dogodek.id)
+
+        podatki["my_prediction"] = (
+            prediction_payload(napoved)
+            if napoved is not None
+            else None
+        )
+
+        rezultat.append(podatki)
 
     return jsonify(rezultat), 200
 
@@ -307,6 +345,8 @@ def prediction(event_id):
     podatki["balance"] = stanje_tock(current_user.id)
 
     return jsonify(podatki), 200
+
+
 @api.get("/leaderboards/students")
 @login_required
 def student_leaderboard():
@@ -326,12 +366,39 @@ def faculty_leaderboard():
     lestvica = lestvica_fakultet()
 
     return jsonify(lestvica), 200
+
+
 @api.get("/profile/statistics")
 @student_required
 def profile_statistics():
-    statistika = statistika_studenta(current_user.id)
+    zdaj = datetime.now(timezone.utc)
+
+    statistika = statistika_studenta(
+        current_user.id, cas=zdaj
+    )
+
+    napovedi = list_user_predictions(current_user.id)
+
+    dogodki = {
+        napoved.event_id: napoved.event
+        for napoved in napovedi
+    }
+
+    for row in statistika["history"]:
+        dogodek = dogodki[row["event_id"]]
+
+        row["category"] = dogodek.category.name
+
+        row["state"] = event_state(
+            v_utc(dogodek.deadline),
+            dogodek.status,
+            dogodek.result,
+            zdaj
+        )
 
     return jsonify(statistika), 200
+
+
 @api.get("/profile")
 @login_required
 def profile():

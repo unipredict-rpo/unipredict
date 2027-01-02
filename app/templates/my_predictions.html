@@ -9,54 +9,76 @@
 
 {% block content %}
 
-{% set stats = prediction_stats %}
+{% set stats = prediction_stats if preview else none %}
 
 {% if preview %}
   {% set active = stats.active %}
   {% set finished = stats.finished %}
   {% set success = stats.success_label %}
   {% set profit = stats.profit %}
-{% else %}
-  {% set active = stats.overall.pending_predictions %}
-  {% set finished = stats.overall.resolved_predictions + stats.overall.cancelled_predictions %}
-  {% set success = (stats.success_percent ~ " %") if stats.success_percent is not none else "—" %}
-  {% set profit = stats.overall.profit %}
 {% endif %}
 
-<section class="page" id="moje-napovedi" aria-labelledby="my-title">
+<section class="page"
+         id="moje-napovedi"
+         aria-labelledby="my-title"
+         data-preview="{{ 'true' if preview else 'false' }}">
+
   <header>
     <h1 id="my-title">Moje napovedi</h1>
     <span>Pregled tvojih napovedi</span>
   </header>
 
   <dl class="my-stats">
-    {% for name, value in [
-      ('Aktivne napovedi', active),
-      ('Zaključene napovedi', finished),
-      ('Uspešnost', success),
-      ('Skupni izid', ('+' if profit > 0 else '') ~ profit ~ ' TUM')
-    ] %}
-      <div>
-        <dt>{{ name }}</dt>
-        <dd>{{ value }}</dd>
-      </div>
-    {% endfor %}
+
+    <div>
+      <dt>Aktivne napovedi</dt>
+      <dd id="my-active">{{ active if preview else '—' }}</dd>
+    </div>
+
+    <div>
+      <dt>Zaključene napovedi</dt>
+      <dd id="my-finished">{{ finished if preview else '—' }}</dd>
+    </div>
+
+    <div>
+      <dt>Uspešnost</dt>
+      <dd id="my-success">{{ success if preview else '—' }}</dd>
+    </div>
+
+    <div>
+      <dt>Skupni izid</dt>
+      <dd id="my-profit">
+        {{ (('+' if profit > 0 else '') ~ profit ~ ' TUM') if preview else '—' }}
+      </dd>
+    </div>
+
   </dl>
 
-  {% if stats.history %}
+  <p id="my-loading" {% if preview %}hidden{% endif %}>
+    Nalaganje napovedi...
+  </p>
+
+  <p id="my-error" role="alert" hidden></p>
+
+  <div id="my-history"
+       {% if not preview or not stats.history %}hidden{% endif %}>
 
     <div class="my-tools" tabindex="-1">
+
       <div role="group" aria-label="Stanje napovedi">
 
         {% for key, title, count in [
-          ('all', 'Vse', stats.total_predictions),
-          ('active', 'Aktivne', active),
-          ('finished', 'Zaključene', finished)
+          ('all', 'Vse', stats.total_predictions if preview else 0),
+          ('active', 'Aktivne', active if preview else 0),
+          ('finished', 'Zaključene', finished if preview else 0)
         ] %}
+
           <button data-filter="{{ key }}"
+                  data-title="{{ title }}"
                   aria-pressed="{{ 'true' if loop.first else 'false' }}">
             {{ title }} ({{ count }})
           </button>
+
         {% endfor %}
 
       </div>
@@ -72,11 +94,14 @@
         <option value="newest">Najnovejše</option>
         <option value="oldest">Najstarejše</option>
       </select>
+
     </div>
 
     {% include "components/predictions_table.html" %}
 
-    <p class="my-empty" hidden>Ni ustreznih napovedi.</p>
+    <p class="my-empty" id="my-no-results" hidden>
+      Ni ustreznih napovedi.
+    </p>
 
     <footer>
       <small role="status" aria-live="polite"></small>
@@ -87,21 +112,23 @@
       </nav>
     </footer>
 
-    <script defer src="{{ url_for('static', filename='js/my_predictions.js') }}"></script>
+  </div>
 
-  {% else %}
+  <div class="my-empty"
+       id="my-no-history"
+       {% if not preview or stats.history %}hidden{% endif %}>
 
-    <div class="my-empty">
-      <p>Nisi še oddal nobene napovedi.</p>
+    <p>Nisi še oddal nobene napovedi.</p>
 
-      <a class="btn btn-primary"
-         href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi">
-        Poglej dogodke
-      </a>
-    </div>
+    <a class="btn btn-primary"
+       href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi">
+      Poglej dogodke
+    </a>
 
-  {% endif %}
+  </div>
 
 </section>
+
+<script defer src="{{ url_for('static', filename='js/my_predictions.js') }}"></script>
 
 {% endblock %}

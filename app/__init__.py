@@ -1,30 +1,29 @@
 """Ustvari in nastavi aplikacijo UniPredict."""
 
 import os
-from datetime import datetime, timezone
 
-from flask import Flask, abort, g, redirect, render_template, request, url_for
+from flask import Flask, abort, redirect, render_template, request, url_for
 from flask_login import current_user
 
-from app.demo_rankings import DEMO_FACULTY, DEMO_USERNAME, faculty_rankings, student_rankings
+from app.demo_rankings import (
+    DEMO_FACULTY,
+    DEMO_USERNAME,
+    faculty_rankings,
+    student_rankings,
+)
 
 from app import models  # noqa: F401  (Alembic mora videti vse tabele)
 from app.api import api
 from app.database import db, migrate
 from app.database.zacetni_podatki import seed_ukaz
-from app.database.poizvedbe import get_categories, list_user_predictions
+from app.database.poizvedbe import get_categories, get_event
 from app.services.auth import admin_required, init_auth
-from app.services.leaderboards import lestvica_studentov, lestvica_fakultet
-from app.services.statistics import statistika_studenta
 from app.demo_events import (
-    DEMO_EVENTS, FEATURED_EVENT, demo_event_details,
-    demo_prediction_stats, event_state,
+    DEMO_EVENTS,
+    FEATURED_EVENT,
+    demo_event_details,
+    demo_prediction_stats,
 )
-from app.services.event_views import (
-    pripravi_dogodke,
-    pripravi_podrobnosti
-)
-from app.services.scoring import stanje_tock
 
 
 def create_app(database_url=None):
@@ -45,77 +44,44 @@ def create_app(database_url=None):
     app.register_blueprint(api)
 
     def is_admin():
-        return current_user.is_authenticated and current_user.role == models.VLOGA_ADMIN
+        return (
+            current_user.is_authenticated
+            and current_user.role == models.VLOGA_ADMIN
+        )
 
-    def student_stats():
-        if "prediction_stats" not in g:
-            if current_user.is_authenticated and current_user.role == models.VLOGA_STUDENT:
-                stats = statistika_studenta(current_user.id)
-
-                napovedi = list_user_predictions(current_user.id)
-
-                dogodki = {
-                    napoved.event_id: napoved.event
-                    for napoved in napovedi
-                }
-
-                zdaj = datetime.now(timezone.utc)
-
-                for row in stats["history"]:
-                    dogodek = dogodki[row["event_id"]]
-
-                    row["category"] = dogodek.category.name
-
-                    row["state"] = event_state(
-                        datetime.fromisoformat(
-                            row["deadline"].replace("Z", "+00:00")
-                        ),
-                        dogodek.status,
-                        dogodek.result,
-                        zdaj,
-                    )
-
-                g.prediction_stats = stats
-
-            else:
-                g.prediction_stats = demo_prediction_stats()
-
-        return g.prediction_stats
+    def is_preview(*pages):
+        return (
+            app.debug
+            and not current_user.is_authenticated
+            and request.args.get("predogled") in pages
+        )
 
     @app.context_processor
     def student_preview():
-        preview = (
-            app.debug
-            and not current_user.is_authenticated
-            and request.args.get("predogled") in {
-                "domov", "profil", "dogodek", "lestvica", "napovedi"
-            }
+        preview = is_preview(
+            "domov",
+            "profil",
+            "dogodek",
+            "lestvica",
+            "napovedi",
         )
 
-        if is_admin() or not (current_user.is_authenticated or preview):
+        if not preview:
             return {}
 
-        stats = student_stats()
+        stats = demo_prediction_stats()
 
         return dict(
             prediction_stats=stats,
-            balance_text=f"{stats['available_points']:,} TUM".replace(",", ".")
+            balance_text=f"{stats['available_points']:,} TUM".replace(",", "."),
         )
 
     @app.context_processor
     def display_user():
-        if not current_user.is_authenticated:
-            return dict(
-                username=DEMO_USERNAME,
-                faculty_label=DEMO_FACULTY
-            )
-
-        faculty = current_user.user.faculty
-
         return dict(
-            username=current_user.username,
+            username=DEMO_USERNAME if not current_user.is_authenticated else "",
+            faculty_label=DEMO_FACULTY if not current_user.is_authenticated else "",
             is_admin=is_admin(),
-            faculty_label=faculty.short_name if faculty else ""
         )
 
     @app.get("/")
@@ -125,30 +91,13 @@ def create_app(database_url=None):
 
         personal = None
 
-        if request.args.get("predogled") == "profil":
-            if current_user.is_authenticated:
-                rows = lestvica_studentov("week")
+        if is_preview("profil"):
+            _, personal = student_rankings(
+                current_user,
+                demo_prediction_stats(),
+            )
 
-                personal = next(
-                    (
-                        row for row in rows
-                        if row["user_id"] == current_user.id
-                    ),
-                    None
-                )
-
-            elif app.debug:
-                _, personal = student_rankings(
-                    current_user, student_stats()
-                )
-
-        preview = (
-            app.debug
-            and not current_user.is_authenticated
-            and request.args.get("predogled") in {"domov", "profil"}
-        )
-
-        if preview:
+        if is_preview("domov", "profil"):
             return render_template(
                 "index.html",
                 personal=personal,
@@ -157,76 +106,40 @@ def create_app(database_url=None):
                 event_details=[
                     demo_event_details(i)
                     for i in range(1, len(DEMO_EVENTS) + 1)
-                ]
+                ],
             )
 
-        user_id = None
-
-        if current_user.is_authenticated and not is_admin():
-            user_id = current_user.id
-
-        predictions, event_details = pripravi_dogodke(user_id)
-
-        return render_template(
-            "index.html",
-            personal=personal,
-            predictions=predictions,
-            featured=event_details[0] if event_details else None,
-            featured_event=predictions[0] if predictions else None,
-            event_details=event_details
-        )
+        return render_template("index.html")
 
     @app.get("/dogodki/<int:event_id>")
     def event_detail(event_id):
-        preview = (
-            app.debug
-            and not current_user.is_authenticated
-            and request.args.get("predogled") == "dogodek"
-        )
-
-        if preview:
+        if is_preview("dogodek"):
             if event_id > len(DEMO_EVENTS):
                 abort(404)
 
-            event = FEATURED_EVENT if event_id == 0 else DEMO_EVENTS[event_id - 1]
+            event = (
+                FEATURED_EVENT
+                if event_id == 0
+                else DEMO_EVENTS[event_id - 1]
+            )
 
             return render_template(
                 "event_detail.html",
                 event=event,
-                details=demo_event_details(event_id)
+                details=demo_event_details(event_id),
             )
 
         if not 0 < event_id <= 2147483647:
             abort(404)
 
-        user_id = None
-        balance = None
-
-        if current_user.is_authenticated and not is_admin():
-            user_id = current_user.id
-            balance = stanje_tock(user_id)
-
-        podatki = pripravi_podrobnosti(event_id, user_id)
-
-        if podatki is None:
+        if get_event(event_id) is None:
             abort(404)
 
-        event, details = podatki
-
-        return render_template(
-            "event_detail.html",
-            event=event,
-            details=details,
-            balance=balance
-        )
+        return render_template("event_detail.html")
 
     @app.get("/moje-napovedi")
     def my_predictions():
-        preview = (
-            app.debug
-            and not current_user.is_authenticated
-            and request.args.get("predogled") == "napovedi"
-        )
+        preview = is_preview("napovedi")
 
         if not current_user.is_authenticated and not preview:
             return redirect(url_for("index"))
@@ -236,7 +149,7 @@ def create_app(database_url=None):
 
         return render_template(
             "my_predictions.html",
-            preview=preview
+            preview=preview,
         )
 
     @app.get("/administracija")
@@ -244,22 +157,20 @@ def create_app(database_url=None):
     def administration():
         return render_template(
             "administration.html",
-            categories=get_categories()
+            categories=get_categories(),
         )
 
     @app.get("/lestvica")
     def leaderboard():
-        preview = (
-            app.debug
-            and not current_user.is_authenticated
-            and request.args.get("predogled") == "lestvica"
-        )
+        preview = is_preview("lestvica")
 
         if not current_user.is_authenticated and not preview:
             return redirect(url_for("index"))
 
         period = "season" if request.args.get("period") == "season" else "week"
         faculties = request.args.get("group") == "faculties"
+
+        rows = []
         personal = None
 
         if preview:
@@ -267,31 +178,9 @@ def create_app(database_url=None):
                 rows, personal = faculty_rankings(current_user)
             else:
                 rows, personal = student_rankings(
-                    current_user, student_stats(), period
-                )
-
-        elif faculties:
-            rows = lestvica_fakultet()
-
-            if not is_admin():
-                personal = next(
-                    (
-                        row for row in rows
-                        if row["faculty_id"] == current_user.faculty_id
-                    ),
-                    None
-                )
-
-        else:
-            rows = lestvica_studentov(period)
-
-            if not is_admin():
-                personal = next(
-                    (
-                        row for row in rows
-                        if row["user_id"] == current_user.id
-                    ),
-                    None
+                    current_user,
+                    demo_prediction_stats(),
+                    period,
                 )
 
         return render_template(

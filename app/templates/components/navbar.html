@@ -67,7 +67,7 @@
 
         <span class="points">
           <i data-lucide="coins"></i>
-          <span data-tum>{{ balance_text }}</span>
+          <span data-tum>{{ balance_text if preview else "— TUM" }}</span>
         </span>
 
         <button class="alert-bell" popovertarget="alerts" aria-label="Obvestila">
@@ -82,11 +82,11 @@
 
       <button class="profile" popovertarget="account" aria-label="Uporabniški meni">
         <span class="avatar" data-profile-avatar aria-hidden="true">
-          <span>{{ username[:2] | upper }}</span>
+          <span>{{ username[:2] | upper if preview else "—" }}</span>
           <img alt="" hidden>
         </span>
 
-        <span data-profile-name>{{ username }}</span>
+        <span data-profile-name>{{ username if preview else "—" }}</span>
         <i data-lucide="chevron-down"></i>
       </button>
 
@@ -105,7 +105,7 @@
         {% for title in alerts %}
           <li>{{ title }}</li>
         {% else %}
-          <li>Ni obvestil.</li>
+          <li id="alerts-empty">Ni obvestil.</li>
         {% endfor %}
       </ul>
     </div>
@@ -116,16 +116,17 @@
 
     <div class="account-summary">
       <span class="avatar" data-profile-avatar aria-hidden="true">
-        <span>{{ username[:2] | upper }}</span>
+        <span>{{ username[:2] | upper if preview else "—" }}</span>
         <img alt="" hidden>
       </span>
 
       <div>
-        <b data-profile-name>{{ username }}</b>
+        <b data-profile-name>{{ username if preview else "—" }}</b>
 
-        {% if faculty_label %}
-          <small>{{ faculty_label }}</small>
-        {% endif %}
+        <small data-profile-faculty
+               {% if not preview or not faculty_label %}hidden{% endif %}>
+          {{ faculty_label if preview else "" }}
+        </small>
       </div>
     </div>
 
@@ -133,7 +134,7 @@
 
       <div class="account-balance">
         <i data-lucide="coins"></i> Stanje
-        <strong data-tum>{{ balance_text }}</strong>
+        <strong data-tum>{{ balance_text if preview else "— TUM" }}</strong>
       </div>
 
     {% endif %}

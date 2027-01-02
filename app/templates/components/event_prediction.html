@@ -1,95 +1,253 @@
 <section class="card event-prediction" aria-labelledby="prediction-title">
+
   <h2 id="prediction-title">Napovedi skupnosti</h2>
 
-  {% if yes_percent is not none %}
-    <p class="line">
-      <span>DA <b>{{ yes_percent }} %</b></span>
-      <span>NE <b>{{ 100 - yes_percent }} %</b></span>
-    </p>
-    <div class="bar" aria-hidden="true"><div style="width: {{ yes_percent }}%"></div></div>
-  {% else %}
-    <p>Še ni oddanih napovedi.</p>
-  {% endif %}
+  <div id="community-results"
+       {% if not preview or yes_percent is none %}hidden{% endif %}>
 
-  <h3>{{ "Tvoja napoved" if details.state == "open" else "Stanje dogodka" }}</h3>
-  {% if details.state == "open" %}
-    <p id="deadline-message" role="status" hidden>Rok za napoved je potekel. Čaka na izid.</p>
-    <script src="{{ url_for('static', filename='js/event-deadline.js') }}" defer></script>
-  {% endif %}
-  {% if not guest and prediction %}
-    <div class="preview-pick">
-      <div>Tvoja izbira<strong>{{ prediction.answer }}</strong></div>
-      <div>Vložek<strong>{{ prediction.stake }} TUM</strong></div>
+    <p class="line">
+      <span>DA <b id="event-yes">{{ yes_percent ~ " %" if preview and yes_percent is not none else "" }}</b></span>
+      <span>NE <b id="event-no">{{ (100 - yes_percent) ~ " %" if preview and yes_percent is not none else "" }}</b></span>
+    </p>
+
+    <div class="bar" aria-hidden="true">
+      <div id="event-bar"
+           style="width: {{ yes_percent if preview and yes_percent is not none else 0 }}%">
+      </div>
     </div>
-  {% endif %}
-  {% if details.state == "cancelled" %}
-    <p>Dogodek je razveljavljen. Oddaja napovedi ni mogoča.</p>
-  {% elif details.state == "resolved" %}
-    <p>Izid: <strong>{{ details.result }}</strong></p>
-    {% if details.source %}<p>{{ details.source }}</p>{% endif %}
-  {% elif details.state == "upcoming" %}
-    <p>Napoved lahko oddaš v tednu, v katerem poteče rok. Preveri znova v ponedeljek.</p>
-  {% elif details.state == "waiting" %}
-    <p>Rok za napoved je potekel. Čaka na izid.</p>
-  {% elif not guest and prediction %}
-    <p class="joined-confirmation"><i data-lucide="check"></i> Sodeluješ</p>
-  {% elif guest %}
-    <p data-until-deadline>Za oddajo napovedi se prijavi.</p>
-    <button type="button" class="btn btn-primary" data-until-deadline data-login>Prijavi se</button>
+
+  </div>
+
+  <p id="community-empty"
+     {% if not preview or yes_percent is not none %}hidden{% endif %}>
+    Še ni oddanih napovedi.
+  </p>
+
+  <h3 id="event-prediction-heading">
+    {{ "Tvoja napoved" if preview and details.state == "open" else "Stanje dogodka" }}
+  </h3>
+
+  <p id="deadline-message" role="status" hidden>
+    Rok za napoved je potekel. Čaka na izid.
+  </p>
+
+  <div class="preview-pick"
+       id="event-existing-prediction"
+       {% if not preview or guest or not prediction %}hidden{% endif %}>
+
+    <div>
+      Tvoja izbira
+      <strong id="existing-answer">
+        {{ prediction.answer if preview and prediction else "" }}
+      </strong>
+    </div>
+
+    <div>
+      Vložek
+      <strong id="existing-stake">
+        {{ prediction.stake ~ " TUM" if preview and prediction else "" }}
+      </strong>
+    </div>
+
+  </div>
+
+  <p id="event-state-message"
+     {% if not preview or details.state == "open" %}hidden{% endif %}>
+
+    {% if preview %}
+
+      {% if details.state == "cancelled" %}
+        Dogodek je razveljavljen. Oddaja napovedi ni mogoča.
+      {% elif details.state == "upcoming" %}
+        Napoved lahko oddaš v tednu, v katerem poteče rok. Preveri znova v ponedeljek.
+      {% elif details.state == "waiting" %}
+        Rok za napoved je potekel. Čaka na izid.
+      {% elif details.state == "resolved" %}
+        Izid: <strong>{{ details.result }}</strong>
+      {% endif %}
+
+    {% endif %}
+
+  </p>
+
+  <p id="event-result-source"
+     {% if not preview or details.state != "resolved" or not details.source %}hidden{% endif %}>
+    {{ details.source if preview and details.state == "resolved" else "" }}
+  </p>
+
+  <p class="joined-confirmation"
+     id="event-joined"
+     {% if not preview or guest or not prediction or details.state != "open" %}hidden{% endif %}>
+
+    <i data-lucide="check"></i> Sodeluješ
+
+  </p>
+
+  {% if guest %}
+
+    <p id="event-login-message"
+       data-until-deadline
+       {% if not preview or details.state != "open" %}hidden{% endif %}>
+      Za oddajo napovedi se prijavi.
+    </p>
+
+    <button type="button"
+            id="event-login-button"
+            class="btn btn-primary"
+            data-until-deadline
+            data-login
+            {% if not preview or details.state != "open" %}hidden{% endif %}>
+      Prijavi se
+    </button>
+
   {% else %}
+
     <form id="event-prediction-form"
           data-until-deadline
-          data-balance="{{ prediction_stats.available_points if preview else balance }}"
+          data-balance="{{ prediction_stats.available_points if preview else '' }}"
           data-event-id="{{ request.view_args.event_id }}"
-          data-preview="{{ 'true' if preview else 'false' }}">
+          data-preview="{{ 'true' if preview else 'false' }}"
+          {% if not preview or details.state != "open" or prediction %}hidden{% endif %}>
+
       <fieldset class="choices">
+
         <legend>Izberi odgovor</legend>
+
         {% for option in ["DA", "NE"] %}
-          <label><input type="radio" name="answer" value="{{ option }}" required> {{ option }}</label>
+          <label>
+            <input type="radio"
+                   name="answer"
+                   value="{{ option }}"
+                   required>
+            {{ option }}
+          </label>
         {% endfor %}
+
       </fieldset>
+
       <label for="event-stake">Vložek (TUM)</label>
-      <input id="event-stake" name="stake" type="number" min="50" max="500" step="50" value="50" aria-describedby="stake-help" required>
-      <small id="stake-help">Od 50 do 500 TUM v korakih po 50.</small>
+
+      <input id="event-stake"
+             name="stake"
+             type="number"
+             min="50"
+             max="500"
+             step="50"
+             value="50"
+             aria-describedby="stake-help"
+             required>
+
+      <small id="stake-help">
+        Od 50 do 500 TUM v korakih po 50.
+      </small>
+
       <p class="event-wallet">
+
         <i data-lucide="coins"></i> Na voljo
-        <strong data-tum>{{ balance_text if preview else "{:,}".format(balance).replace(",", ".") ~ " TUM" }}</strong>
+
+        <strong data-tum>
+          {{ balance_text if preview else "— TUM" }}
+        </strong>
+
       </p>
-      <button type="submit" class="btn btn-primary">Predogled napovedi</button>
+
+      <button type="submit" class="btn btn-primary">
+        Predogled napovedi
+      </button>
+
     </form>
+
     <p id="prediction-result" role="status" hidden></p>
-    <dialog id="event-prediction-preview" aria-labelledby="prediction-preview-title">
-      <h2 id="prediction-preview-title">Predogled napovedi</h2>
-      <p class="preview-question">{{ question }}</p>
+
+    <dialog id="event-prediction-preview"
+            aria-labelledby="prediction-preview-title">
+
+      <h2 id="prediction-preview-title">
+        Predogled napovedi
+      </h2>
+
+      <p class="preview-question">
+        {{ question if preview else "" }}
+      </p>
+
       <div class="preview-pick">
-        <div>Tvoja izbira<strong data-preview="choice"></strong></div>
-        <div>Vložek<strong data-preview="stake"></strong></div>
+
+        <div>
+          Tvoja izbira
+          <strong data-preview="choice"></strong>
+        </div>
+
+        <div>
+          Vložek
+          <strong data-preview="stake"></strong>
+        </div>
+
       </div>
-      <p class="preview-remaining">Po oddaji ostane <strong data-preview="remaining"></strong></p>
+
+      <p class="preview-remaining">
+        Po oddaji ostane
+        <strong data-preview="remaining"></strong>
+      </p>
+
       <table class="preview-outcomes">
+
         <caption>Možni izidi <span>v TUM</span></caption>
+
         <thead>
-          <tr><th scope="col">Izid</th><th scope="col">Izplačilo</th><th scope="col">Neto</th><th scope="col">Stanje</th></tr>
-        </thead>
-        <tbody>
           <tr>
-            <th scope="row"><span data-preview="choice"></span></th>
-            <td data-preview="payout"></td><td data-preview="gain"></td><td data-preview="total"></td>
+            <th scope="col">Izid</th>
+            <th scope="col">Izplačilo</th>
+            <th scope="col">Neto</th>
+            <th scope="col">Stanje</th>
           </tr>
+        </thead>
+
+        <tbody>
+
+          <tr>
+            <th scope="row">
+              <span data-preview="choice"></span>
+            </th>
+            <td data-preview="payout"></td>
+            <td data-preview="gain"></td>
+            <td data-preview="total"></td>
+          </tr>
+
           <tr>
             <th scope="row" data-preview="opposite"></th>
-            <td>0</td><td data-preview="loss"></td><td data-preview="left"></td>
+            <td>0</td>
+            <td data-preview="loss"></td>
+            <td data-preview="left"></td>
           </tr>
+
         </tbody>
+
       </table>
-      <p class="preview-note">Poskusna napoved se ne pošlje in ne vpliva na tvoje točke.</p>
+
+      <p class="preview-note">
+        Poskusna napoved se ne pošlje in ne vpliva na tvoje točke.
+      </p>
+
       <p id="prediction-error" role="alert" hidden></p>
+
       <form method="dialog">
-        <button type="button" class="btn" id="confirm-preview">Drži 2 s za potrditev</button>
-        <button type="submit" class="btn text-reset">Prekliči</button>
+
+        <button type="button"
+                class="btn"
+                id="confirm-preview">
+          Drži 2 s za potrditev
+        </button>
+
+        <button type="submit" class="btn text-reset">
+          Prekliči
+        </button>
+
       </form>
+
     </dialog>
+
     <div class="prediction-notice" role="status"></div>
-    <script src="{{ url_for('static', filename='js/event-detail.js') }}" defer></script>
+
   {% endif %}
+
 </section>

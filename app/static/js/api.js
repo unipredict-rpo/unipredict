@@ -164,3 +164,37 @@ async function updateProfile(data) {
 
   return result;
 }
+async function getStudentLeaderboard(period = "week") {
+  const response = await fetch(
+    `/api/leaderboards/students?period=${encodeURIComponent(period)}`
+  );
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Pridobivanje lestvice študentov ni uspelo.");
+  }
+
+  return result;
+}
+
+async function getFacultyLeaderboard() {
+  const response = await fetch("/api/leaderboards/faculties");
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Pridobivanje lestvice fakultet ni uspelo.");
+  }
+
+  return result;
+}
+async function getProfileStatistics() {
+  const response = await fetch("/api/profile/statistics");
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Pridobivanje statistike ni uspelo.");
+  }
+
+  return result;
+}
