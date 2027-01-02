@@ -1,14 +1,92 @@
 """Osnovni testi: stran, API in povezava z bazo."""
 
+from datetime import datetime, timedelta, timezone
+
 import pytest
 
 from app import create_app
+from app.database import db
+from app.models import Category, Event, User
+from app.services.scoring import meje_tedna
 
 
 @pytest.fixture
 def client():
     """Odjemalec z začasno bazo SQLite v pomnilniku."""
-    return create_app("sqlite://").test_client()
+    app = create_app("sqlite://")
+
+    with app.app_context():
+        db.create_all()
+
+        kategorija = Category(id=1, name="Fakulteta")
+
+        admin = User(
+            id=1,
+            email="admin@example.com",
+            username="admin",
+            password_hash="test",
+            role="admin"
+        )
+
+        db.session.add_all([kategorija, admin])
+        db.session.flush()
+
+        zdaj = datetime.now(timezone.utc)
+        _, konec_tedna = meje_tedna(zdaj)
+
+        rok = zdaj + (konec_tedna - zdaj) / 2
+
+        dogodki = [
+            Event(
+                id=1,
+                question="Ali bo FERI zmagal na košarkarskem turnirju?",
+                criterion="Uradni rezultat turnirja.",
+                category_id=1,
+                deadline=rok,
+                starts_at=rok + timedelta(hours=1),
+                status="open",
+                created_by=1
+            ),
+            Event(
+                id=4,
+                question="Razveljavljen testni dogodek",
+                criterion="Testni kriterij.",
+                category_id=1,
+                deadline=rok,
+                starts_at=rok + timedelta(hours=1),
+                status="cancelled",
+                created_by=1
+            ),
+            Event(
+                id=5,
+                question="Odprt testni dogodek",
+                criterion="Testni kriterij.",
+                category_id=1,
+                deadline=rok,
+                starts_at=rok + timedelta(hours=1),
+                status="open",
+                created_by=1
+            ),
+            Event(
+                id=11,
+                question="Dogodek prihodnji teden",
+                criterion="Testni kriterij.",
+                category_id=1,
+                deadline=konec_tedna + timedelta(days=1),
+                starts_at=konec_tedna + timedelta(days=1, hours=1),
+                status="open",
+                created_by=1
+            )
+        ]
+
+        db.session.add_all(dogodki)
+        db.session.commit()
+
+    yield app.test_client()
+
+    with app.app_context():
+        db.session.remove()
+        db.drop_all()
 
 
 def test_zacetna_stran(client):
@@ -29,7 +107,11 @@ def test_health_brez_baze():
 
 
 def test_podrobnosti_dogodka_so_javne(client):
-    stran = client.get("/dogodki/1").get_data(as_text=True)
+    odgovor = client.get("/dogodki/1")
+    assert odgovor.status_code == 200
+
+    stran = odgovor.get_data(as_text=True)
+
     assert "Ali bo FERI zmagal na košarkarskem turnirju?" in stran
     assert "Za oddajo napovedi se prijavi." in stran
     assert "data-auto-open" not in stran
@@ -45,6 +127,7 @@ def test_predogled_napovedi_samo_v_razvojnem_nacinu(client):
     stran = client.get(pot).get_data(as_text=True)
     assert 'id="event-prediction-form"' in stran
     assert 'min="50" max="500" step="50"' in stran
+    assert 'data-preview="true"' in stran
 
 
 @pytest.mark.parametrize(("event_id", "status", "message"), [
@@ -70,11 +153,13 @@ def test_oddana_napoved_je_vidna_samo_v_predogledu(client):
     assert "Tvoja izbira<strong>NE</strong>" in stran
     assert "Vložek<strong>100 TUM</strong>" in stran
     assert 'id="event-prediction-form"' not in stran
-    assert "Tvoja izbira" not in client.get("/dogodki/1").get_data(as_text=True)
+
+    odgovor = client.get("/dogodki/1")
+    assert odgovor.status_code == 200
+    assert "Tvoja izbira" not in odgovor.get_data(as_text=True)
 
 
 def test_iztek_roka_na_meji(client):
-    from datetime import datetime, timedelta
     from app.demo_events import event_state
 
     rok = datetime.fromisoformat("2027-02-26T17:00:00+00:00")
@@ -85,7 +170,6 @@ def test_iztek_roka_na_meji(client):
 
 
 def test_ponedeljek_po_lokalnem_casu():
-    from datetime import datetime, timedelta
     from app.demo_events import event_state
 
     for utc in ["2026-12-27T23:00:00+00:00", "2027-03-28T22:00:00+00:00"]:
@@ -98,8 +182,12 @@ def test_ponedeljek_po_lokalnem_casu():
 
 def test_prihodnji_teden_brez_oddaje(client):
     client.application.debug = True
+
     for path in ["/dogodki/11", "/dogodki/11?predogled=dogodek"]:
-        stran = client.get(path).get_data(as_text=True)
+        odgovor = client.get(path)
+        assert odgovor.status_code == 200
+
+        stran = odgovor.get_data(as_text=True)
         assert "Prihodnji teden" in stran
         assert 'id="event-prediction-form"' not in stran
         assert "Za oddajo napovedi se prijavi." not in stran
@@ -109,8 +197,12 @@ def test_kategorije_dogodkov(client):
     from app.database.zacetni_podatki import KATEGORIJE
     from app.demo_events import DEMO_EVENTS, FEATURED_EVENT
 
-    stran = client.get("/").get_data(as_text=True)
+    odgovor = client.get("/")
+    assert odgovor.status_code == 200
+
+    stran = odgovor.get_data(as_text=True)
     assert {event[0] for event in [FEATURED_EVENT, *DEMO_EVENTS]} == set(KATEGORIJE)
+
     for category in KATEGORIJE:
         assert f'data-label="{category}"' in stran
 
@@ -118,9 +210,15 @@ def test_kategorije_dogodkov(client):
 def test_podatki_vseh_dogodkov(client):
     from app.demo_events import DEMO_EVENTS, FEATURED_EVENT, demo_event_details
 
+    client.application.debug = True
+
     for event_id, event in enumerate([FEATURED_EVENT, *DEMO_EVENTS]):
-        stran = client.get(f"/dogodki/{event_id}").get_data(as_text=True)
+        odgovor = client.get(f"/dogodki/{event_id}?predogled=dogodek")
+        assert odgovor.status_code == 200
+
+        stran = odgovor.get_data(as_text=True)
         details = demo_event_details(event_id)
+
         assert event[-1] in stran
         assert details["local_deadline"] <= details["local_start"]
         assert f'data-deadline datetime="{details["deadline"]}"' in stran
@@ -184,13 +282,12 @@ def test_moje_napovedi_in_povezava_na_dogodek(client):
 
 
 def test_statistika_ne_steje_neodlocenih_in_razveljavljenih_v_uspesnost():
-    from datetime import datetime
     from app.demo_events import demo_prediction_stats
 
     stats = demo_prediction_stats(datetime.fromisoformat("2026-12-31T12:00:00+01:00"))
     assert stats["active"] == 3 and stats["finished"] == 8
     assert stats["total_predictions"] == 11
-    assert stats["success_label"] == "71 %"  # 5 od 7 znanih izidov
+    assert stats["success_label"] == "71 %"
     assert stats["profit"] == 750
     assert stats["available_points"] == 1000 + 250 - 50 - 100
     assert sum(change for _, _, change in stats["changes"]) == 750 - 250

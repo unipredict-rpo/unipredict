@@ -15,6 +15,11 @@ from app.services.auth import admin_required, init_auth
 from app.demo_events import (
     DEMO_EVENTS, FEATURED_EVENT, demo_admin_events, demo_event_details, demo_prediction_stats,
 )
+from app.services.event_views import (
+    pripravi_dogodke,
+    pripravi_podrobnosti
+)
+from app.services.scoring import stanje_tock
 
 
 def create_app(database_url=None):
@@ -45,73 +50,174 @@ def create_app(database_url=None):
 
     @app.context_processor
     def student_preview():
-        preview = app.debug and request.args.get("predogled") in {"domov", "profil", "dogodek", "lestvica", "napovedi"}
+        preview = (
+            app.debug
+            and not current_user.is_authenticated
+            and request.args.get("predogled") in {
+                "domov", "profil", "dogodek", "lestvica", "napovedi"
+            }
+        )
+
         if is_admin() or not (current_user.is_authenticated or preview):
             return {}
+
         stats = student_stats()
-        return dict(prediction_stats=stats, balance_text=f"{stats['available_points']:,} TUM".replace(",", "."))
+
+        if current_user.is_authenticated:
+            balance = stanje_tock(current_user.id)
+        else:
+            balance = stats["available_points"]
+
+        return dict(
+            prediction_stats=stats,
+            balance_text=f"{balance:,} TUM".replace(",", ".")
+        )
 
     @app.context_processor
     def display_user():
         if not current_user.is_authenticated:
             return dict(username=DEMO_USERNAME, faculty_label=DEMO_FACULTY)
+
         faculty = current_user.user.faculty
-        return dict(username=current_user.username, is_admin=is_admin(),
-                    faculty_label=faculty.short_name if faculty else "")
+
+        return dict(
+            username=current_user.username,
+            is_admin=is_admin(),
+            faculty_label=faculty.short_name if faculty else ""
+        )
 
     @app.get("/")
     def index():
         if is_admin() and request.args.get("predogled") == "profil":
             return redirect(url_for("administration"))
+
         personal = None
+
         if request.args.get("predogled") == "profil" and (app.debug or current_user.is_authenticated):
             _, personal = student_rankings(current_user, student_stats())
+
+        preview = (
+            app.debug
+            and not current_user.is_authenticated
+            and request.args.get("predogled") in {"domov", "profil"}
+        )
+
+        if preview:
+            return render_template(
+                "index.html",
+                personal=personal,
+                predictions=DEMO_EVENTS,
+                featured=demo_event_details(0),
+                event_details=[
+                    demo_event_details(i)
+                    for i in range(1, len(DEMO_EVENTS) + 1)
+                ]
+            )
+
+        user_id = None
+
+        if current_user.is_authenticated and not is_admin():
+            user_id = current_user.id
+
+        predictions, event_details = pripravi_dogodke(user_id)
+
         return render_template(
-            "index.html", personal=personal, predictions=DEMO_EVENTS, featured=demo_event_details(0),
-            event_details=[demo_event_details(i) for i in range(1, len(DEMO_EVENTS) + 1)],
+            "index.html",
+            personal=personal,
+            predictions=predictions,
+            featured=event_details[0] if event_details else None,
+            featured_event=predictions[0] if predictions else None,
+            event_details=event_details
         )
 
     @app.get("/dogodki/<int:event_id>")
     def event_detail(event_id):
-        if event_id > len(DEMO_EVENTS):
+        preview = (
+            app.debug
+            and not current_user.is_authenticated
+            and request.args.get("predogled") == "dogodek"
+        )
+
+        if preview:
+            if event_id > len(DEMO_EVENTS):
+                abort(404)
+
+            event = FEATURED_EVENT if event_id == 0 else DEMO_EVENTS[event_id - 1]
+
+            return render_template(
+                "event_detail.html",
+                event=event,
+                details=demo_event_details(event_id)
+            )
+
+        if not 0 < event_id <= 2147483647:
             abort(404)
-        event = FEATURED_EVENT if event_id == 0 else DEMO_EVENTS[event_id - 1]
+
+        user_id = None
+        balance = None
+
+        if current_user.is_authenticated and not is_admin():
+            user_id = current_user.id
+            balance = stanje_tock(user_id)
+
+        podatki = pripravi_podrobnosti(event_id, user_id)
+
+        if podatki is None:
+            abort(404)
+
+        event, details = podatki
+
         return render_template(
-            "event_detail.html", event=event,
-            details=demo_event_details(event_id),
+            "event_detail.html",
+            event=event,
+            details=details,
+            balance=balance
         )
 
     @app.get("/moje-napovedi")
     def my_predictions():
         preview = app.debug and not current_user.is_authenticated and request.args.get("predogled") == "napovedi"
+
         if not current_user.is_authenticated and not preview:
             return redirect(url_for("index"))
+
         if is_admin():
             return redirect(url_for("administration"))
+
         return render_template("my_predictions.html", preview=preview)
 
     @app.get("/administracija")
     @admin_required
     def administration():
         return render_template(
-            "administration.html", events=demo_admin_events(), categories=KATEGORIJE,
+            "administration.html",
+            events=demo_admin_events(),
+            categories=KATEGORIJE,
         )
 
     @app.get("/lestvica")
     def leaderboard():
         preview = app.debug and request.args.get("predogled") == "lestvica"
+
         if not current_user.is_authenticated and not preview:
             return redirect(url_for("index"))
+
         period = "season" if request.args.get("period") == "season" else "week"
         faculties = request.args.get("group") == "faculties"
+
         if faculties:
             rows, personal = faculty_rankings(current_user)
         else:
             stats = None if is_admin() else student_stats()
             rows, personal = student_rankings(current_user, stats, period)
+
         return render_template(
-            "leaderboard.html", rows=rows, personal=personal,
-            preview=preview, period=period, faculties=faculties,
+            "leaderboard.html",
+            rows=rows,
+            personal=personal,
+            preview=preview,
+            period=period,
+            faculties=faculties,
         )
 
     return app
