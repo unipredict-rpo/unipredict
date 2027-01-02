@@ -1,5 +1,6 @@
 """Testi uporabnikov, sej in pravic na začasni bazi SQLite."""
 
+import re
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -155,14 +156,22 @@ def post(client, route, data=None):
 
 
 def student_data(**changes):
-    data = {"email": "ana@student.um.si", "username": "ana", "password": GESLO, "faculty_id": 1}
+    data = {
+        "email": "ana@student.um.si",
+        "username": "ana",
+        "password": GESLO,
+        "faculty_id": 1
+    }
     data.update(changes)
     return data
 
 
 def login_student(client):
     assert post(client, "register", student_data()).status_code == 201
-    return post(client, "login", {"email": "ana@student.um.si", "password": GESLO})
+    return post(client, "login", {
+        "email": "ana@student.um.si",
+        "password": GESLO
+    })
 
 
 def test_registration_and_password_hash(app, client):
@@ -172,6 +181,7 @@ def test_registration_and_password_hash(app, client):
     assert data["role"] == VLOGA_STUDENT
     assert data["faculty_id"] == 1
     assert "password" not in data and "password_hash" not in data
+
     with app.app_context():
         user = db.session.scalar(db.select(User).filter_by(email=data["email"]))
         assert user.password_hash != GESLO
@@ -192,24 +202,49 @@ def test_invalid_registration(client, changes):
 
 def test_duplicate_email_and_username(client):
     assert post(client, "register", student_data()).status_code == 201
-    duplicate_email = post(client, "register", student_data(email="ANA@STUDENT.UM.SI", username="maja"))
-    duplicate_username = post(client, "register", student_data(email="maja@student.um.si", username="ANA"))
+
+    duplicate_email = post(
+        client, "register",
+        student_data(email="ANA@STUDENT.UM.SI", username="maja")
+    )
+
+    duplicate_username = post(
+        client, "register",
+        student_data(email="maja@student.um.si", username="ANA")
+    )
+
     assert duplicate_email.status_code == 409
     assert duplicate_username.status_code == 409
 
 
 def test_wrong_password_and_missing_account(client):
     assert post(client, "register", student_data()).status_code == 201
-    wrong = post(client, "login", {"email": "ana@student.um.si", "password": "narobe"})
-    missing = post(client, "login", {"email": "neznan@student.um.si", "password": "narobe"})
+
+    wrong = post(client, "login", {
+        "email": "ana@student.um.si",
+        "password": "narobe"
+    })
+
+    missing = post(client, "login", {
+        "email": "neznan@student.um.si",
+        "password": "narobe"
+    })
+
     assert wrong.status_code == missing.status_code == 401
     assert wrong.get_json() == missing.get_json()
     assert client.get("/_test/me").status_code == 401
 
 
 def test_invalid_login_data(client):
-    assert post(client, "login", {"email": 123, "password": GESLO}).status_code == 400
-    assert post(client, "login", {"email": "ana@student.um.si", "password": []}).status_code == 400
+    assert post(client, "login", {
+        "email": 123,
+        "password": GESLO
+    }).status_code == 400
+
+    assert post(client, "login", {
+        "email": "ana@student.um.si",
+        "password": []
+    }).status_code == 400
 
 
 def test_login_session_and_logout(client):
@@ -222,11 +257,18 @@ def test_login_session_and_logout(client):
 def test_permissions_guest_student_admin(client):
     assert client.get("/_test/admin").status_code == 401
     assert client.get("/_test/student").status_code == 401
+
     assert login_student(client).status_code == 200
     assert client.get("/_test/student").status_code == 200
     assert client.get("/_test/admin").status_code == 403
+
     post(client, "logout")
-    admin = post(client, "login", {"email": "admin@unipredict.local", "password": GESLO})
+
+    admin = post(client, "login", {
+        "email": "admin@unipredict.local",
+        "password": GESLO
+    })
+
     assert admin.status_code == 200
     assert admin.get_json()["role"] == VLOGA_ADMIN
     assert client.get("/_test/student").status_code == 403
@@ -234,26 +276,47 @@ def test_permissions_guest_student_admin(client):
 
 
 def test_csrf_required_for_post(client):
-    assert client.post("/_test/register", json=student_data()).status_code == 400
-    assert client.post("/_test/register", json=student_data(), headers={"X-CSRFToken": "napacen"}).status_code == 400
+    assert client.post(
+        "/_test/register",
+        json=student_data()
+    ).status_code == 400
+
+    assert client.post(
+        "/_test/register",
+        json=student_data(),
+        headers={"X-CSRFToken": "napacen"}
+    ).status_code == 400
+
     assert post(client, "register", student_data()).status_code == 201
 
 
 def test_new_csrf_token_after_login(client):
     assert post(client, "register", student_data()).status_code == 201
+
     old_token = client.get("/_test/csrf").get_json()["csrf_token"]
-    assert client.post("/_test/login", json={"email": "ana@student.um.si", "password": GESLO},
-                       headers={"X-CSRFToken": old_token}).status_code == 200
-    assert client.post("/_test/logout", headers={"X-CSRFToken": old_token}).status_code == 400
+
+    assert client.post(
+        "/_test/login",
+        json={"email": "ana@student.um.si", "password": GESLO},
+        headers={"X-CSRFToken": old_token}
+    ).status_code == 200
+
+    assert client.post(
+        "/_test/logout",
+        headers={"X-CSRFToken": old_token}
+    ).status_code == 400
+
     assert post(client, "logout").status_code == 204
 
 
 def test_user_removed_between_requests(app, client):
     assert login_student(client).status_code == 200
+
     with app.app_context():
         user = db.session.scalar(db.select(User).filter_by(username="ana"))
         db.session.delete(user)
         db.session.commit()
+
     assert client.get("/_test/me").status_code == 401
 
 
@@ -279,105 +342,189 @@ def test_session_expiration(client, monkeypatch):
     assert client.get("/_test/me").status_code == 401
 
 
+def element(stran, element_id):
+    oznaka = re.search(
+        rf'<[a-zA-Z][\w-]*\b[^>]*\bid="{re.escape(element_id)}"[^>]*>', stran
+    )
+    assert oznaka is not None, f"Manjka element {element_id}"
+    return oznaka.group(0)
+
+
+def je_skrit(stran, element_id):
+    return re.search(r'\s+hidden(?:\s|=|>)', element(stran, element_id)) is not None
+
+
+def api_podatki(client, pot):
+    odgovor = client.get(pot)
+    assert odgovor.status_code == 200
+    return odgovor.get_json()
+
+
 def test_student_na_lestvici(client):
-    login_student(client)
+    assert login_student(client).status_code == 200
     assert 'href="/lestvica"' in client.get("/").get_data(as_text=True)
-    stran = client.get("/lestvica").get_data(as_text=True)
-    assert "<strong>ana</strong>" in stran
-    assert "<small>TF</small>" in stran
-    assert "Tvoja uvrstitev" in stran
+    odgovor = client.get("/lestvica")
+    assert odgovor.status_code == 200
+    stran = odgovor.get_data(as_text=True)
+    assert 'data-admin="false"' in element(stran, "leaderboard")
+    assert 'data-group="students"' in element(stran, "leaderboard")
+    assert 'data-period="week"' in element(stran, "leaderboard")
+    assert "Nalaganje lestvice..." in stran
+    assert "leaderboard.js" in stran
+    profil = api_podatki(client, "/api/profile")
+    rows = api_podatki(client, "/api/leaderboards/students?period=week")
+    row = next(r for r in rows if r["user_id"] == profil["id"])
+    assert row["username"] == "ana"
+    assert row["faculty_short_name"] == "TF"
+    assert row["rank"] == 1
+    assert row["points"] == 1000
 
 
 def test_neuvrscena_fakulteta(client):
-    login_student(client)
-    stran = client.get("/lestvica?group=faculties").get_data(as_text=True)
-    assert "Tvoja fakulteta (TF) v tej sezoni še ni uvrščena." in stran
-    assert "FERI" in stran and 'class="rank-me"' not in stran
+    assert login_student(client).status_code == 200
+    odgovor = client.get("/lestvica?group=faculties")
+    assert odgovor.status_code == 200
+    stran = odgovor.get_data(as_text=True)
+    assert "Sezonska lestvica fakultet" in stran
+    assert 'data-group="faculties"' in element(stran, "leaderboard")
+    assert "Nalaganje lestvice..." in stran
+    assert 'class="rank-me"' not in stran
+    assert "rank-summary" not in stran
+    assert "rank-notice" not in stran
+    assert api_podatki(client, "/api/leaderboards/faculties") == []
 
 
 def test_admin_brez_osebne_uvrstitve(client):
-    post(client, "login", {"email": "admin@unipredict.local", "password": GESLO})
-    stran = client.get("/lestvica").get_data(as_text=True)
-    assert "LukaK" in stran
-    assert "Tvoja uvrstitev" not in stran and "rank-notice" not in stran
+    assert post(client, "register", student_data()).status_code == 201
+    assert post(client, "login", {
+        "email": "admin@unipredict.local", "password": GESLO
+    }).status_code == 200
+    odgovor = client.get("/lestvica")
+    assert odgovor.status_code == 200
+    stran = odgovor.get_data(as_text=True)
+    assert 'data-admin="true"' in element(stran, "leaderboard")
+    assert "Tvoja uvrstitev" not in stran
+    assert "rank-notice" not in stran
+    assert 'class="rank-me"' not in stran
+    profil = api_podatki(client, "/api/profile")
+    rows = api_podatki(client, "/api/leaderboards/students?period=week")
+    assert profil["role"] == VLOGA_ADMIN
+    assert len(rows) == 1
+    assert rows[0]["username"] == "ana"
+    assert rows[0]["faculty_short_name"] == "TF"
+    assert rows[0]["points"] == 1000
+    assert all(r["user_id"] != profil["id"] for r in rows)
+    assert client.get("/api/profile/statistics").status_code == 403
     fakultete = client.get("/lestvica?group=faculties").get_data(as_text=True)
-    assert "Tvoja fakulteta" not in fakultete and "rank-notice" not in fakultete
+    assert 'data-admin="true"' in element(fakultete, "leaderboard")
+    assert "Tvoja fakulteta" not in fakultete
+    assert "rank-notice" not in fakultete
+    assert api_podatki(client, "/api/leaderboards/faculties") == []
 
 
 def test_profil_uporablja_vzdevek_in_uvrstitev(client):
-    login_student(client)
-    stran = client.get("/?predogled=profil").get_data(as_text=True)
-    assert '<h2 id="profile-name">ana</h2>' in stran
-    assert '<b>TF</b>' in stran
-    assert '<dd>5.</dd>' in stran
+    assert login_student(client).status_code == 200
+    odgovor = client.get("/?predogled=profil")
+    assert odgovor.status_code == 200
+    stran = odgovor.get_data(as_text=True)
+    assert '<h2 id="profile-name">Nalaganje...</h2>' in stran
+    assert '<b id="profile-faculty"></b>' in stran
+    assert '<dd id="profile-rank">—</dd>' in stran
     assert 'name="fullName"' not in stran
     assert 'name="nickname"' in stran
     assert 'data-profile-nickname' not in stran
+    assert "profile.js" in stran
+    profil = api_podatki(client, "/api/profile")
+    assert profil["username"] == "ana"
+    fakultete = api_podatki(client, "/api/faculties")
+    assert next(f for f in fakultete if f["id"] == profil["faculty_id"])["short_name"] == "TF"
+    stats = api_podatki(client, "/api/profile/statistics")
+    assert stats["week"]["rank"] == 1
 
 
 def test_administracija_ni_predogled_za_goste_ali_studente(client):
     client.application.debug = True
     pot = "/administracija?predogled=administracija"
-
     assert client.get(pot).status_code == 401
-    login_student(client)
+    assert login_student(client).status_code == 200
     assert client.get(pot).status_code == 403
     assert 'href="/administracija"' not in client.get("/").get_data(as_text=True)
-
     odgovor = client.get("/dogodki/5")
     assert odgovor.status_code == 200
-
     stran = odgovor.get_data(as_text=True)
-
-    assert 'id="event-prediction-form"' in stran
-    assert 'data-preview="false"' in stran
-    assert 'data-balance="1000"' in stran
-    assert 'data-event-id="5"' in stran
+    obrazec = element(stran, "event-prediction-form")
+    assert 'data-preview="false"' in obrazec
+    assert 'data-balance=""' in obrazec
+    assert 'data-event-id="5"' in obrazec
+    assert je_skrit(stran, "event-prediction-form")
+    dogodek = api_podatki(client, "/api/events/5")
+    assert dogodek["balance"] == 1000
+    assert dogodek["state"] == "open"
+    assert dogodek["my_prediction"] is None
 
 
 def test_administracija_in_podrobnosti_brez_oddaje(client):
-    post(client, "login", {"email": "admin@unipredict.local", "password": GESLO})
+    assert post(client, "login", {
+        "email": "admin@unipredict.local", "password": GESLO
+    }).status_code == 200
     stran = client.get("/administracija").get_data(as_text=True)
-
     assert 'id="admin-events"' in stran and 'id="new-event"' in stran
     assert 'id="result-fields"' in stran and 'name="result_source"' in stran
-    assert "Sodeluješ" not in client.get("/").get_data(as_text=True)
-
-    for event_id, label in [
-        (5, "Uredi dogodek"),
-        (2, "Vnesi izid"),
-        (3, "Popravi izid"),
-        (4, "razveljavljen")
-    ]:
+    assert all(
+    dogodek["my_prediction"] is None
+    for dogodek in client.get("/api/events").get_json()
+)
+    for event_id, state in [(5, "open"), (2, "waiting"), (3, "resolved"), (4, "cancelled")]:
         odgovor = client.get(f"/dogodki/{event_id}")
         assert odgovor.status_code == 200
-
         stran = odgovor.get_data(as_text=True)
-
-        assert label in stran
         assert 'aria-label="Administracija"' in stran
         assert 'id="event-prediction-form"' not in stran
         assert "data-tum" not in stran
-        assert ("action=cancel" in stran) == (event_id in (5, 2))
+        assert je_skrit(stran, "event-admin-action")
+        assert je_skrit(stran, "event-admin-cancel")
+        dogodek = api_podatki(client, f"/api/events/{event_id}")
+        assert dogodek["state"] == state
+        assert dogodek["balance"] is None
+        assert dogodek["my_prediction"] is None
+        if state == "resolved":
+            assert dogodek["result"] == "DA"
+            assert dogodek["result_source"] == "Testni vir."
+    token = api_podatki(client, "/api/auth/csrf")["csrf_token"]
+    assert client.put("/api/events/5/prediction", json={"answer": "DA", "stake": 50},
+                      headers={"X-CSRFToken": token}).status_code == 403
 
 
 def test_moje_napovedi_samo_za_studenta(client):
     assert client.get("/moje-napovedi").status_code == 302
-    login_student(client)
-
-    stran = client.get("/moje-napovedi").get_data(as_text=True)
-    assert 'href="/dogodki/1?nazaj=moje"' in stran
-
+    assert client.get("/api/profile/statistics").status_code == 401
+    assert login_student(client).status_code == 200
+    odgovor = client.get("/moje-napovedi")
+    assert odgovor.status_code == 200
+    stran = odgovor.get_data(as_text=True)
+    assert "Nisi še oddal nobene napovedi." in stran
+    assert je_skrit(stran, "my-history")
+    assert je_skrit(stran, "my-no-history")
+    for id in ("my-success", "my-active", "my-finished"):
+        assert re.search(rf'<dd id="{id}">\s*—\s*</dd>', stran)
+    assert "my_predictions.js" in stran
     profil = client.get("/?predogled=profil").get_data(as_text=True)
     assert 'href="/moje-napovedi"' in profil
-
-    # Statistika je do naloge 3.6 še vedno testna.
-    assert "71 %" in stran and "71 %" in profil
-
-    # Navigacijski meni prikazuje dejansko stanje točk.
-    assert '<span data-tum>1.000 TUM</span>' in stran
-    assert '<span data-tum>1.000 TUM</span>' in profil
-
-    post(client, "logout")
-    post(client, "login", {"email": "admin@unipredict.local", "password": GESLO})
+    assert je_skrit(profil, "profile-history-panel")
+    assert je_skrit(profil, "profile-empty")
+    assert '<span data-tum>— TUM</span>' in stran
+    assert '<span data-tum>— TUM</span>' in profil
+    stats = api_podatki(client, "/api/profile/statistics")
+    assert stats["history"] == []
+    assert stats["available_points"] == 1000
+    assert stats["total_predictions"] == 0
+    assert stats["success_percent"] is None
+    assert stats["overall"]["pending_predictions"] == 0
+    assert stats["overall"]["resolved_predictions"] == 0
+    assert stats["overall"]["cancelled_predictions"] == 0
+    assert post(client, "logout").status_code == 204
+    assert post(client, "login", {
+        "email": "admin@unipredict.local", "password": GESLO
+    }).status_code == 200
     assert client.get("/moje-napovedi?predogled=napovedi").location == "/administracija"
+    assert client.get("/api/profile/statistics").status_code == 403

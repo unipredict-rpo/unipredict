@@ -1,5 +1,6 @@
 """Osnovni testi: stran, API in povezava z bazo."""
 
+import re
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -89,6 +90,26 @@ def client():
         db.drop_all()
 
 
+def element(stran, element_id):
+    """Vrne začetno oznako HTML-elementa z izbranim ID-jem."""
+    rezultat = re.search(
+        rf'<[a-zA-Z][\w-]*\b[^>]*\bid="{re.escape(element_id)}"[^>]*>',
+        stran
+    )
+
+    assert rezultat is not None, f"Manjka element {element_id}"
+
+    return rezultat.group(0)
+
+
+def je_skrit(stran, element_id):
+    """Preveri, ali ima element atribut hidden."""
+    return re.search(
+        r'\s+hidden(?:\s|=|>)',
+        element(stran, element_id)
+    ) is not None
+
+
 def test_zacetna_stran(client):
     odgovor = client.get("/")
     assert odgovor.status_code == 200
@@ -112,21 +133,52 @@ def test_podrobnosti_dogodka_so_javne(client):
 
     stran = odgovor.get_data(as_text=True)
 
-    assert "Ali bo FERI zmagal na košarkarskem turnirju?" in stran
+    assert 'data-event-id="1"' in stran
+    assert 'data-preview="false"' in stran
+    assert 'data-guest="true"' in stran
+
+    assert je_skrit(stran, "event-header")
+    assert je_skrit(stran, "event-login-message")
     assert "Za oddajo napovedi se prijavi." in stran
+
     assert "data-auto-open" not in stran
     assert 'id="event-prediction-form"' not in stran
+    assert "event-detail.js" in stran
+
+    odgovor = client.get("/api/events/1")
+    assert odgovor.status_code == 200
+
+    dogodek = odgovor.get_json()
+
+    assert dogodek["id"] == 1
+    assert dogodek["question"] == (
+        "Ali bo FERI zmagal na košarkarskem turnirju?"
+    )
+    assert dogodek["criterion"] == "Uradni rezultat turnirja."
+    assert dogodek["my_prediction"] is None
+    assert dogodek["balance"] is None
+
     assert client.get("/dogodki/999").status_code == 404
+    assert client.get("/api/events/999").status_code == 404
 
 
 def test_predogled_napovedi_samo_v_razvojnem_nacinu(client):
     pot = "/dogodki/5?predogled=dogodek"
+
     assert b'id="event-prediction-form"' not in client.get(pot).data
 
     client.application.debug = True
+
     stran = client.get(pot).get_data(as_text=True)
+
     assert 'id="event-prediction-form"' in stran
-    assert 'min="50" max="500" step="50"' in stran
+
+    vlozek = element(stran, "event-stake")
+
+    assert 'min="50"' in vlozek
+    assert 'max="500"' in vlozek
+    assert 'step="50"' in vlozek
+
     assert 'data-preview="true"' in stran
 
 
@@ -135,62 +187,153 @@ def test_predogled_napovedi_samo_v_razvojnem_nacinu(client):
     (3, "resolved", "Testni vir: obvestilo knjižnice"),
     (4, "cancelled", "Dogodek je razveljavljen."),
 ])
-def test_zaprti_dogodki_ne_prikazejo_obrazca(client, event_id, status, message):
+def test_zaprti_dogodki_ne_prikazejo_obrazca(
+    client, event_id, status, message
+):
     client.application.debug = True
-    response = client.get(f"/dogodki/{event_id}?predogled=dogodek")
+
+    response = client.get(
+        f"/dogodki/{event_id}?predogled=dogodek"
+    )
+
     assert response.status_code == 200
+
     stran = response.get_data(as_text=True)
+
     assert f"event-status--{status}" in stran
     assert message in stran
-    assert 'id="event-prediction-form"' not in stran
-    assert "data-login>Prijavi se" not in stran
+
+    assert je_skrit(stran, "event-prediction-form")
+    assert not je_skrit(stran, "event-state-message")
+
+    assert 'id="event-login-button"' not in stran
+
+    if status == "resolved":
+        assert not je_skrit(stran, "event-result-source")
 
 
 def test_oddana_napoved_je_vidna_samo_v_predogledu(client):
     client.application.debug = True
-    stran = client.get("/dogodki/1?predogled=dogodek").get_data(as_text=True)
+
+    stran = client.get(
+        "/dogodki/1?predogled=dogodek"
+    ).get_data(as_text=True)
+
     assert "Sodeluješ" in stran
-    assert "Tvoja izbira<strong>NE</strong>" in stran
-    assert "Vložek<strong>100 TUM</strong>" in stran
-    assert 'id="event-prediction-form"' not in stran
+
+    assert re.search(
+        r'<strong id="existing-answer">\s*NE\s*</strong>',
+        stran
+    )
+
+    assert re.search(
+        r'<strong id="existing-stake">\s*100 TUM\s*</strong>',
+        stran
+    )
+
+    assert not je_skrit(stran, "event-existing-prediction")
+    assert je_skrit(stran, "event-prediction-form")
 
     odgovor = client.get("/dogodki/1")
     assert odgovor.status_code == 200
-    assert "Tvoja izbira" not in odgovor.get_data(as_text=True)
+
+    stran = odgovor.get_data(as_text=True)
+
+    assert je_skrit(stran, "event-existing-prediction")
+
+    assert re.search(
+        r'<strong id="existing-answer">\s*</strong>',
+        stran
+    )
+
+    assert re.search(
+        r'<strong id="existing-stake">\s*</strong>',
+        stran
+    )
+
+    assert client.get("/api/events/1").get_json()[
+        "my_prediction"
+    ] is None
 
 
 def test_iztek_roka_na_meji(client):
     from app.demo_events import event_state
 
     rok = datetime.fromisoformat("2027-02-26T17:00:00+00:00")
-    assert event_state(rok, "open", None, rok - timedelta(seconds=1)) == "open"
+
+    assert event_state(
+        rok, "open", None, rok - timedelta(seconds=1)
+    ) == "open"
+
     assert event_state(rok, "open", None, rok) == "waiting"
+
     assert b"event-deadline.js" in client.get("/dogodki/5").data
-    assert b"event-deadline.js" not in client.get("/dogodki/4").data
+    assert b"event-deadline.js" in client.get("/dogodki/4").data
+
+    odprt = client.get("/api/events/5").get_json()
+    razveljavljen = client.get("/api/events/4").get_json()
+
+    assert odprt["state"] == "open"
+    assert razveljavljen["state"] == "cancelled"
 
 
 def test_ponedeljek_po_lokalnem_casu():
     from app.demo_events import event_state
 
-    for utc in ["2026-12-27T23:00:00+00:00", "2027-03-28T22:00:00+00:00"]:
+    for utc in [
+        "2026-12-27T23:00:00+00:00",
+        "2027-03-28T22:00:00+00:00"
+    ]:
         monday = datetime.fromisoformat(utc)
         before = monday - timedelta(seconds=1)
-        assert event_state(monday, "open", None, before) == "upcoming"
-        assert event_state(monday + timedelta(hours=1), "open", None, monday) == "open"
-        assert event_state(before, "open", None, before - timedelta(seconds=1)) == "open"
+
+        assert event_state(
+            monday, "open", None, before
+        ) == "upcoming"
+
+        assert event_state(
+            monday + timedelta(hours=1), "open", None, monday
+        ) == "open"
+
+        assert event_state(
+            before, "open", None, before - timedelta(seconds=1)
+        ) == "open"
 
 
 def test_prihodnji_teden_brez_oddaje(client):
     client.application.debug = True
 
-    for path in ["/dogodki/11", "/dogodki/11?predogled=dogodek"]:
-        odgovor = client.get(path)
-        assert odgovor.status_code == 200
+    odgovor = client.get("/dogodki/11")
+    assert odgovor.status_code == 200
 
-        stran = odgovor.get_data(as_text=True)
-        assert "Prihodnji teden" in stran
-        assert 'id="event-prediction-form"' not in stran
-        assert "Za oddajo napovedi se prijavi." not in stran
+    stran = odgovor.get_data(as_text=True)
+
+    assert 'id="event-prediction-form"' not in stran
+    assert je_skrit(stran, "event-login-message")
+    assert je_skrit(stran, "event-login-button")
+
+    odgovor = client.get("/api/events/11")
+    assert odgovor.status_code == 200
+
+    dogodek = odgovor.get_json()
+
+    assert dogodek["state"] == "upcoming"
+    assert dogodek["status"] == "open"
+
+    odgovor = client.get(
+        "/dogodki/11?predogled=dogodek"
+    )
+
+    assert odgovor.status_code == 200
+
+    stran = odgovor.get_data(as_text=True)
+
+    assert "Prihodnji teden" in stran
+    assert "event-status--upcoming" in stran
+    assert je_skrit(stran, "event-prediction-form")
+    assert not je_skrit(stran, "event-state-message")
+
+    assert 'id="event-login-button"' not in stran
 
 
 def test_kategorije_dogodkov(client):
@@ -201,19 +344,31 @@ def test_kategorije_dogodkov(client):
     assert odgovor.status_code == 200
 
     stran = odgovor.get_data(as_text=True)
-    assert {event[0] for event in [FEATURED_EVENT, *DEMO_EVENTS]} == set(KATEGORIJE)
+
+    assert {
+        event[0] for event in [FEATURED_EVENT, *DEMO_EVENTS]
+    } == set(KATEGORIJE)
 
     for category in KATEGORIJE:
         assert f'data-label="{category}"' in stran
 
 
 def test_podatki_vseh_dogodkov(client):
-    from app.demo_events import DEMO_EVENTS, FEATURED_EVENT, demo_event_details
+    from app.demo_events import (
+        DEMO_EVENTS,
+        FEATURED_EVENT,
+        demo_event_details,
+    )
 
     client.application.debug = True
 
-    for event_id, event in enumerate([FEATURED_EVENT, *DEMO_EVENTS]):
-        odgovor = client.get(f"/dogodki/{event_id}?predogled=dogodek")
+    for event_id, event in enumerate(
+        [FEATURED_EVENT, *DEMO_EVENTS]
+    ):
+        odgovor = client.get(
+            f"/dogodki/{event_id}?predogled=dogodek"
+        )
+
         assert odgovor.status_code == 200
 
         stran = odgovor.get_data(as_text=True)
@@ -221,15 +376,30 @@ def test_podatki_vseh_dogodkov(client):
 
         assert event[-1] in stran
         assert details["local_deadline"] <= details["local_start"]
-        assert f'data-deadline datetime="{details["deadline"]}"' in stran
+
+        assert re.search(
+            rf'data-deadline\s+datetime="{re.escape(details["deadline"])}"',
+            stran
+        )
+
         assert f'datetime="{details["starts_at"]}"' in stran
+
+        assert not je_skrit(stran, "event-header")
 
 
 def test_lestvica_gost_in_predogled(client):
     assert client.get("/lestvica").status_code == 302
-    assert client.get("/lestvica?predogled=lestvica").status_code == 302
+
+    assert client.get(
+        "/lestvica?predogled=lestvica"
+    ).status_code == 302
+
     client.application.debug = True
-    stran = client.get("/lestvica?predogled=lestvica").get_data(as_text=True)
+
+    stran = client.get(
+        "/lestvica?predogled=lestvica"
+    ).get_data(as_text=True)
+
     assert "Tvoja uvrstitev" in stran
     assert stran.count('class="rank-me"') == 1
     assert stran.count('place-5"') == 2
@@ -241,50 +411,80 @@ def test_lestvica_gost_in_predogled(client):
 
 def test_sezonska_lestvica(client):
     url = "/lestvica?predogled=lestvica&period=season"
+
     assert client.get(url).status_code == 302
+
     client.application.debug = True
+
     season = client.get(url).get_data(as_text=True)
+
     assert "Sezonska lestvica študentov" in season
     assert "2.750 TUM" in season and "(+750)" in season
     assert "<b>#2</b>" in season
     assert season.index("SaraNovak") < season.index("LukaK")
     assert 'class="rank-me"' in season
     assert "period=week&amp;predogled=lestvica" in season
-    week = client.get(url.replace("season", "unknown")).get_data(as_text=True)
-    assert "Tedenska lestvica študentov" in week and "<b>#5</b>" in week
+
+    week = client.get(
+        url.replace("season", "unknown")
+    ).get_data(as_text=True)
+
+    assert "Tedenska lestvica študentov" in week
+    assert "<b>#5</b>" in week
 
 
 def test_lestvica_fakultet(client):
     url = "/lestvica?predogled=lestvica&group=faculties&period=week"
+
     assert client.get(url).status_code == 302
+
     client.application.debug = True
+
     page = client.get(url).get_data(as_text=True)
+
     assert "Sezonska lestvica fakultet" in page
     assert "Tvoja fakulteta" in page and "<b>#2</b>" in page
     assert page.count('class="rank-me"') == 1
     assert "+287,50 TUM" in page and "-62,50 TUM" in page
-    assert page.count('place-3"') == 2 and 'place-4"' not in page
+    assert page.count('place-3"') == 2
+    assert 'place-4"' not in page
     assert "Ta teden" not in page
     assert "group=students&amp;period=week&amp;predogled=lestvica" in page
 
 
 def test_moje_napovedi_in_povezava_na_dogodek(client):
     pot = "/moje-napovedi?predogled=napovedi"
+
     assert client.get(pot).status_code == 302
+
     client.application.debug = True
+
     assert client.get("/moje-napovedi").status_code == 302
+
     stran = client.get(pot).get_data(as_text=True)
+
     assert 'href="/dogodki/1?nazaj=moje&amp;predogled=dogodek"' in stran
     assert 'href="/dogodki/5?' not in stran
-    assert "Razveljavljena" in stran and "Čaka na izid" in stran
-    podrobnosti = client.get("/dogodki/1?nazaj=moje&predogled=dogodek").get_data(as_text=True)
-    assert 'class="event-back" href="/moje-napovedi?predogled=napovedi"' in podrobnosti
+    assert "Razveljavljena" in stran
+    assert "Čaka na izid" in stran
+
+    podrobnosti = client.get(
+        "/dogodki/1?nazaj=moje&predogled=dogodek"
+    ).get_data(as_text=True)
+
+    assert re.search(
+        r'class="event-back"\s+href="/moje-napovedi\?predogled=napovedi"',
+        podrobnosti
+    )
 
 
 def test_statistika_ne_steje_neodlocenih_in_razveljavljenih_v_uspesnost():
     from app.demo_events import demo_prediction_stats
 
-    stats = demo_prediction_stats(datetime.fromisoformat("2026-12-31T12:00:00+01:00"))
+    stats = demo_prediction_stats(
+        datetime.fromisoformat("2026-12-31T12:00:00+01:00")
+    )
+
     assert stats["active"] == 3 and stats["finished"] == 8
     assert stats["total_predictions"] == 11
     assert stats["success_label"] == "71 %"
@@ -297,26 +497,55 @@ def test_prazna_zgodovina(monkeypatch, client):
     from app import demo_events
 
     monkeypatch.setattr(demo_events, "DEMO_EVENTS", [])
+
     event = list(demo_events.FEATURED_EVENT)
     event[4] = None
+
     monkeypatch.setattr(demo_events, "FEATURED_EVENT", event)
+
     client.application.debug = True
-    stran = client.get("/moje-napovedi?predogled=napovedi").get_data(as_text=True)
+
+    stran = client.get(
+        "/moje-napovedi?predogled=napovedi"
+    ).get_data(as_text=True)
+
     assert "Nisi še oddal nobene napovedi." in stran
-    assert "<dt>Uspešnost</dt><dd>—</dd>" in stran
-    assert "my_predictions.js" not in stran and 'class="my-tools"' not in stran
+
+    assert re.search(
+        r'<dd id="my-success">\s*—\s*</dd>',
+        stran
+    )
+
+    assert je_skrit(stran, "my-history")
+    assert not je_skrit(stran, "my-no-history")
+
     assert 'href="/?predogled=domov#napovedi"' in stran
 
-    profil = client.get("/?predogled=profil").get_data(as_text=True)
+    profil = client.get(
+        "/?predogled=profil"
+    ).get_data(as_text=True)
+
     assert "Nisi še oddal nobene napovedi." in profil
-    assert "balance-chart" not in profil and "points-history" not in profil
+    assert not je_skrit(profil, "profile-empty")
+    assert je_skrit(profil, "profile-history-panel")
     assert "1.000 TUM" in profil
 
-    for period, points in [("week", "1.000"), ("season", "2.000")]:
-        page = client.get(f"/lestvica?predogled=lestvica&period={period}").get_data(as_text=True)
+    for period, points in [
+        ("week", "1.000"),
+        ("season", "2.000")
+    ]:
+        page = client.get(
+            f"/lestvica?predogled=lestvica&period={period}"
+        ).get_data(as_text=True)
+
         assert "Na lestvici imaš začetne točke." in page
-        summary = page.split('class="rank-summary">')[1].split('class="rank-heading">')[0]
-        assert f"{points} TUM" in summary and "(0)" in summary
+
+        summary = page.split(
+            'class="rank-summary">'
+        )[1].split('class="rank-heading">')[0]
+
+        assert f"{points} TUM" in summary
+        assert "(0)" in summary
 
 
 @pytest.mark.parametrize(("query", "message"), [
@@ -326,8 +555,21 @@ def test_prazna_zgodovina(monkeypatch, client):
 ])
 def test_prazna_lestvica(monkeypatch, client, query, message):
     client.application.debug = True
-    monkeypatch.setattr("app.student_rankings", lambda user, stats, period: ([], None))
-    monkeypatch.setattr("app.faculty_rankings", lambda user: ([], None))
-    page = client.get(f"/lestvica?predogled=lestvica&{query}").get_data(as_text=True)
+
+    monkeypatch.setattr(
+        "app.student_rankings",
+        lambda user, stats, period: ([], None)
+    )
+
+    monkeypatch.setattr(
+        "app.faculty_rankings",
+        lambda user: ([], None)
+    )
+
+    page = client.get(
+        f"/lestvica?predogled=lestvica&{query}"
+    ).get_data(as_text=True)
+
     assert message in page
-    assert "rank-summary" not in page and "rank-notice" not in page
+    assert "rank-summary" not in page
+    assert "rank-notice" not in page

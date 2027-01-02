@@ -11,7 +11,6 @@
     <h1 id="admin-title">Administracija</h1>
     <button class="btn btn-primary" id="new-event"><i data-lucide="plus"></i> Nov dogodek</button>
   </header>
-  <p>Testni prikaz · Spremembe veljajo le do ponovnega nalaganja strani.</p>
   <div class="admin-tools">
     <div role="group" aria-label="Stanje dogodka">
       {% for value, title in [('all', 'Vsi'), ('open', 'Odprti'), ('waiting', 'Čakajo na izid'), ('resolved', 'Zaključeni'), ('cancelled', 'Razveljavljeni')] %}
@@ -50,7 +49,9 @@
       <label>Kategorija
         <select name="category" required>
           <option value="">Izberi kategorijo</option>
-          {% for category in categories %}<option>{{ category }}</option>{% endfor %}
+          {% for category in categories %}
+            <option value="{{ category.id }}">{{ category.name }}</option>
+          {% endfor %}
         </select>
       </label>
       <label>Kriterij za izid<textarea name="criterion" rows="3" maxlength="2000" required></textarea></label>
@@ -78,6 +79,5 @@
     </footer>
   </form>
 </dialog>
-<script type="application/json" id="admin-data">{{ events|tojson }}</script>
 <script defer src="{{ url_for('static', filename='js/administration.js') }}"></script>
 {% endblock %}

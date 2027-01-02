@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% set detail_page = true %}
 {% set preview = not current_user.is_authenticated and config.DEBUG and request.args.get('predogled') == 'dogodek' %}
-{% set category, question, count, yes_percent, prediction, criterion = event %}
+
+{% if preview %}
+  {% set category, question, count, yes_percent, prediction, criterion = event %}
+{% endif %}
+
 {% set labels = {
   'open': 'Odprto za napovedi',
   'upcoming': 'Prihodnji teden',
@@ -11,63 +15,164 @@
 } %}
 
 {% block title %}Podrobnosti dogodka{% endblock %}
+
 {% block content %}
-<section class="page event-detail" aria-labelledby="event-title">
+
+<section class="page event-detail"
+         aria-labelledby="event-title"
+         data-event-id="{{ request.view_args.event_id }}"
+         data-preview="{{ 'true' if preview else 'false' }}"
+         data-guest="{{ 'true' if guest else 'false' }}"
+         data-admin="{{ 'true' if is_admin else 'false' }}">
+
   {% if request.args.get('nazaj') == 'moje' and not guest and not is_admin %}
-  <a class="event-back" href="{{ url_for('my_predictions', predogled='napovedi' if preview else none) }}"><i data-lucide="arrow-left"></i> Moje napovedi</a>
+
+    <a class="event-back"
+       href="{{ url_for('my_predictions', predogled='napovedi' if preview else none) }}">
+
+      <i data-lucide="arrow-left"></i>
+      Moje napovedi
+
+    </a>
+
   {% else %}
-  <a class="event-back" href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi"><i data-lucide="arrow-left"></i> Vse napovedi</a>
+
+    <a class="event-back"
+       href="{{ url_for('index', predogled='domov' if preview else none) }}#napovedi">
+
+      <i data-lucide="arrow-left"></i>
+      Vse napovedi
+
+    </a>
 
   {% endif %}
-  <header>
+
+  <p id="event-loading" {% if preview %}hidden{% endif %}>
+    Nalaganje dogodka...
+  </p>
+
+  <p id="event-load-error" role="alert" hidden></p>
+
+  <header id="event-header" {% if not preview %}hidden{% endif %}>
+
     <div class="event-detail-labels">
-      <strong><i data-lucide="tag"></i> {{ category }}</strong>
-      <span class="event-status event-status--{{ details.state }}">{{ labels[details.state] }}</span>
+
+      <strong>
+        <i data-lucide="tag"></i>
+
+        <span id="event-category">
+          {{ category if preview else "" }}
+        </span>
+      </strong>
+
+      <span class="event-status{% if preview %} event-status--{{ details.state }}{% endif %}">
+        {{ labels[details.state] if preview else "" }}
+      </span>
+
     </div>
-    <h1 id="event-title">{{ question }}</h1>
+
+    <h1 id="event-title">
+      {{ question if preview else "" }}
+    </h1>
+
     <div class="event-facts">
-      <span><i data-lucide="users"></i> {{ count }} udeležencev</span>
-      <span><i data-lucide="clock"></i> Rok za napoved:
-        <time data-deadline datetime="{{ details.deadline }}">{{ details.local_deadline.strftime('%d. %m. %Y ob %H:%M') }}</time>
+
+      <span>
+        <i data-lucide="users"></i>
+
+        <span id="event-count">
+          {{ count ~ " udeležencev" if preview else "" }}
+        </span>
       </span>
-      <span><i data-lucide="calendar"></i> Začetek dogodka:
-        <time datetime="{{ details.starts_at }}">{{ details.local_start.strftime('%d. %m. %Y ob %H:%M') }}</time>
+
+      <span>
+        <i data-lucide="clock"></i>
+        Rok za napoved:
+
+        <time data-deadline
+              datetime="{{ details.deadline if preview else '' }}">
+
+          {{ details.local_deadline.strftime('%d. %m. %Y ob %H:%M') if preview else "" }}
+
+        </time>
       </span>
+
+      <span>
+        <i data-lucide="calendar"></i>
+        Začetek dogodka:
+
+        <time id="event-start"
+              datetime="{{ details.starts_at if preview else '' }}">
+
+          {{ details.local_start.strftime('%d. %m. %Y ob %H:%M') if preview else "" }}
+
+        </time>
+      </span>
+
     </div>
+
   </header>
 
-  <div class="event-detail-grid">
+  <div class="event-detail-grid"
+       id="event-content"
+       {% if not preview %}hidden{% endif %}>
+
     <section class="card event-story">
-      <img src="{{ url_for('static', filename='images/izpit.webp') }}" alt="">
+
+      <img src="{{ url_for('static', filename='images/izpit.webp') }}"
+           alt="">
+
       <div>
-        <h2><i data-lucide="clipboard-check"></i> Kriterij za izid</h2>
-        <p>{{ criterion }}</p>
+
+        <h2>
+          <i data-lucide="clipboard-check"></i>
+          Kriterij za izid
+        </h2>
+
+        <p id="event-criterion">
+          {{ criterion if preview else "" }}
+        </p>
+
       </div>
+
     </section>
+
     {% if is_admin %}
+
       <section class="card event-prediction">
+
         <h2>Administracija</h2>
-        {% if details.state == 'cancelled' %}
-          <p>Dogodek je razveljavljen.</p>
-        {% else %}
-          {% if details.result %}
-            <p>Izid: <strong>{{ details.result }}</strong> · {{ details.source }}</p>
-          {% elif details.state == 'waiting' %}
-            <p>Rok je potekel. Za objavo izida dodaj vir ali pojasnilo.</p>
-          {% elif count %}
-            <p>Po prvi napovedi so vprašanje, rok in začetek zaklenjeni.</p>
-          {% endif %}
-          <a class="btn btn-primary" href="{{ url_for('administration', event=request.view_args.event_id) }}">
-            {{ 'Popravi izid' if details.result else 'Vnesi izid' if details.state == 'waiting' else 'Uredi dogodek' }}
-          </a>
-          {% if not details.result %}
-            <a class="btn text-danger mt-2" href="{{ url_for('administration', event=request.view_args.event_id, action='cancel') }}">Razveljavi dogodek</a>
-          {% endif %}
-        {% endif %}
+
+        <p id="event-admin-message" hidden></p>
+
+        <a class="btn btn-primary"
+           id="event-admin-action"
+           href="{{ url_for('administration', event=request.view_args.event_id) }}"
+           hidden>
+          Uredi dogodek
+        </a>
+
+        <a class="btn text-danger mt-2"
+           id="event-admin-cancel"
+           href="{{ url_for('administration', event=request.view_args.event_id, action='cancel') }}"
+           hidden>
+          Razveljavi dogodek
+        </a>
+
       </section>
+
     {% else %}
+
       {% include "components/event_prediction.html" %}
+
     {% endif %}
+
   </div>
+
 </section>
+
+
+<script src="{{ url_for('static', filename='js/event-deadline.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/event-detail.js') }}" defer></script>
+
 {% endblock %}
