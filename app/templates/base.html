@@ -27,7 +27,9 @@
 
       <main>
         {% block content %}{% endblock %}
-        <small class="demo">Predogled s testnimi podatki</small>
+        {% if preview or profile_page or request.endpoint in ['leaderboard', 'administration', 'my_predictions'] %}
+          <small class="demo">Predogled s testnimi podatki</small>
+        {% endif %}
         <small id="storage-error" role="alert" hidden>Brskalnik ni shranil nastavitev.</small>
       </main>
     </div>
