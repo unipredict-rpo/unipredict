@@ -1,3 +1,4 @@
+
 """REST API. Vse poti se začnejo z /api."""
 
 from flask import Blueprint, jsonify, request
@@ -5,6 +6,9 @@ from flask_login import login_required, current_user
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from flask_wtf.csrf import generate_csrf
+from app.services.statistics import statistika_studenta
+from app.services.auth import student_required
+from app.services.profile import get_profile, update_profile
 
 from app.database import db
 from app.services.auth import (
@@ -28,6 +32,8 @@ from app.services.events import (
     create_event,
     update_event,
     delete_event,
+    set_result,
+    cancel_event,
     EventError
 )
 from app.services.predictions import (
@@ -36,6 +42,10 @@ from app.services.predictions import (
     PredictionError
 )
 from app.services.scoring import stanje_tock
+from app.services.leaderboards import (
+    lestvica_studentov,
+    lestvica_fakultet
+)
 
 api = Blueprint("api", __name__, url_prefix="/api")
 
@@ -236,6 +246,46 @@ def remove_event(event_id):
     return jsonify(message="Dogodek je uspešno izbrisan."), 200
 
 
+@api.put("/events/<int:event_id>/result")
+@admin_required
+def event_result(event_id):
+    if not 0 < event_id <= 2147483647:
+        return jsonify(error="Dogodek ne obstaja."), 404
+
+    data = request.get_json(silent=True)
+
+    try:
+        dogodek = set_result(event_id, data)
+    except EventError as error:
+        db.session.rollback()
+        return jsonify(error=str(error)), error.status_code
+
+    stevci = prediction_counts([dogodek.id])
+
+    return jsonify(
+        podatki_dogodka(dogodek, stevci[dogodek.id])
+    ), 200
+
+
+@api.post("/events/<int:event_id>/cancel")
+@admin_required
+def event_cancel(event_id):
+    if not 0 < event_id <= 2147483647:
+        return jsonify(error="Dogodek ne obstaja."), 404
+
+    try:
+        dogodek = cancel_event(event_id)
+    except EventError as error:
+        db.session.rollback()
+        return jsonify(error=str(error)), error.status_code
+
+    stevci = prediction_counts([dogodek.id])
+
+    return jsonify(
+        podatki_dogodka(dogodek, stevci[dogodek.id])
+    ), 200
+
+
 @api.put("/events/<int:event_id>/prediction")
 @login_required
 def prediction(event_id):
@@ -262,3 +312,40 @@ def prediction(event_id):
     podatki["balance"] = stanje_tock(current_user.id)
 
     return jsonify(podatki), 200
+@api.get("/leaderboards/students")
+@login_required
+def student_leaderboard():
+    period = request.args.get("period", "week")
+
+    if period not in ("week", "season"):
+        return jsonify(error="Neveljavno obdobje."), 400
+
+    lestvica = lestvica_studentov(period)
+
+    return jsonify(lestvica), 200
+
+
+@api.get("/leaderboards/faculties")
+@login_required
+def faculty_leaderboard():
+    lestvica = lestvica_fakultet()
+
+    return jsonify(lestvica), 200
+@api.get("/profile/statistics")
+@student_required
+def profile_statistics():
+    statistika = statistika_studenta(current_user.id)
+
+    return jsonify(statistika), 200
+@api.get("/profile")
+@login_required
+def profile():
+    return jsonify(get_profile()), 200
+
+
+@api.patch("/profile")
+@login_required
+def profile_update():
+    data = request.get_json(silent=True)
+
+    return jsonify(update_profile(data)), 200
