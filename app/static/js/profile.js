@@ -1,114 +1,199 @@
 const editDialog = document.querySelector("#profile-edit");
 const editForm = editDialog.querySelector("form");
-const photoInput = document.querySelector("#edit-photo");
-const photoError = document.querySelector("#photo-error");
 const profileName = document.querySelector("#profile-name");
-const profileProgram = document.querySelector("#profile-program");
 const editStatus = document.querySelector("#profile-edit-status");
+const editError = document.querySelector("#profile-edit-error");
+
 const currentPassword = document.querySelector("#edit-current-password");
 const newPassword = document.querySelector("#edit-new-password");
 const confirmPassword = document.querySelector("#edit-confirm-password");
 
+const submitButton = editForm.querySelector('button[type="submit"]');
+const cancelButton = document.querySelector("#cancel-profile-edit");
+
+const preview = editDialog.dataset.preview === "true";
+
 let email = editForm.elements.email.value;
+let saving = false;
 
 function showMaskedEmail() {
   const [local, domain] = email.split("@");
-  document.querySelector("#profile-email").textContent = local[0] + "•••••@" + domain;
+  document.querySelector("#profile-email").textContent =
+    local[0] + "•••••@" + domain;
 }
-showMaskedEmail();
-let savedPhoto = "";
-let draftPhoto = "";
 
-// prikazemo sliko ali zacetnice, ce slike ni
-function updateAvatar(avatar, name, photo) {
+showMaskedEmail();
+
+function updateAvatar(avatar, name) {
   const initials = avatar.querySelector("span");
   const image = avatar.querySelector("img");
-  initials.textContent = Array.from(name).slice(0, 2).join("").toUpperCase();
-  initials.hidden = Boolean(photo);
-  image.hidden = !photo;
-  if (photo) image.src = photo;
-  else image.removeAttribute("src");
+
+  initials.textContent = Array.from(name)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+  initials.hidden = false;
+
+  if (image) {
+    image.hidden = true;
+    image.removeAttribute("src");
+  }
+}
+
+function updateProfileDisplay(nickname) {
+  profileName.textContent = nickname;
+
+  updateAvatar(
+    document.querySelector("#profile-avatar"),
+    nickname
+  );
+
+  for (const label of document.querySelectorAll("[data-profile-name]")) {
+    label.textContent = nickname;
+  }
+
+  for (const avatar of document.querySelectorAll("[data-profile-avatar]")) {
+    updateAvatar(avatar, nickname);
+  }
 }
 
 document.querySelector(".edit-profile").onclick = () => {
-  editForm.elements.program.value = profileProgram.textContent;
   editForm.elements.nickname.value = profileName.textContent;
   editForm.elements.email.value = email;
-  updateAvatar(editDialog.querySelector(".avatar"), profileName.textContent, savedPhoto);
+  editError.textContent = "";
+  editStatus.textContent = "";
+
   editDialog.showModal();
 };
 
-photoInput.onchange = () => {
-  if (draftPhoto) URL.revokeObjectURL(draftPhoto);
-  draftPhoto = "";
-  photoError.textContent = "";
-  const file = photoInput.files[0];
-  if (file) {
-    if (["image/jpeg", "image/png", "image/webp"].includes(file.type) && file.size <= 5 * 1024 * 1024) {
-      draftPhoto = URL.createObjectURL(file);
-    } else {
-      photoInput.value = "";
-      photoError.textContent = "Izberi sliko JPG, PNG ali WebP do 5 MB.";
-    }
-  }
-  updateAvatar(editDialog.querySelector(".avatar"), profileName.textContent, draftPhoto || savedPhoto);
-};
-
 function validateProfilePasswords() {
-  const changing = Boolean(currentPassword.value || newPassword.value || confirmPassword.value);
-  currentPassword.setCustomValidity(changing && !currentPassword.value ? "Vnesi trenutno geslo." : "");
-  newPassword.setCustomValidity(changing && newPassword.value.length < 15 ? "Vnesi najmanj 15 znakov." : "");
-  confirmPassword.setCustomValidity(changing && newPassword.value !== confirmPassword.value ? "Gesli se ne ujemata." : "");
+  const changing = Boolean(
+    currentPassword.value ||
+    newPassword.value ||
+    confirmPassword.value
+  );
+
+  currentPassword.setCustomValidity(
+    changing && !currentPassword.value
+      ? "Vnesi trenutno geslo."
+      : ""
+  );
+
+  newPassword.setCustomValidity(
+    changing && newPassword.value.length < 15
+      ? "Vnesi najmanj 15 znakov."
+      : ""
+  );
+
+  confirmPassword.setCustomValidity(
+    changing && newPassword.value !== confirmPassword.value
+      ? "Gesli se ne ujemata."
+      : ""
+  );
+
   return changing;
 }
 
 editForm.oninput = event => {
   event.target.setCustomValidity("");
+  editError.textContent = "";
   validateProfilePasswords();
 };
 
-editForm.onsubmit = event => {
+editForm.onsubmit = async event => {
   event.preventDefault();
-  const changingPassword = validateProfilePasswords();
-  if (changingPassword) editDialog.querySelector(".edit-password").open = true;
 
-  const program = editForm.elements.program.value.trim();
-  const nickname = editForm.elements.nickname.value;
-  editForm.elements.program.setCustomValidity(program ? "" : "Vnesi študijski program.");
-  editForm.elements.nickname.setCustomValidity(nicknameError(nickname));
+  if (saving) return;
+
+  editError.textContent = "";
+
+  const changingPassword = validateProfilePasswords();
+
+  if (changingPassword) {
+    editDialog.querySelector(".edit-password").open = true;
+  }
+
+  const nickname = editForm.elements.nickname.value.trim();
+
+  editForm.elements.nickname.setCustomValidity(
+    nicknameError(nickname)
+  );
+
   if (!editForm.reportValidity()) return;
 
-  profileName.textContent = nickname;
-  profileProgram.textContent = program;
-  email = editForm.elements.email.value;
-  if (draftPhoto) {
-    if (savedPhoto) URL.revokeObjectURL(savedPhoto);
-    savedPhoto = draftPhoto;
-    draftPhoto = "";
+  const data = {};
+
+  if (nickname !== profileName.textContent) {
+    data.username = nickname;
   }
 
-  updateAvatar(document.querySelector("#profile-avatar"), nickname, savedPhoto);
-  for (const label of document.querySelectorAll("[data-profile-name]")) {
-    label.textContent = nickname;
+  if (changingPassword) {
+    data.current_password = currentPassword.value;
+    data.new_password = newPassword.value;
   }
-  for (const avatar of document.querySelectorAll("[data-profile-avatar]")) {
-    updateAvatar(avatar, nickname, savedPhoto);
+
+  if (Object.keys(data).length === 0) {
+    editDialog.close();
+    return;
   }
-  showMaskedEmail();
-  editStatus.textContent = changingPassword
-    ? "Profil je posodobljen v predogledu. Geslo računa ni bilo spremenjeno."
-    : "Profil je posodobljen v predogledu.";
-  editDialog.close();
+
+  if (preview) {
+    updateProfileDisplay(nickname);
+
+    editStatus.textContent = changingPassword
+      ? "Profil je posodobljen v predogledu. Geslo računa ni bilo spremenjeno."
+      : "Profil je posodobljen v predogledu.";
+
+    editDialog.close();
+    return;
+  }
+
+  saving = true;
+  submitButton.disabled = true;
+  cancelButton.disabled = true;
+
+  try {
+    const result = await updateProfile(data);
+
+    updateProfileDisplay(result.username);
+
+    email = result.email;
+    showMaskedEmail();
+
+    editStatus.textContent = "Profil je uspešno posodobljen.";
+
+    editDialog.close();
+
+  } catch (error) {
+    editError.textContent = error.message;
+
+  } finally {
+    saving = false;
+    submitButton.disabled = false;
+    cancelButton.disabled = false;
+  }
 };
 
-document.querySelector("#cancel-profile-edit").onclick = () => editDialog.close();
+cancelButton.onclick = () => {
+  if (!saving) editDialog.close();
+};
+
+editDialog.addEventListener("cancel", event => {
+  if (saving) event.preventDefault();
+});
+
 editDialog.onclose = () => {
-  if (draftPhoto) URL.revokeObjectURL(draftPhoto);
-  draftPhoto = "";
   editForm.reset();
-  for (const input of editForm.querySelectorAll("input")) input.setCustomValidity("");
-  photoError.textContent = "";
+
+  for (const input of editForm.querySelectorAll("input")) {
+    input.setCustomValidity("");
+  }
+
+  editError.textContent = "";
+
   validateProfilePasswords();
+
   editDialog.querySelector(".edit-password").open = false;
 };
 
@@ -124,22 +209,37 @@ function showProfileTab(tab) {
   settingsPanel.hidden = tab !== "settings";
 
   for (const link of profileLinks) {
-    if (link.dataset.profileTab === tab) link.setAttribute("aria-current", "page");
-    else link.removeAttribute("aria-current");
+    if (link.dataset.profileTab === tab) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
   }
 }
 
 for (const link of profileLinks) {
   link.onclick = event => {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (
+      event.button !== 0 ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey
+    ) return;
+
     event.preventDefault();
+
     if (profileTabs.dataset.active === link.dataset.profileTab) return;
+
     history.pushState(null, "", link.href);
+
     showProfileTab(link.dataset.profileTab);
   };
 }
 
 window.addEventListener("popstate", () => {
-  const settings = new URLSearchParams(location.search).get("tab") === "nastavitve";
+  const settings =
+    new URLSearchParams(location.search).get("tab") === "nastavitve";
+
   showProfileTab(settings ? "settings" : "overview");
 });

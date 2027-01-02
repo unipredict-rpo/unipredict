@@ -1,5 +1,6 @@
 """Osnovni testi: stran, API in povezava z bazo."""
 
+import re
 import pytest
 
 from app import create_app
@@ -204,9 +205,10 @@ def test_prazna_zgodovina(monkeypatch, client):
     event[4] = None
     monkeypatch.setattr(demo_events, "FEATURED_EVENT", event)
     client.application.debug = True
+
     stran = client.get("/moje-napovedi?predogled=napovedi").get_data(as_text=True)
     assert "Nisi še oddal nobene napovedi." in stran
-    assert "<dt>Uspešnost</dt><dd>—</dd>" in stran
+    assert re.search(r"<dt>Uspešnost</dt>\s*<dd>—</dd>", stran)
     assert "my_predictions.js" not in stran and 'class="my-tools"' not in stran
     assert 'href="/?predogled=domov#napovedi"' in stran
 

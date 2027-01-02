@@ -121,15 +121,10 @@ def faculties():
 
 def podatki_dogodka(dogodek, stevec):
     podatki = event_payload(dogodek)
-
     podatki["category_name"] = dogodek.category.name
-    podatki["created_at"] = (
-        v_utc(dogodek.created_at)
-        .isoformat()
-        .replace("+00:00", "Z")
-    )
+    podatki["created_at"] = v_utc(dogodek.created_at).isoformat().replace("+00:00", "Z")
     podatki["yes_percent"] = yes_percent(stevec)
-
+    podatki["count"] = stevec["DA"] + stevec["NE"]
     return podatki
 
 
