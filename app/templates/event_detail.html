@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% set detail_page = true %}
-{% set preview = config.DEBUG and request.args.get('predogled') == 'dogodek' %}
+{% set preview = not current_user.is_authenticated and config.DEBUG and request.args.get('predogled') == 'dogodek' %}
 {% set category, question, count, yes_percent, prediction, criterion = event %}
 {% set labels = {
   'open': 'Odprto za napovedi',

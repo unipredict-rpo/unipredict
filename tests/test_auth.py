@@ -1,6 +1,8 @@
 """Testi uporabnikov, sej in pravic na začasni bazi SQLite."""
 
 import re
+from datetime import datetime, timedelta, timezone
+
 import pytest
 from flask import jsonify, request
 from flask_login import current_user, login_required
@@ -9,11 +11,12 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from app import create_app
 from app.database import db
-from app.models import Faculty, User, VLOGA_ADMIN, VLOGA_STUDENT
+from app.models import Faculty, User, Category, Event, VLOGA_ADMIN, VLOGA_STUDENT
 from app.services.auth import (
     admin_required, register_user, sign_in, sign_out,
     student_required, user_payload,
 )
+from app.services.scoring import meje_tedna
 
 
 GESLO = "TestnoGesloZaUniPredict123"
@@ -64,12 +67,82 @@ def app():
 
     with app.app_context():
         db.create_all()
-        db.session.add(Faculty(id=1, name="Testna fakulteta", short_name="TF"))
-        db.session.add(User(email="admin@unipredict.local", username="admin",
-                            password_hash=generate_password_hash(GESLO), role=VLOGA_ADMIN))
+
+        db.session.add(
+            Faculty(id=1, name="Testna fakulteta", short_name="TF")
+        )
+
+        admin = User(
+            email="admin@unipredict.local",
+            username="admin",
+            password_hash=generate_password_hash(GESLO),
+            role=VLOGA_ADMIN
+        )
+
+        kategorija = Category(id=1, name="Fakulteta")
+
+        db.session.add_all([admin, kategorija])
+        db.session.flush()
+
+        zdaj = datetime.now(timezone.utc)
+        _, konec_tedna = meje_tedna(zdaj)
+
+        prihodnji_rok = zdaj + (konec_tedna - zdaj) / 2
+        pretekli_rok = zdaj - timedelta(days=2)
+
+        dogodki = [
+            Event(
+                id=2,
+                question="Dogodek čaka na izid",
+                criterion="Testni kriterij.",
+                category_id=1,
+                deadline=pretekli_rok,
+                starts_at=pretekli_rok + timedelta(hours=1),
+                status="open",
+                created_by=admin.id
+            ),
+            Event(
+                id=3,
+                question="Dogodek z objavljenim izidom",
+                criterion="Testni kriterij.",
+                category_id=1,
+                deadline=pretekli_rok,
+                starts_at=pretekli_rok + timedelta(hours=1),
+                status="closed",
+                result="DA",
+                result_source="Testni vir.",
+                created_by=admin.id
+            ),
+            Event(
+                id=4,
+                question="Razveljavljen dogodek",
+                criterion="Testni kriterij.",
+                category_id=1,
+                deadline=prihodnji_rok,
+                starts_at=prihodnji_rok + timedelta(hours=1),
+                status="cancelled",
+                created_by=admin.id
+            ),
+            Event(
+                id=5,
+                question="Odprt testni dogodek",
+                criterion="Testni kriterij.",
+                category_id=1,
+                deadline=prihodnji_rok,
+                starts_at=prihodnji_rok + timedelta(hours=1),
+                status="open",
+                created_by=admin.id
+            )
+        ]
+
+        db.session.add_all(dogodki)
         db.session.commit()
 
     yield app
+
+    with app.app_context():
+        db.session.remove()
+        db.drop_all()
 
 
 @pytest.fixture
@@ -358,9 +431,15 @@ def test_administracija_ni_predogled_za_goste_ali_studente(client):
         "/"
     ).get_data(as_text=True)
 
-    assert 'id="event-prediction-form"' in client.get(
-        "/dogodki/5"
-    ).get_data(as_text=True)
+    odgovor = client.get("/dogodki/5")
+    assert odgovor.status_code == 200
+
+    stran = odgovor.get_data(as_text=True)
+
+    assert 'id="event-prediction-form"' in stran
+    assert 'data-preview="false"' in stran
+    assert 'data-balance="1000"' in stran
+    assert 'data-event-id="5"' in stran
 
 
 def test_administracija_in_podrobnosti_brez_oddaje(client):
@@ -382,9 +461,10 @@ def test_administracija_in_podrobnosti_brez_oddaje(client):
         (3, "Popravi izid"),
         (4, "razveljavljen")
     ]:
-        stran = client.get(
-            f"/dogodki/{event_id}"
-        ).get_data(as_text=True)
+        odgovor = client.get(f"/dogodki/{event_id}")
+        assert odgovor.status_code == 200
+
+        stran = odgovor.get_data(as_text=True)
 
         assert label in stran
         assert 'aria-label="Administracija"' in stran
@@ -415,6 +495,10 @@ def test_moje_napovedi_samo_za_studenta(client):
     assert 'href="/moje-napovedi"' in profil
     assert "1.000 TUM" in profil
     assert "Nisi še oddal nobene napovedi." in profil
+
+    # Navigacijski meni prikazuje dejansko stanje točk.
+    assert '<span data-tum>1.000 TUM</span>' in stran
+    assert '<span data-tum>1.000 TUM</span>' in profil
 
     assert post(client, "logout").status_code == 204
 

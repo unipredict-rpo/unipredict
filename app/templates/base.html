@@ -45,12 +45,8 @@
 
         {% block content %}{% endblock %}
 
-        {% if preview or
-              (request.endpoint == 'index' and not profile_page) or
-              request.endpoint == 'event_detail' %}
-
+        {% if preview %}
           <small class="demo">Predogled s testnimi podatki</small>
-
         {% endif %}
 
         <small id="storage-error" role="alert" hidden>

@@ -189,3 +189,9 @@ async function confirmPrediction() {
   addNotification(message + " — " + question);
   showNotice(message);
 }
+if (predictionForm.dataset.preview === "false") {
+  connectPrediction(
+    Number(predictionForm.dataset.balance),
+    predictionRequest
+  );
+}

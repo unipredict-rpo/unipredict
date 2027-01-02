@@ -20,6 +20,11 @@ from app.demo_events import (
     DEMO_EVENTS, FEATURED_EVENT, demo_event_details,
     demo_prediction_stats, event_state,
 )
+from app.services.event_views import (
+    pripravi_dogodke,
+    pripravi_podrobnosti
+)
+from app.services.scoring import stanje_tock
 
 
 def create_app(database_url=None):
@@ -137,28 +142,82 @@ def create_app(database_url=None):
                     current_user, student_stats()
                 )
 
+        preview = (
+            app.debug
+            and not current_user.is_authenticated
+            and request.args.get("predogled") in {"domov", "profil"}
+        )
+
+        if preview:
+            return render_template(
+                "index.html",
+                personal=personal,
+                predictions=DEMO_EVENTS,
+                featured=demo_event_details(0),
+                event_details=[
+                    demo_event_details(i)
+                    for i in range(1, len(DEMO_EVENTS) + 1)
+                ]
+            )
+
+        user_id = None
+
+        if current_user.is_authenticated and not is_admin():
+            user_id = current_user.id
+
+        predictions, event_details = pripravi_dogodke(user_id)
+
         return render_template(
             "index.html",
             personal=personal,
-            predictions=DEMO_EVENTS,
-            featured=demo_event_details(0),
-            event_details=[
-                demo_event_details(i)
-                for i in range(1, len(DEMO_EVENTS) + 1)
-            ],
+            predictions=predictions,
+            featured=event_details[0] if event_details else None,
+            featured_event=predictions[0] if predictions else None,
+            event_details=event_details
         )
 
     @app.get("/dogodki/<int:event_id>")
     def event_detail(event_id):
-        if event_id > len(DEMO_EVENTS):
+        preview = (
+            app.debug
+            and not current_user.is_authenticated
+            and request.args.get("predogled") == "dogodek"
+        )
+
+        if preview:
+            if event_id > len(DEMO_EVENTS):
+                abort(404)
+
+            event = FEATURED_EVENT if event_id == 0 else DEMO_EVENTS[event_id - 1]
+
+            return render_template(
+                "event_detail.html",
+                event=event,
+                details=demo_event_details(event_id)
+            )
+
+        if not 0 < event_id <= 2147483647:
             abort(404)
 
-        event = FEATURED_EVENT if event_id == 0 else DEMO_EVENTS[event_id - 1]
+        user_id = None
+        balance = None
+
+        if current_user.is_authenticated and not is_admin():
+            user_id = current_user.id
+            balance = stanje_tock(user_id)
+
+        podatki = pripravi_podrobnosti(event_id, user_id)
+
+        if podatki is None:
+            abort(404)
+
+        event, details = podatki
 
         return render_template(
             "event_detail.html",
             event=event,
-            details=demo_event_details(event_id),
+            details=details,
+            balance=balance
         )
 
     @app.get("/moje-napovedi")
